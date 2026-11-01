@@ -65,6 +65,7 @@ export function SettingsSheet({
 
       {/* Main Settings Sheet */}
       <div
+        className="app-settings-sheet"
         role="dialog"
         aria-modal="true"
         aria-label={t.settings}

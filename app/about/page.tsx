@@ -34,7 +34,7 @@ export default function AboutPage() {
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 max-w-lg mx-auto leading-relaxed">
-            Rizz AI is your ultimate companion for dating, relationship compatibility, fun couple games, and AI-powered love analysis.
+            Rizz AI is a collection of tools for dating conversations, relationship compatibility, and lighthearted AI-powered experiences.
           </p>
         </section>
 
@@ -44,9 +44,9 @@ export default function AboutPage() {
             <div className="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
               <Heart className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-white">Couple Synergy & Games</h3>
+            <h3 className="text-base font-bold text-white">Love & Compatibility</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Explore 100+ prompt categories, Would You Rather, Truth or Dare, and attachment style quizzes built to spark genuine connection.
+              Try the Love Test and FireFun compatibility quizzes for lighthearted insights that can spark a conversation.
             </p>
           </div>
 

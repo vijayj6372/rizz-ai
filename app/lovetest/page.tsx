@@ -262,7 +262,7 @@ export default function LoveTestPage() {
       <div
         style={{
           width: "100%",
-          maxWidth: 480,
+          maxWidth: "min(100%, 820px)",
           margin: "0 auto",
           padding: "16px 8px 48px",
           fontFamily: "system-ui, -apple-system, sans-serif",

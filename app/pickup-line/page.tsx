@@ -143,7 +143,7 @@ export default function PickupLinePage() {
           gap: 12px;
           margin: 0 auto;
           width: 100%;
-          max-width: 380px;
+          max-width: 680px;
           padding: 0 16px;
           flex: 1;
         }
@@ -187,7 +187,7 @@ export default function PickupLinePage() {
 
       {/* Main Area */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "calc(100dvh - 120px)" }}>
-        <section style={{ width: "100%", maxWidth: 520, margin: "0 auto", padding: "8px 16px 0", textAlign: "center" }}>
+        <section style={{ width: "100%", maxWidth: "min(100%, 760px)", margin: "0 auto", padding: "8px 16px 0", textAlign: "center" }}>
           <h1 style={{ margin: 0, color: "#1F2937", fontSize: 28, fontWeight: 900 }}>
             {t.pickupLineTitle}
           </h1>
@@ -240,7 +240,7 @@ export default function PickupLinePage() {
             onClick={handleGimmeAnother}
             style={{
               width: "100%",
-              maxWidth: 360,
+              maxWidth: 520,
               height: 56,
               borderRadius: 28,
               backgroundColor: "#F86B6D",

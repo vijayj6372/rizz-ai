@@ -149,7 +149,7 @@ export default function HomePage() {
         }}
       >
         <div
-          className="w-full max-w-[420px] md:max-w-[900px]"
+          className="home-page-shell w-full max-w-[420px] md:max-w-[900px] xl:max-w-[1320px]"
           style={{
             padding: "env(safe-area-inset-top, 16px) 20px env(safe-area-inset-bottom, 32px)",
             display: "flex",
@@ -160,6 +160,7 @@ export default function HomePage() {
         >
           {/* ── Top bar ── */}
           <div
+            className="home-page-topbar"
             style={{
               display: "flex",
               flexDirection: "row",
@@ -213,6 +214,7 @@ export default function HomePage() {
 
           {/* ── Title ── */}
           <div
+            className="home-page-title"
             style={{
               display: "flex",
               justifyContent: "center",
@@ -225,7 +227,7 @@ export default function HomePage() {
 
           {/* ── Feature buttons ── */}
           <div
-            className="w-full grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-6"
+            className="home-feature-grid w-full grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-6"
             style={{ marginTop: 28, marginBottom: 40 }}
           >
             {homeFeatures.map((feat) => (

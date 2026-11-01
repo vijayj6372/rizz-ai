@@ -334,11 +334,11 @@ export default function RateMyCrushPage() {
       )}
 
       {/* Main Container Wrapper */}
-      <div className="w-full max-w-[420px] md:max-w-[860px] mx-auto px-1" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 20 }}>
+      <div className="w-full max-w-[420px] md:max-w-[860px] xl:max-w-[1120px] mx-auto px-1" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 20 }}>
         
         {!hasRated ? (
           /* STATE 1: INITIAL UPLOAD VIEW */
-          <div className="animate-slide-up max-w-[420px] mx-auto w-full flex flex-col gap-5" style={{ flex: 1 }}>
+          <div className="animate-slide-up max-w-[420px] mx-auto w-full xl:max-w-[720px] flex flex-col gap-5" style={{ flex: 1 }}>
             <div style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 5 }}>
               <h1
                 style={{

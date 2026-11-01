@@ -34,7 +34,7 @@ export const JAPANESE_SEO_KEYWORDS = [
 const FAQS: FAQItem[] = [
   {
     q: "What is Rizz AI and how does this AI Dating App work?",
-    a: "Rizz AI (rizzai.space) is the #1 free AI dating app and AI wingman designed to level up your dating game. Powered by advanced Rizz GPT intelligence, it crafts witty chat responses, generates clever pickup lines for Tinder, Hinge, and Bumble, provides instant PSL looksmaxing face ratings, and offers interactive couple games.",
+    a: "Rizz AI is a free AI dating assistant with pickup-line suggestions, conversation support, looksmaxing ratings, and compatibility tools such as the Love Test and FireFun.",
   },
   {
     q: "Is the Rizz App 100% free online without download?",
@@ -108,7 +108,7 @@ export function HomeSeoSection() {
   return (
     <section
       aria-label="Rizz AI Features and Overview"
-      className="w-full text-slate-800"
+      className="home-seo-section w-full text-slate-800"
       style={{
         marginTop: 24,
         marginBottom: 36,

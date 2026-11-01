@@ -23,6 +23,7 @@ export function Footer({
 
   return (
     <footer
+      className="app-footer"
       style={{
         width: "100%",
         marginTop: "auto",
@@ -43,6 +44,7 @@ export function Footer({
 
       {/* ── 2. Footer Ruler (Gradient Divider) ── */}
       <div
+        className="app-footer-divider"
         style={{
           width: "100%",
           maxWidth: 640,
@@ -60,6 +62,7 @@ export function Footer({
 
       {/* ── 3. SEO Keyword & FAQ Section (AFTER FOOTER RULER) ── */}
       <section
+        className="app-footer-seo"
         aria-label="Rizz AI Features and FAQ"
         style={{
           width: "100%",

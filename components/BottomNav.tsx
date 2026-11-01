@@ -43,6 +43,7 @@ export function BottomNav({ currentPath, variant = "dark", inline = false }: Bot
 
   return (
     <nav
+      className="app-bottom-nav"
       aria-label="Bottom Navigation"
       style={{
         position: inline ? "relative" : "fixed",

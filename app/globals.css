@@ -500,3 +500,93 @@ nextjs-portal,
   }
 }
 
+@media (min-width: 1024px) {
+  .app-page-shell {
+    padding-inline: clamp(24px, 4vw, 56px) !important;
+  }
+
+  .home-page-shell {
+    padding-inline: clamp(32px, 4vw, 72px) !important;
+  }
+
+  .home-page-topbar > :is(button, a) {
+    width: 56px !important;
+    height: 56px !important;
+  }
+
+  .home-page-title {
+    padding-top: clamp(36px, 4vw, 64px) !important;
+    padding-bottom: clamp(28px, 3vw, 48px) !important;
+  }
+
+  .home-page-title span {
+    font-size: clamp(70px, 5vw, 96px) !important;
+  }
+
+  .home-feature-grid {
+    gap: clamp(24px, 2.2vw, 36px) !important;
+    margin-top: clamp(28px, 3vw, 44px) !important;
+    margin-bottom: clamp(40px, 4vw, 60px) !important;
+  }
+
+  .home-feature-btn {
+    height: clamp(176px, 12vw, 220px) !important;
+    border-radius: clamp(32px, 3vw, 42px) !important;
+    gap: clamp(10px, 1.2vw, 16px) !important;
+  }
+
+  .home-feature-btn > div:first-child svg {
+    width: clamp(52px, 4.2vw, 72px) !important;
+    height: clamp(52px, 4.2vw, 72px) !important;
+  }
+
+  .home-feature-btn p {
+    padding-inline: 12px;
+    font-size: clamp(22px, 1.5vw, 30px) !important;
+  }
+
+  .home-seo-section {
+    gap: clamp(24px, 2.4vw, 36px) !important;
+    margin-top: clamp(28px, 3vw, 44px) !important;
+  }
+
+  .home-seo-section h2 {
+    font-size: clamp(24px, 1.9vw, 32px) !important;
+  }
+
+  .home-seo-section h3 {
+    font-size: clamp(16px, 1.2vw, 20px) !important;
+  }
+
+  .home-seo-section p {
+    font-size: clamp(15px, 1vw, 17px) !important;
+    line-height: 1.65 !important;
+  }
+
+  .app-footer-divider,
+  .app-footer-seo {
+    max-width: min(100%, 960px) !important;
+  }
+
+  .app-bottom-nav {
+    max-width: 560px !important;
+    gap: 6px !important;
+    padding: 8px 12px !important;
+  }
+
+  .app-bottom-nav > a {
+    width: 52px !important;
+    height: 52px !important;
+    font-size: 26px !important;
+  }
+
+  .app-bottom-nav > a svg {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .app-settings-sheet {
+    width: min(640px, calc(100% - 48px)) !important;
+    max-width: 640px !important;
+  }
+}

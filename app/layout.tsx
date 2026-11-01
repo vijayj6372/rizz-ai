@@ -667,14 +667,6 @@ const websiteSchema = {
   url: "https://www.rizzai.space",
   description:
     "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!💕",
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: "https://www.rizzai.space/pickup-line?q={search_term_string}",
-    },
-    "query-input": "required name=search_term_string",
-  },
 };
 
 const softwareAppSchema = {

@@ -914,7 +914,7 @@ export default function LooksmaxingPage() {
 
       {/* ─── GENDER SELECTION PHASE ─── */}
       {phase === "gender" && (
-        <div className="w-full max-w-[400px] mx-auto flex flex-col justify-between min-h-[70vh] py-6">
+        <div className="w-full max-w-[400px] xl:max-w-[760px] mx-auto flex flex-col justify-between min-h-[70vh] py-6">
           <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 12 }}>
             <h1 style={{ fontSize: 28, fontWeight: 900, color: "#FFFFFF", margin: 0, fontFamily: "system-ui, -apple-system, sans-serif" }}>
               Choose gender
@@ -979,7 +979,7 @@ export default function LooksmaxingPage() {
 
       {/* ─── UPLOAD PHASE ─── */}
       {phase === "upload" && (
-        <div className="w-full max-w-[400px] mx-auto" style={{ display: "flex", flexDirection: "column", gap: 20, paddingTop: 12 }}>
+        <div className="w-full max-w-[400px] xl:max-w-[760px] mx-auto" style={{ display: "flex", flexDirection: "column", gap: 20, paddingTop: 12 }}>
           
           {showWebcam ? (
             /* Webcam Stream View */
@@ -1277,12 +1277,12 @@ export default function LooksmaxingPage() {
 
       {/* ─── RESULT PHASE (Bigger Photo & Neon Rating Blocks) ─── */}
       {phase === "result" && scores && faceData && tier && (
-        <div className="w-full max-w-[600px] mx-auto flex flex-col gap-4">
+        <div className="w-full max-w-[600px] xl:max-w-[960px] mx-auto flex flex-col gap-4">
             {/* PAGE CONTENT CONTAINER */}
             <div style={{ minHeight: 380 }}>
               {/* ── PAGE 0: RATINGS ── */}
               {currentPage === 0 && (
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%", maxWidth: 400, margin: "0 auto" }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%", maxWidth: "min(100%, 760px)", margin: "0 auto" }}>
                   
                   {/* Scorecard ref capture container */}
                   <div ref={cardRef} style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", backgroundColor: "transparent" }}>
@@ -1690,7 +1690,7 @@ export default function LooksmaxingPage() {
           <div
             style={{
               width: "100%",
-              maxWidth: 400,
+              maxWidth: "min(100%, 760px)",
               backgroundColor: "#110B24",
               border: "1px solid rgba(255,255,255,0.08)",
               borderRadius: 28,

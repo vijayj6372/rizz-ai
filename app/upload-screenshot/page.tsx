@@ -197,7 +197,7 @@ export default function UploadScreenshotPage() {
           gap: 12px;
           margin: 0 auto;
           width: 100%;
-          max-width: 380px;
+          max-width: 680px;
           padding: 0 16px;
           flex: 1;
         }
@@ -250,7 +250,7 @@ export default function UploadScreenshotPage() {
         }
       ` }} />
 
-      <section style={{ width: "100%", maxWidth: 520, margin: "0 auto", padding: "8px 16px 0", textAlign: "center" }}>
+      <section style={{ width: "100%", maxWidth: "min(100%, 760px)", margin: "0 auto", padding: "8px 16px 0", textAlign: "center" }}>
         <h1 style={{ margin: 0, color: isDark ? "#FFFFFF" : "#1F2937", fontSize: 28, fontWeight: 900 }}>
           {t.uploadScreenshotHeader}
         </h1>
@@ -307,11 +307,11 @@ export default function UploadScreenshotPage() {
       )}
 
       {/* Main Area */}
-      <div className="w-full max-w-[400px] md:max-w-[900px] mx-auto" style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", minHeight: "calc(100dvh - 120px)" }}>
+      <div className="w-full max-w-[400px] md:max-w-[900px] xl:max-w-[1120px] mx-auto" style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", minHeight: "calc(100dvh - 120px)" }}>
         
         {!hasUploaded ? (
           /* Initial State - Dashed Upload Zone + Slider + Generate button */
-          <div className="max-w-[400px] mx-auto w-full" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, animation: "fadeIn 0.3s ease-out" }}>
+          <div className="max-w-[400px] mx-auto w-full xl:max-w-[720px]" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, animation: "fadeIn 0.3s ease-out" }}>
             <div
               onClick={triggerUpload}
               className="upload-zone-btn"
@@ -329,7 +329,7 @@ export default function UploadScreenshotPage() {
                 backdropFilter: "blur(12px)",
                 margin: "40px auto 0",
                 width: "100%",
-                maxWidth: 400,
+                maxWidth: "min(100%, 680px)",
                 boxShadow: "0 8px 32px rgba(171, 191, 242, 0.25)",
               }}
               role="button"
@@ -482,7 +482,7 @@ export default function UploadScreenshotPage() {
             {/* Right Column: iMessage Chat Bubbles */}
             <div className="flex-1 w-full order-first md:order-last flex flex-col items-center justify-center gap-4">
               {/* iMessage Stack */}
-              <div className="imessage-container" style={{ margin: "0 auto", width: "100%", maxWidth: "380px" }}>
+              <div className="imessage-container" style={{ margin: "0 auto", width: "100%", maxWidth: "min(100%, 680px)" }}>
                 {lines.map((line, idx) => (
                   <div
                     key={`${line}-${idx}`}

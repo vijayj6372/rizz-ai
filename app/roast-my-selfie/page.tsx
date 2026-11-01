@@ -208,7 +208,7 @@ export default function RoastMySelfiePage() {
       )}
 
       {/* Main Container */}
-      <div className="w-full max-w-[400px] md:max-w-[900px] mx-auto" style={{ flex: 1, display: "flex", flexDirection: "column", width: "100%", gap: 16 }}>
+      <div className="w-full max-w-[400px] md:max-w-[900px] xl:max-w-[1120px] mx-auto" style={{ flex: 1, display: "flex", flexDirection: "column", width: "100%", gap: 16 }}>
         <h1
           style={{
             margin: 0,
@@ -260,7 +260,7 @@ export default function RoastMySelfiePage() {
 
         {!hasRoasted ? (
           /* State 1: Initial Upload Screen */
-          <div className="animate-slide-up max-w-[400px] mx-auto w-full" style={{ display: "flex", flexDirection: "column", gap: 20, flex: 1, marginTop: 12 }}>
+          <div className="animate-slide-up max-w-[400px] mx-auto w-full xl:max-w-[720px]" style={{ display: "flex", flexDirection: "column", gap: 20, flex: 1, marginTop: 12 }}>
             
             {/* Dashed upload zone */}
             <div

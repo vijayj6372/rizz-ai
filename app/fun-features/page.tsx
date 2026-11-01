@@ -312,7 +312,7 @@ export default function FunFeaturesPage() {
 
       {/* Content container */}
       <div
-        className="w-full max-w-[480px] md:max-w-[960px]"
+        className="w-full max-w-[480px] md:max-w-[960px] xl:max-w-[1280px]"
         style={{
           display: "flex",
           flexDirection: "column",

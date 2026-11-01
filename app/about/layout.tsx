@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "About Rizz AI - Your Free AI Dating Assistant",
   description:
-    "Learn about Rizz AI, a free AI dating assistant for pickup lines, conversation help, couple games, and relationship tools.",
+    "Learn about Rizz AI, a free AI dating assistant for pickup lines, conversation help, compatibility tools, and relationship experiences.",
   alternates: {
     canonical: "https://www.rizzai.space/about",
   },

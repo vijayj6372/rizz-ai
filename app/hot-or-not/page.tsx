@@ -353,7 +353,7 @@ export default function HotOrNotPage() {
       ` }} />
 
       <div
-        className="w-full max-w-[480px] md:max-w-[860px] mx-auto px-1"
+        className="w-full max-w-[480px] md:max-w-[860px] xl:max-w-[1120px] mx-auto px-1"
         style={{
           display: "flex",
           flexDirection: "column",
@@ -393,7 +393,7 @@ export default function HotOrNotPage() {
           </p>
         </div>
 
-        <div className={result ? "flex flex-col md:flex-row gap-6 w-full items-start" : "w-full max-w-[480px] mx-auto flex flex-col gap-5"}>
+        <div className={result ? "flex flex-col md:flex-row gap-6 w-full items-start" : "w-full max-w-[480px] xl:max-w-[760px] mx-auto flex flex-col gap-5"}>
           
           {/* Left Column: Photo Arena / Battle Card (Captured for Export) */}
           <div className={result ? "w-full md:w-[380px] flex-shrink-0 flex flex-col gap-4" : "w-full flex flex-col gap-5"}>

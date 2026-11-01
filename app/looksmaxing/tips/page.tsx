@@ -818,7 +818,7 @@ export default function LooksmaxingTipsPage() {
         }
       ` }} />
 
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", width: "100%", maxWidth: 450, margin: "0 auto", gap: 16, animation: "fadeIn 0.3s ease-out" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", width: "100%", maxWidth: "min(100%, 760px)", margin: "0 auto", gap: 16, animation: "fadeIn 0.3s ease-out" }}>
         
         <section style={{ textAlign: "center", padding: "4px 8px 0" }}>
           <h1 style={{ color: "#FFFFFF", fontSize: 28, fontWeight: 900, lineHeight: 1.1, margin: 0 }}>

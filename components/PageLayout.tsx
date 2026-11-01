@@ -61,7 +61,7 @@ export function PageLayout({
     >
       {/* Inner container */}
       <div
-        className={fullWidth ? "" : "max-w-[480px] md:max-w-[960px] mx-auto"}
+        className={`app-page-shell ${fullWidth ? "" : "max-w-[480px] md:max-w-[960px] xl:max-w-[1280px] mx-auto"}`}
         style={{
           width: "100%",
           padding: "16px 16px 40px",
