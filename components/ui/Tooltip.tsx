@@ -19,19 +19,20 @@ export function Tooltip({
   className,
 }: TooltipProps) {
   const [isVisible, setIsVisible] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout>();
-  const tooltipRef = useRef<HTMLDivElement>(null);
-  const childRef = useRef<HTMLElement>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showTooltip = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
       setIsVisible(true);
+      timeoutRef.current = null;
     }, delay);
   };
 
   const hideTooltip = () => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
     }
     setIsVisible(false);
   };
@@ -58,22 +59,19 @@ export function Tooltip({
     right: "right-full top-1/2 -translate-y-1/2 border-r-border-transparent",
   };
 
-  const clonedChild = React.cloneElement(children, {
-    ref: childRef,
-    onMouseEnter: showTooltip,
-    onMouseLeave: hideTooltip,
-    onFocus: showTooltip,
-    onBlur: hideTooltip,
-    onTouchStart: showTooltip,
-    onTouchEnd: hideTooltip,
-  });
-
   return (
-    <div className={cn("relative inline-block", className)}>
-      {clonedChild}
+    <div
+      className={cn("relative inline-block", className)}
+      onMouseEnter={showTooltip}
+      onMouseLeave={hideTooltip}
+      onFocus={showTooltip}
+      onBlur={hideTooltip}
+      onTouchStart={showTooltip}
+      onTouchEnd={hideTooltip}
+    >
+      {children}
       {isVisible && (
         <div
-          ref={tooltipRef}
           className={cn(
             "absolute z-tooltip px-3 py-2 text-caption font-medium text-surface bg-foreground rounded-lg shadow-xl whitespace-nowrap animate-in fade-in-0 zoom-in-95 duration-fast",
             positionClasses[position]
@@ -99,12 +97,7 @@ interface TooltipTriggerProps {
   asChild?: boolean;
 }
 
-export function TooltipTrigger({ children, asChild = false }: TooltipTriggerProps) {
-  if (asChild && React.isValidElement(children)) {
-    return React.cloneElement(children as React.ReactElement<any>, {
-      ...children.props,
-    });
-  }
+export function TooltipTrigger({ children }: TooltipTriggerProps) {
   return <>{children}</>;
 }
 

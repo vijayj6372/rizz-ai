@@ -138,7 +138,7 @@ export function TabsContent({
   className,
   forceMount = false,
 }: TabsContentProps) {
-  const { value: currentValue } = useTabsContext();
+  const { value: currentValue, orientation } = useTabsContext();
   const isActive = currentValue === value;
 
   if (!forceMount && !isActive) return null;

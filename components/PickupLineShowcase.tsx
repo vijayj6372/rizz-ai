@@ -9,15 +9,11 @@ import {
   Copy,
   Check,
   RefreshCw,
-  Flame,
   Heart,
   Smile,
   Zap,
   Wine,
   Laugh,
-  Lips,
-  Cheese,
-  Zap as ZapIcon,
 } from "lucide-react";
 import { flirtyLines, poeticLines, boldSexyLines } from "@/data/pickupLines";
 import { playClickSound } from "@/lib/sound";
@@ -50,14 +46,14 @@ const STYLES: StyleDefinition[] = [
   {
     id: "flirty",
     label: "Flirty",
-    icon: <Lips className="w-4 h-4" aria-hidden="true" />,
+    icon: <Heart className="w-4 h-4" aria-hidden="true" />,
     desc: "Romantic tension",
     badgeVariant: "primary",
   },
   {
     id: "cheesy",
     label: "Cheesy",
-    icon: <Cheese className="w-4 h-4" aria-hidden="true" />,
+    icon: <Smile className="w-4 h-4" aria-hidden="true" />,
     desc: "Adorable eye-rollers",
     badgeVariant: "destructive",
   },
