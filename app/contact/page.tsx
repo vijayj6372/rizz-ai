@@ -3,10 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { PageLayout } from "@/components/PageLayout";
-import { HeaderTitle } from "@/components/HeaderTitle";
-import { BottomNav } from "@/components/BottomNav";
-import { Footer } from "@/components/Footer";
-import { Mail, MessageSquare, Send, CheckCircle2 } from "lucide-react";
+import { Mail, MessageSquare, Send, CheckCircle2, Heart, HelpCircle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { TRANSLATIONS } from "@/data/translations";
 
@@ -25,83 +22,89 @@ export default function ContactPage() {
 
   return (
     <PageLayout
-      showBack={true}
+      showBack
       backHref="/"
-      variant="dark"
-      header={<HeaderTitle title={t.contactTitle || "Contact Us ✉️"} />}
+      backLabel="Home"
+      narrow
+      title="Contact & Support"
+      subtitle="Have questions, feature requests, or partnership inquiries?"
     >
-      <div className="w-full max-w-xl mx-auto space-y-6 pb-12 text-slate-200 font-sans">
-        <section className="text-center space-y-2 pt-2">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            {t.contactTitle || "Get in Touch"}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-sm mx-auto">
-            {t.contactSub || "Have questions, feedback, or feature requests for Rizz AI? We'd love to hear from you!"}
-          </p>
-        </section>
-
-        <div className="bg-slate-900/70 border border-white/10 rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl">
+      <div className="flex flex-col gap-8 pb-12">
+        <div className="bg-white border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-xs">
           {submitted ? (
-            <div className="text-center py-8 space-y-4 animate-fadeIn">
-              <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+            <div className="text-center py-8 flex flex-col items-center gap-4 animate-in fade-in duration-200">
+              <div className="w-14 h-14 rounded-full bg-[#EBF8F2] text-[#2E9B71] flex items-center justify-center">
                 <CheckCircle2 size={32} />
               </div>
-              <h2 className="text-xl font-bold text-white">Message Sent!</h2>
-              <p className="text-xs text-slate-300 max-w-xs mx-auto">
-                Thank you for reaching out to Rizz AI. We will review your message shortly!
+              <h2 className="text-xl font-bold text-[var(--foreground)] m-0">Message Received!</h2>
+              <p className="text-[14px] text-[var(--muted)] max-w-sm mx-auto m-0 leading-relaxed">
+                Thank you for reaching out. We read all community feedback and feature suggestions.
               </p>
               <button
                 onClick={() => {
                   setSubmitted(false);
                   setMessage("");
                 }}
-                className="text-xs font-bold text-rose-400 underline hover:text-rose-300"
+                className="mt-2 text-[13px] font-bold text-[#FF5B72] hover:underline cursor-pointer"
               >
                 Send another message
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                  <Mail size={14} className="text-rose-400" /> Your Email (Optional)
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              <div className="flex flex-col gap-2">
+                <label className="text-[13px] font-bold text-[var(--foreground)] flex items-center gap-1.5">
+                  <Mail size={15} className="text-[#FF5B72]" />
+                  <span>Your Email (Optional)</span>
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400 transition-colors"
+                  placeholder="you@example.com"
+                  className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-4 py-3 text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[#FF5B72] transition-colors"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                  <MessageSquare size={14} className="text-rose-400" /> Message or Feedback
+              <div className="flex flex-col gap-2">
+                <label className="text-[13px] font-bold text-[var(--foreground)] flex items-center gap-1.5">
+                  <MessageSquare size={15} className="text-[#FF5B72]" />
+                  <span>Your Message or Request</span>
                 </label>
                 <textarea
-                  rows={4}
+                  rows={5}
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell us what you love or what we should add next..."
-                  className="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400 transition-colors resize-none"
+                  placeholder="Tell us what tool you'd like to see added, or report any issue..."
+                  className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-4 py-3 text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[#FF5B72] transition-colors resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-indigo-600 hover:from-rose-600 hover:to-indigo-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-rose-500/25 transition-all hover:scale-[1.01]"
+                className="w-full py-3.5 rounded-xl bg-[#FF5B72] hover:bg-[#F04860] text-white font-bold text-[15px] flex items-center justify-center gap-2 shadow-sm hover:shadow-md transition-all cursor-pointer"
               >
                 <Send size={16} />
-                <span>Send Message</span>
+                <span>Submit Feedback</span>
               </button>
             </form>
           )}
         </div>
 
-        {/* Footer with Bottom Navigation Bar before ruler */}
-        <Footer variant="dark" currentPath="/contact" />
+        {/* Direct Email Card */}
+        <div className="bg-[var(--background)] rounded-2xl p-6 border border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <div>
+            <h4 className="text-[14px] font-bold text-[var(--foreground)] m-0">Direct Developer Inquiries</h4>
+            <p className="text-[12.5px] text-[var(--muted)] m-0 mt-0.5">Reach out directly via email for partnership opportunities.</p>
+          </div>
+          <a
+            href="mailto:vijayj6372@gmail.com"
+            className="px-4 py-2 rounded-xl bg-white border border-[var(--border)] hover:border-[#FF5B72] text-[13px] font-bold text-[var(--foreground)] text-decoration-none shadow-xs"
+          >
+            vijayj6372@gmail.com
+          </a>
+        </div>
       </div>
     </PageLayout>
   );

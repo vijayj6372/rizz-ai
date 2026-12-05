@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Responsive Adaptations - 360px to 1920px
+   ========================================================================== */
+
+/* Large Desktops (1440px - 1920px) */
+@media (min-width: 1440px) {
+  .container {
+    max-width: 1360px;
+  }
+  .display-title {
+    font-size: 4.5rem;
+  }
+}
+
+/* Tablets & Small Laptops (768px - 1023px) */
+@media (max-width: 1023px) {
+  .game-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .research-grid {
+    gap: 2rem;
+  }
+}
+
+/* Mobile Devices (<= 767px) */
+@media (max-width: 767px) {
+  .site-header .nav-container {
+    height: 60px;
+  }
+  
+  .hero-section {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+  
+  .hero-title {
+    font-size: 2.35rem;
+  }
+  
+  .hero-description {
+    font-size: 1.05rem;
+  }
+  
+  .game-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .game-card-surface {
+    padding: 2.25rem 1.25rem;
+    min-height: 260px;
+  }
+  
+  .game-prompt-text {
+    font-size: 1.35rem;
+  }
+  
+  .two-choice-stage {
+    padding: 1.5rem 1rem;
+  }
+  
+  .choice-card-btn {
+    min-height: 120px;
+    padding: 1.25rem 1rem;
+    font-size: 1.05rem;
+  }
+  
+  .research-stat-cards {
+    grid-template-columns: 1fr;
+  }
+  
+  .quizzes-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .best-games-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .rituals-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .tod-mode-selector {
+    width: 100%;
+  }
+  
+  .tod-toggle-btn {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+  
+  .dice-row {
+    gap: 0.75rem;
+  }
+  
+  .die-card {
+    width: 100px;
+    min-height: 110px;
+    padding: 0.85rem 0.5rem;
+  }
+  
+  .die-emoji {
+    font-size: 1.75rem;
+  }
+  
+  .die-value {
+    font-size: 0.9rem;
+  }
+  
+  .wheel-wrapper {
+    width: 290px;
+    height: 290px;
+  }
+}
+
+/* Small Mobile (<= 390px) */
+@media (max-width: 390px) {
+  .hero-title {
+    font-size: 2.1rem;
+  }
+  
+  .brand-link {
+    font-size: 1.25rem;
+  }
+  
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .btn {
+    padding: 0.55rem 1.15rem;
+    font-size: 0.88rem;
+  }
+  
+  .toolbar-btn {
+    padding: 0.55rem 1rem;
+    font-size: 0.85rem;
+  }
+  
+  .die-card {
+    width: 90px;
+    min-height: 100px;
+  }
+  
+  .wheel-wrapper {
+    width: 260px;
+    height: 260px;
+  }
+}
+
+/* Strict Overflow Guard */
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}

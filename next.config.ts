@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   reactStrictMode: true,
+  devIndicators: false,
 
   /* ─── Image optimization ─── */
   images: {
@@ -58,23 +59,13 @@ const nextConfig: NextConfig = {
       },
       /* ── Removed / aliased routes ── */
       {
-        source: "/couple-games",
-        destination: "/",
-        permanent: true,
-      },
-      {
-        source: "/couple-games/:path*",
-        destination: "/",
-        permanent: true,
-      },
-      {
         source: "/games",
-        destination: "/",
+        destination: "/couple-games",
         permanent: true,
       },
       {
         source: "/games/:path*",
-        destination: "/",
+        destination: "/couple-games",
         permanent: true,
       },
       {

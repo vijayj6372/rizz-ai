@@ -1,0 +1,5 @@
+# robots.txt for Lovely
+User-agent: *
+Allow: /
+
+Sitemap: https://trylovely.app/sitemap.xml

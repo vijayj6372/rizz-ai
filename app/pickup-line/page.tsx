@@ -2,87 +2,29 @@
 
 import React, { useState, useCallback, useEffect } from "react";
 import { PageLayout } from "@/components/PageLayout";
-import { HeaderTitle } from "@/components/HeaderTitle";
 import { CopiedToast } from "@/components/CopiedToast";
-import { useTheme } from "@/hooks/useTheme";
 import { useLanguage } from "@/context/LanguageContext";
-import { TRANSLATIONS } from "@/data/translations";
 import { getRandomPickupLines } from "@/data/pickupLines";
-
-function ChiliSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  const thumbSize = 46;
-
-  return (
-    <div style={{ position: "relative", width: "min(100%, 280px)", height: thumbSize, display: "flex", alignItems: "center", margin: "20px auto 0" }}>
-      {/* Visual Track */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          height: 12,
-          borderRadius: 6,
-          background: "linear-gradient(90deg, #FF9500 0%, #FF3B30 100%)",
-          pointerEvents: "none",
-        }}
-      />
-      {/* Visual Thumb — position driven by CSS custom property via inline style */}
-      <div
-        style={{
-          position: "absolute",
-          left: `calc((100% - ${thumbSize}px) * ${value})`,
-          width: thumbSize,
-          height: thumbSize,
-          borderRadius: thumbSize / 2,
-          backgroundColor: "#FFFFFF",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          boxShadow: "0 4px 10px rgba(0,0,0,0.16)",
-          fontSize: 24,
-          pointerEvents: "none",
-        }}
-      >
-        🌶️
-      </div>
-      {/* Native Input Overlay */}
-      <input
-        type="range"
-        min={0}
-        max={1}
-        step={0.01}
-        value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: "100%",
-          height: "100%",
-          opacity: 0,
-          cursor: "pointer",
-        }}
-      />
-    </div>
-  );
-}
+import { playClickSound } from "@/lib/sound";
+import styles from "./PickupLine.module.css";
 
 export default function PickupLinePage() {
-  const { theme, isDark } = useTheme();
   const { language } = useLanguage();
-  const t = TRANSLATIONS[language] || TRANSLATIONS.en;
+
   const [lines, setLines] = useState<string[]>([]);
   const [sliderValue, setSliderValue] = useState(0.5);
   const [toastVisible, setToastVisible] = useState(false);
   const [copiedLine, setCopiedLine] = useState("");
+  const [isShuffling, setIsShuffling] = useState(false);
 
-  const generateNewLines = useCallback(() => {
-    return getRandomPickupLines(language);
+  const generateNewLines = useCallback((spiceLevel: number) => {
+    const generatedLines = getRandomPickupLines(language);
+    const intensityIndex = spiceLevel < 0.34 ? 0 : spiceLevel < 0.67 ? 1 : 2;
+    return [generatedLines[intensityIndex] ?? generatedLines[0]];
   }, [language]);
 
-  // Initialize & update on language change
   useEffect(() => {
-    setLines(generateNewLines());
+    setLines(generateNewLines(0.5));
   }, [generateNewLines]);
 
   const handleCopy = useCallback(async (line: string) => {
@@ -96,182 +38,90 @@ export default function PickupLinePage() {
       document.execCommand("copy");
       document.body.removeChild(ta);
     }
+    playClickSound();
     setCopiedLine(line);
     setToastVisible(true);
   }, []);
 
   const handleGimmeAnother = useCallback(() => {
+    playClickSound();
+    setIsShuffling(true);
     setLines([]);
     setTimeout(() => {
-      setLines(generateNewLines());
-    }, 50);
-  }, [generateNewLines]);
-
-
+      setLines(generateNewLines(sliderValue));
+      setIsShuffling(false);
+    }, 200);
+  }, [generateNewLines, sliderValue]);
 
   return (
     <PageLayout
       showBack
       backHref="/"
-      header={<HeaderTitle title="Rizz AI" />}
+      backVariant="icon"
+      title="Pickup Line Generator"
+      subtitle="1,000+ AI-tested conversation openers for Tinder, Bumble & Hinge"
     >
-      {/* CSS Styles Injection for iMessage Animations */}
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes imessagePop {
-          0% {
-            opacity: 0;
-            transform: scale(0.7) translateY(28px);
-          }
-          65% {
-            opacity: 1;
-            transform: scale(1.02) translateY(-4px);
-          }
-          100% {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-          }
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        .imessage-container {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-end;
-          justify-content: center;
-          gap: 12px;
-          margin: 0 auto;
-          width: 100%;
-          max-width: 680px;
-          padding: 0 16px;
-          flex: 1;
-        }
-        .imessage-bubble {
-          position: relative;
-          background: linear-gradient(180deg, #3478F6 0%, #0066FF 100%);
-          color: #FFFFFF;
-          padding: 13px 18px;
-          border-radius: 20px;
-          border-bottom-right-radius: 4px;
-          font-size: 16px;
-          font-weight: 500;
-          line-height: 1.4;
-          text-align: left;
-          max-width: 88%;
-          box-shadow: 0 4px 14px rgba(0, 102, 255, 0.25);
-          cursor: pointer;
-          transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s, box-shadow 0.15s;
-          animation: imessagePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-          user-select: none;
-        }
-        .imessage-bubble:hover {
-          filter: brightness(1.06);
-          box-shadow: 0 6px 18px rgba(0, 102, 255, 0.35);
-        }
-        .imessage-bubble:active {
-          transform: scale(0.95);
-        }
-        .imessage-bubble::after {
-          content: "";
-          position: absolute;
-          bottom: 0;
-          right: -5px;
-          width: 12px;
-          height: 12px;
-          background-color: #0066FF;
-          clip-path: polygon(0 0, 0 100%, 100% 100%);
-        }
-      ` }} />
+      <div className="mx-auto flex w-full max-w-[680px] flex-col gap-8">
+        <section
+          aria-label="Generated pickup lines"
+          className="flex min-h-[220px] flex-col justify-end gap-4"
+        >
+          {lines.map((line, idx) => {
+            const isCopied = copiedLine === line && toastVisible;
 
-      {/* Main Area */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "calc(100dvh - 120px)" }}>
-        <section style={{ width: "100%", maxWidth: "min(100%, 760px)", margin: "0 auto", padding: "8px 16px 0", textAlign: "center" }}>
-          <h1 style={{ margin: 0, color: "#1F2937", fontSize: 28, fontWeight: 900 }}>
-            {t.pickupLineTitle}
-          </h1>
-          <p style={{ margin: "8px auto 0", maxWidth: 460, color: "#64748B", fontSize: 14, lineHeight: 1.5 }}>
-            {t.pickupLineDesc}
+            return (
+              <button
+                type="button"
+                key={`${line}-${idx}`}
+                onClick={() => handleCopy(line)}
+                aria-label={isCopied ? "Pickup line copied" : "Copy pickup line"}
+                className={`group relative ml-auto block max-w-[94%] border-0 px-4 py-3.5 text-[16px] font-medium leading-[1.3] transition-transform hover:scale-[1.01] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A84FF] sm:px-[18px] sm:py-3.5 sm:text-[18px] ${styles.messageBubble}`}
+              >
+                {line}
+                <span className="sr-only">{isCopied ? " Copied." : " Tap to copy."}</span>
+              </button>
+            );
+          })}
+        </section>
+
+        <section aria-label="Pickup line controls">
+          <label htmlFor="pickup-spice-slider" className="sr-only">
+            Spice level
+          </label>
+          <input
+            id="pickup-spice-slider"
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={sliderValue}
+            onChange={(e) => setSliderValue(parseFloat(e.target.value))}
+            aria-valuetext={
+              sliderValue < 0.34
+                ? "Sweet and gentle"
+                : sliderValue < 0.67
+                  ? "Smooth and playful"
+                  : "Bold and spicy"
+            }
+            className={styles.spiceSlider}
+          />
+
+          <div className="mt-7 flex justify-center">
+            <button
+              onClick={handleGimmeAnother}
+              disabled={isShuffling}
+              className="flex min-h-[58px] min-w-[225px] items-center justify-center rounded-full bg-[#F66668] px-7 py-3.5 text-[18px] font-extrabold text-white shadow-[0_5px_12px_rgba(246,102,104,0.38)] transition-all hover:bg-[#EE5255] disabled:cursor-wait disabled:opacity-80 sm:text-[20px]"
+            >
+              Gimme new lines
+            </button>
+          </div>
+          <p className="mt-5 text-center text-[12px] font-medium text-[#3E4463]/75">
+            Tap a message to copy it
           </p>
         </section>
-        
-        {/* iMessage Stack */}
-        <div className="imessage-container">
-          {lines.map((line, idx) => (
-            <div
-              key={`${line}-${idx}`}
-              className="imessage-bubble"
-              style={{ animationDelay: `${idx * 150}ms` }}
-              onClick={() => handleCopy(line)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && handleCopy(line)}
-            >
-              {line}
-            </div>
-          ))}
-        </div>
-
-        {/* Action Elements Stack */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24, marginTop: 40, marginBottom: 20 }}>
-          
-          {/* Copy Instruction Label */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 6,
-              color: "rgba(100, 116, 139, 0.75)",
-              fontSize: 14,
-              fontWeight: 700,
-            }}
-          >
-            <span>💡</span>
-            <span>Tap or press any line to copy</span>
-          </div>
-
-          {/* Chilly Slider */}
-          <ChiliSlider value={sliderValue} onChange={setSliderValue} />
-
-          {/* gimme another Button */}
-          <button
-            onClick={handleGimmeAnother}
-            style={{
-              width: "100%",
-              maxWidth: 520,
-              height: 56,
-              borderRadius: 28,
-              backgroundColor: "#F86B6D",
-              color: "#FFFFFF",
-              fontSize: 18,
-              fontWeight: 800,
-              border: "none",
-              cursor: "pointer",
-              boxShadow: "0 6px 0px #D95657, 0 6px 12px rgba(248, 107, 109, 0.25)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              transition: "transform 0.1s, box-shadow 0.1s",
-            }}
-            onMouseDown={(e) => {
-              e.currentTarget.style.transform = "translateY(4px)";
-              e.currentTarget.style.boxShadow = "0 2px 0px #D95657, 0 2px 6px rgba(248, 107, 109, 0.25)";
-            }}
-            onMouseUp={(e) => {
-              e.currentTarget.style.transform = "translateY(0px)";
-              e.currentTarget.style.boxShadow = "0 6px 0px #D95657, 0 6px 12px rgba(248, 107, 109, 0.25)";
-            }}
-            id="gimme-another-btn"
-          >
-            gimme another
-          </button>
-        </div>
-
       </div>
 
-      <CopiedToast visible={toastVisible} onHide={() => setToastVisible(false)} />
+      <CopiedToast visible={toastVisible} onHide={() => setToastVisible(false)} message="Pickup line copied to clipboard!" />
     </PageLayout>
   );
 }

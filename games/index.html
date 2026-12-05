@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All 93 Free Couple Games to Play Online | Lovely</title>
+  <meta name="description" content="Browse all 93 free couple games across 5 categories: Classics, Conversation, Fun, Romance, and Lifestyle. Interactive games made for two with no download.">
+  <link rel="canonical" href="https://trylovely.app/games">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/homepage.css">
+  <link rel="stylesheet" href="/css/games.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="/" class="brand-link">
+        <img src="/assets/images/logo.png" alt="Lovely" class="brand-icon">
+        <span>Lovely</span>
+      </a>
+
+      <nav class="nav-desktop">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/games/index.html" class="nav-link" style="color: var(--rose);">All Games</a>
+        <a href="/quizzes/love-language-quiz.html" class="nav-link">Love Language</a>
+        <a href="/tools/couple-name-combiner.html" class="nav-link">Name Combiner</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-sound" id="sound-toggle-btn" aria-label="Toggle sound">🔊</button>
+        <button type="button" class="btn btn-primary" data-open-games-modal>Find your next game</button>
+        <button type="button" class="btn-menu-toggle" data-open-games-modal aria-label="Open menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide-out Drawer: "Find your next game" -->
+  <div class="modal-backdrop" id="games-modal-backdrop">
+    <div class="games-modal">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-subtitle">Made for two</span>
+          <h2>Find your next game</h2>
+        </div>
+        <button type="button" class="modal-close" id="modal-close-btn">×</button>
+      </div>
+      <div class="modal-search">
+        <div class="search-input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="modal-search-input" class="search-input" placeholder="Search 93 couple games...">
+        </div>
+      </div>
+      <div class="modal-body" id="modal-categories-list"></div>
+    </div>
+  </div>
+
+  <main class="container" style="padding: 3rem 1.5rem 6rem;">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="separator">/</span>
+      <span style="color: var(--foreground); font-weight: 600;">Games Library</span>
+    </nav>
+
+    <div class="text-center" style="max-width: 760px; margin: 0 auto 3rem;">
+      <span class="pill-label">Complete Catalog</span>
+      <h1 class="display-title" style="font-size: clamp(2.4rem, 5vw, 3.8rem); margin-bottom: 0.75rem;">
+        All Couple Games
+      </h1>
+      <p style="font-size: 1.15rem; color: var(--foreground-mute); line-height: 1.6;">
+        Explore all 93 free online games for couples. Filter by relationship mood, search topics, or pick from our curated classics.
+      </p>
+    </div>
+
+    <div class="library-controls">
+      <!-- Category Tabs -->
+      <div class="category-tabs-nav" id="category-tabs-nav" role="tablist">
+        <button type="button" class="category-tab-btn is-active" data-category="all" role="tab" aria-selected="true">
+          All <span class="badge-pill-count">93</span>
+        </button>
+        <button type="button" class="category-tab-btn" data-category="Fun & Lighthearted" role="tab" aria-selected="false">
+          Fun &amp; Lighthearted <span class="badge-pill-count">31</span>
+        </button>
+        <button type="button" class="category-tab-btn" data-category="Classic Party Games" role="tab" aria-selected="false">
+          Classic Party Games <span class="badge-pill-count">9</span>
+        </button>
+        <button type="button" class="category-tab-btn" data-category="Conversation & Connection" role="tab" aria-selected="false">
+          Conversation &amp; Connection <span class="badge-pill-count">18</span>
+        </button>
+        <button type="button" class="category-tab-btn" data-category="Romance & Intimacy" role="tab" aria-selected="false">
+          Romance &amp; Intimacy <span class="badge-pill-count">16</span>
+        </button>
+        <button type="button" class="category-tab-btn" data-category="Lifestyle & Growth" role="tab" aria-selected="false">
+          Lifestyle &amp; Growth <span class="badge-pill-count">19</span>
+        </button>
+      </div>
+
+      <!-- Search Input & Count -->
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div class="search-input-wrap library-search-bar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="library-search-input" class="search-input" placeholder="Search by game title, topic, or keyword...">
+        </div>
+        <div id="library-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--foreground-mute);">
+          93 games available
+        </div>
+      </div>
+    </div>
+
+    <!-- 93 Game Cards Grid -->
+    <div class="game-cards-grid" id="game-cards-grid">
+      <!-- Rendered dynamically by js/search.js -->
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <div>&copy; 2026 Lovely. All rights reserved. Made with love for couples everywhere.</div>
+      <a href="/" style="color: var(--rose); font-weight: 600;">← Back to Home</a>
+    </div>
+  </footer>
+
+  <script src="/js/game-data.js"></script>
+  <script src="/js/storage.js"></script>
+  <script src="/js/utilities.js"></script>
+  <script src="/js/navigation.js"></script>
+  <script src="/js/search.js"></script>
+</body>
+</html>

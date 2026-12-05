@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Couple Name Combiner &amp; Compatibility Calculator, Free | Lovely</title>
+  <meta name="description" content="Free Couple Name Combiner. Mix two names into one Bennifer-style blend, get wedding hashtags, couple username ideas, and a deterministic compatibility score. No sign-up.">
+  <meta name="author" content="Lovely">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://trylovely.app/couple-name-combiner">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Couple Name Combiner &amp; Compatibility Calculator, Free | Lovely">
+  <meta property="og:description" content="Two names, one couple name. Get your Bennifer-style blend + wedding hashtag + compatibility score in 5 seconds.">
+  <meta property="og:image" content="/assets/images/Couple1.png">
+
+  <!-- Favicon -->
+  <link rel="icon" href="/public/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/images/logo.png" type="image/png">
+
+  <!-- Fonts & Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/homepage.css">
+  <link rel="stylesheet" href="/css/games.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="/" class="brand-link">
+        <img src="/assets/images/logo.png" alt="Lovely" class="brand-icon">
+        <span>Lovely</span>
+      </a>
+
+      <nav class="nav-desktop">
+        <a href="/#library-section" class="nav-link">Games</a>
+        <a href="/#quizzes-section" class="nav-link">Quizzes &amp; Tools</a>
+        <a href="/#popular-section" class="nav-link">Most Played</a>
+        <a href="/#faq-section" class="nav-link">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-sound" id="sound-toggle-btn" aria-label="Toggle sound">🔊</button>
+        <button type="button" class="btn btn-primary" data-open-games-modal>Find your next game</button>
+        <button type="button" class="btn-menu-toggle" data-open-games-modal aria-label="Open menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide-out Drawer: "Find your next game" -->
+  <div class="modal-backdrop" id="games-modal-backdrop">
+    <div class="games-modal">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-subtitle">Made for two</span>
+          <h2>Find your next game</h2>
+        </div>
+        <button type="button" class="modal-close" id="modal-close-btn">×</button>
+      </div>
+      <div class="modal-search">
+        <div class="search-input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="modal-search-input" class="search-input" placeholder="Search 93 couple games...">
+        </div>
+      </div>
+      <div class="modal-body" id="modal-categories-list"></div>
+    </div>
+  </div>
+
+  <main class="container" style="padding-top: 2.5rem; padding-bottom: 5rem;">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="separator">/</span>
+      <a href="/#quizzes-section">Tools</a>
+      <span class="separator">/</span>
+      <span style="color: var(--foreground); font-weight: 600;">Couple Name Combiner</span>
+    </nav>
+
+    <div class="text-center" style="max-width: 760px; margin: 0 auto 2.5rem;">
+      <span class="pill-label">Free Relationship Tool</span>
+      <h1 class="display-title" style="font-size: clamp(2.2rem, 5vw, 3.5rem); margin-bottom: 0.75rem;">
+        Couple Name Combiner &amp; Compatibility Calculator
+      </h1>
+      <p style="font-size: 1.15rem; color: var(--foreground-mute); line-height: 1.6;">
+        Two names, one signature blend. Generate ship names, wedding hashtags, and your couple compatibility score in seconds.
+      </p>
+    </div>
+
+    <!-- Interactive Combiner Tool Container -->
+    <div id="combiner-tool-container">
+      <!-- Injected by js/combiner-tool.js -->
+    </div>
+
+    <!-- Editorial Explanation -->
+    <div class="container-narrow" style="margin-top: 5rem; border-top: 1px solid var(--line); padding-top: 3.5rem;">
+      <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 1rem;">How the Name Combiner Works</h2>
+      <p style="font-size: 1.05rem; color: var(--foreground-soft); line-height: 1.75; margin-bottom: 1.25rem;">
+        Ever since pop culture fell in love with "Bennifer" (Ben Affleck &amp; Jennifer Lopez) and "Brangelina" (Brad Pitt &amp; Angelina Jolie), couples have loved blending their names to create a unified identity.
+      </p>
+      <p style="font-size: 1.05rem; color: var(--foreground-soft); line-height: 1.75;">
+        Our tool uses intelligent phonetic and syllable blending to merge prefix and suffix segments from both names. Simultaneously, our deterministic compatibility algorithm derives a fun, consistent compatibility score so you can see your relationship archetype and superpower!
+      </p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <div>&copy; 2026 Lovely. All rights reserved. Made with love for couples everywhere.</div>
+      <a href="/" style="color: var(--rose); font-weight: 600;">Back to Homepage →</a>
+    </div>
+  </footer>
+
+  <script src="/js/game-data.js"></script>
+  <script src="/js/storage.js"></script>
+  <script src="/js/utilities.js"></script>
+  <script src="/js/navigation.js"></script>
+  <script src="/js/combiner-tool.js"></script>
+</body>
+</html>

@@ -3,10 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { PageLayout } from "@/components/PageLayout";
-import { HeaderTitle } from "@/components/HeaderTitle";
-import { BottomNav } from "@/components/BottomNav";
-import { Footer } from "@/components/Footer";
-import { Heart, Sparkles, ShieldCheck, Flame, Users, Zap } from "lucide-react";
+import { Heart, Sparkles, ShieldCheck, Flame, Users, Zap, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { TRANSLATIONS } from "@/data/translations";
 
@@ -16,81 +13,88 @@ export default function AboutPage() {
 
   return (
     <PageLayout
-      showBack={true}
+      showBack
       backHref="/"
-      variant="dark"
-      header={<HeaderTitle title={t.aboutTitle || "About Rizz AI ❤️"} />}
+      backLabel="Home"
+      narrow
+      title="About RizzAI"
+      subtitle="The digital dating wingman and modern connection companion"
     >
-      <div className="w-full max-w-2xl mx-auto space-y-8 pb-12 text-slate-200 font-sans">
-        {/* Hero Section */}
-        <section className="text-center space-y-3 pt-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-extrabold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-rose-400" />
-            <span>{t.aboutSubtitle || "AI Love & Relationship Platform"}</span>
+      <div className="flex flex-col gap-8 pb-12">
+        {/* Intro Card */}
+        <section className="bg-white rounded-3xl p-6 sm:p-10 border border-[var(--border)] shadow-xs">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF0F2] text-[#FF5B72] text-[12px] font-bold uppercase tracking-wider mb-4 border border-[#FFE0E5]">
+            <Sparkles size={14} />
+            <span>AI Dating Companion</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            {t.aboutTitle || "About Rizz AI"}
-          </h1>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)] tracking-tight mb-4">
+            Making dating conversations more confident, playful, and genuine.
+          </h2>
 
-          <p className="text-sm sm:text-base text-slate-300 max-w-lg mx-auto leading-relaxed">
-            Rizz AI is a collection of tools for dating conversations, relationship compatibility, and lighthearted AI-powered experiences.
+          <p className="text-[15px] text-[var(--foreground-secondary)] leading-relaxed m-0">
+            RizzAI was born out of a simple observation: modern dating apps give you infinite choices, but very little guidance. Whether you're stuck on what to say after matching on Tinder, Hinge, or Bumble, wondering how to frame a clever icebreaker, or just exploring your personal grooming and style aesthetic, RizzAI provides intuitive tools designed to spark chemistry.
           </p>
         </section>
 
         {/* Feature Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-slate-900/70 border border-white/10 rounded-2xl p-5 backdrop-blur-xl space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
-              <Heart className="w-5 h-5" />
+          <div className="bg-white border border-[var(--border)] rounded-2xl p-6 shadow-xs flex flex-col gap-2">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF0F2] text-[#FF5B72] flex items-center justify-center mb-1">
+              <Heart size={20} />
             </div>
-            <h3 className="text-base font-bold text-white">Love & Compatibility</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Try the Love Test and FireFun compatibility quizzes for lighthearted insights that can spark a conversation.
+            <h3 className="text-[16px] font-bold text-[var(--foreground)] m-0">Love & Compatibility</h3>
+            <p className="text-[13px] text-[var(--muted)] leading-relaxed m-0">
+              Explore name vibrations, astrological synergy, and personalized date night ideas with our deterministic love algorithm.
             </p>
           </div>
 
-          <div className="bg-slate-900/70 border border-white/10 rounded-2xl p-5 backdrop-blur-xl space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-              <Flame className="w-5 h-5" />
+          <div className="bg-white border border-[var(--border)] rounded-2xl p-6 shadow-xs flex flex-col gap-2">
+            <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#F59E0B] flex items-center justify-center mb-1">
+              <Flame size={20} />
             </div>
-            <h3 className="text-base font-bold text-white">FireFun AI Chemistry</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Instant marriage compatibility scores, who falls first, who loves more, and unfiltered savage AI ex roasts.
+            <h3 className="text-[16px] font-bold text-[var(--foreground)] m-0">FireFun Chemistry</h3>
+            <p className="text-[13px] text-[var(--muted)] leading-relaxed m-0">
+              Calculate marriage odds, identify who falls first, and enjoy savage AI reality checks designed for friendly entertainment.
             </p>
           </div>
 
-          <div className="bg-slate-900/70 border border-white/10 rounded-2xl p-5 backdrop-blur-xl space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center">
-              <Users className="w-5 h-5" />
+          <div className="bg-white border border-[var(--border)] rounded-2xl p-6 shadow-xs flex flex-col gap-2">
+            <div className="w-10 h-10 rounded-xl bg-[#F4F0FF] text-[#A18BFF] flex items-center justify-center mb-1">
+              <Users size={20} />
             </div>
-            <h3 className="text-base font-bold text-white">Pickup Lines & Rate My Crush</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              AI-generated rizz lines, photo rate analysis, and mutual spark calculations designed for modern dating.
+            <h3 className="text-[16px] font-bold text-[var(--foreground)] m-0">AI Wingman & Pickup Lines</h3>
+            <p className="text-[13px] text-[var(--muted)] leading-relaxed m-0">
+              Context-aware reply generation and a curated library of over 1,000 smooth, funny, and flirty conversation starters.
             </p>
           </div>
 
-          <div className="bg-slate-900/70 border border-white/10 rounded-2xl p-5 backdrop-blur-xl space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
+          <div className="bg-white border border-[var(--border)] rounded-2xl p-6 shadow-xs flex flex-col gap-2">
+            <div className="w-10 h-10 rounded-xl bg-[#EBF8F2] text-[#2E9B71] flex items-center justify-center mb-1">
+              <ShieldCheck size={20} />
             </div>
-            <h3 className="text-base font-bold text-white">Privacy First</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Your calculations and photo analyses stay private and local on your device. Zero judgment, 100% fun.
+            <h3 className="text-[16px] font-bold text-[var(--foreground)] m-0">Privacy by Design</h3>
+            <p className="text-[13px] text-[var(--muted)] leading-relaxed m-0">
+              Your calculations and photo analyses stay local in your browser memory. We never save, store, or sell your private conversations.
             </p>
           </div>
         </div>
 
-        {/* Mission Statement */}
-        <section className="bg-gradient-to-r from-rose-950/40 via-purple-950/40 to-slate-900/80 border border-rose-500/20 rounded-3xl p-6 sm:p-8 space-y-3 text-center">
-          <h2 className="text-xl font-bold text-white">{t.aboutMission || "Our Mission"}</h2>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md mx-auto">
-            To bring playfulness, deep conversation, and joyful AI entertainment into every date night and relationship experience.
+        {/* Mission Card */}
+        <section className="bg-gradient-to-r from-[#FF5B72]/10 via-[#A18BFF]/10 to-white border border-[var(--border)] rounded-3xl p-8 sm:p-10 text-center">
+          <h3 className="text-xl font-bold text-[var(--foreground)] mb-2">Our Mission</h3>
+          <p className="text-[14px] text-[var(--foreground-secondary)] leading-relaxed max-w-md mx-auto mb-6">
+            To bring confidence, playfulness, and genuine connection into modern digital relationships.
           </p>
-        </section>
 
-        {/* Footer with Bottom Navigation Bar before ruler */}
-        <Footer variant="dark" currentPath="/about" />
+          <Link
+            href="/upload-screenshot"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#FF5B72] text-white font-bold text-[14px] shadow-sm hover:shadow-md transition-all text-decoration-none"
+          >
+            <span>Try AI Wingman</span>
+            <ArrowRight size={16} />
+          </Link>
+        </section>
       </div>
     </PageLayout>
   );

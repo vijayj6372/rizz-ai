@@ -1,82 +1,68 @@
 import { Cookie, HardDrive, Settings } from "lucide-react";
 import Link from "next/link";
 import { PageLayout } from "@/components/PageLayout";
-import { HeaderTitle } from "@/components/HeaderTitle";
-import { Footer } from "@/components/Footer";
 
 export default function CookiesPage() {
   return (
     <PageLayout
       showBack
       backHref="/"
-      variant="dark"
-      header={<HeaderTitle title="Cookie Policy" />}
+      backLabel="Home"
+      narrow
+      title="Cookie Policy"
+      subtitle="How RizzAI handles cookies and browser local storage"
     >
-      <main className="mx-auto w-full max-w-2xl pb-12 font-sans text-sm leading-relaxed text-slate-300">
-        <section className="space-y-2 pt-2 text-center">
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-300">
-            <Cookie size={28} aria-hidden="true" />
+      <div className="flex flex-col gap-6 pb-12 text-[14px] text-[var(--foreground-secondary)] leading-relaxed">
+        <div className="bg-white border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-xs flex flex-col gap-6">
+          <div className="flex items-center gap-3 pb-4 border-b border-[var(--border)]">
+            <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#F59E0B] flex items-center justify-center">
+              <Cookie size={22} aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-[17px] font-bold text-[var(--foreground)] m-0">Cookie & Storage Information</h2>
+              <span className="text-[12px] text-[var(--muted)]">Last updated: 2026</span>
+            </div>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Cookie Policy
-          </h1>
-          <p className="text-xs text-slate-400">Last updated: October 20, 2026</p>
-        </section>
 
-        <div className="mt-6 space-y-6 rounded-3xl border border-white/10 bg-slate-900/70 p-5 backdrop-blur-xl sm:p-8">
-          <section className="space-y-2">
-            <h2 className="flex items-center gap-2 text-base font-bold text-white">
-              <Cookie size={16} className="text-amber-300" aria-hidden="true" />
-              Cookies used by Rizz AI
-            </h2>
-            <p>
-              The Rizz AI application does not currently set cookies for
-              advertising, analytics, or cross-site tracking. If that changes,
-              this policy will be updated to explain the cookies and choices
-              available to you.
+          <section className="flex flex-col gap-2">
+            <h3 className="flex items-center gap-2 text-[16px] font-bold text-[var(--foreground)] m-0">
+              <Cookie size={16} className="text-[#F59E0B]" aria-hidden="true" />
+              <span>Cookies used by Rizz AI</span>
+            </h3>
+            <p className="m-0 text-[13.5px]">
+              The Rizz AI application does not set intrusive cookies for advertising, analytics tracking, or cross-site monitoring. The site is built for immediate privacy and high performance.
             </p>
           </section>
 
-          <section className="space-y-2">
-            <h2 className="flex items-center gap-2 text-base font-bold text-white">
-              <HardDrive size={16} className="text-sky-300" aria-hidden="true" />
-              Browser local storage
-            </h2>
-            <p>
-              Some preferences and feature progress are saved in your
-              browser&apos;s local storage, which is different from a cookie and
-              is not automatically sent to our servers with each request. This
-              may include your language preference, onboarding status, and
-              locally saved feature history or results.
+          <section className="flex flex-col gap-2">
+            <h3 className="flex items-center gap-2 text-[16px] font-bold text-[var(--foreground)] m-0">
+              <HardDrive size={16} className="text-[#3B82F6]" aria-hidden="true" />
+              <span>Browser Local Storage</span>
+            </h3>
+            <p className="m-0 text-[13.5px]">
+              Certain non-sensitive user settings (such as your chosen language code and locally saved high scores or history) are held in your device&apos;s <code>localStorage</code>. This ensures a seamless return experience without sending your preferences to third-party databases.
             </p>
           </section>
 
-          <section className="space-y-2">
-            <h2 className="flex items-center gap-2 text-base font-bold text-white">
-              <Settings size={16} className="text-violet-300" aria-hidden="true" />
-              Your choices
-            </h2>
-            <p>
-              You can remove locally stored data through your browser&apos;s
-              site-data settings. Clearing it may reset saved preferences or
-              remove locally saved progress. External websites linked from Rizz
-              AI may use their own cookies and are governed by their respective
-              policies.
+          <section className="flex flex-col gap-2">
+            <h3 className="flex items-center gap-2 text-[16px] font-bold text-[var(--foreground)] m-0">
+              <Settings size={16} className="text-[#A18BFF]" aria-hidden="true" />
+              <span>Your Controls & Clearing Data</span>
+            </h3>
+            <p className="m-0 text-[13.5px]">
+              You can clear locally stored information anytime directly from your browser&apos;s site data settings. Clearing local data simply resets your language to English and clears local score logs.
             </p>
           </section>
 
-          <p>
-            For more information about personal information handled by the app,
-            see our{" "}
-            <Link className="font-semibold text-rose-300 underline" href="/privacy">
+          <p className="m-0 pt-2 border-t border-[var(--border)] text-[13px] text-[var(--muted)]">
+            For more details regarding our privacy-first architecture, read our{" "}
+            <Link className="font-bold text-[#FF5B72] hover:underline" href="/privacy">
               Privacy Policy
             </Link>
             .
           </p>
         </div>
-
-        <Footer variant="dark" currentPath="/cookies" />
-      </main>
+      </div>
     </PageLayout>
   );
 }

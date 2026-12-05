@@ -3,9 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { PageLayout } from "@/components/PageLayout";
-import { HeaderTitle } from "@/components/HeaderTitle";
-import { BottomNav } from "@/components/BottomNav";
-import { Footer } from "@/components/Footer";
 import { FileText, Sparkles, AlertCircle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { TRANSLATIONS } from "@/data/translations";
@@ -16,58 +13,63 @@ export default function TermsPage() {
 
   return (
     <PageLayout
-      showBack={true}
+      showBack
       backHref="/"
-      variant="dark"
-      header={<HeaderTitle title={t.termsTitle || "Terms of Service 📜"} />}
+      backLabel="Home"
+      narrow
+      title={t.termsTitle || "Terms of Service"}
+      subtitle="Terms and guidelines for using RizzAI tools and features"
     >
-      <div className="w-full max-w-2xl mx-auto space-y-6 pb-12 text-slate-300 font-sans text-sm leading-relaxed">
-        <section className="text-center space-y-2 pt-2">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto mb-2">
-            <FileText size={28} />
+      <div className="flex flex-col gap-6 pb-12 text-[14px] text-[var(--foreground-secondary)] leading-relaxed">
+        <div className="bg-white border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-xs flex flex-col gap-6">
+          <div className="flex items-center gap-3 pb-4 border-b border-[var(--border)]">
+            <div className="w-10 h-10 rounded-xl bg-[#F4F0FF] text-[#A18BFF] flex items-center justify-center">
+              <FileText size={22} />
+            </div>
+            <div>
+              <h2 className="text-[17px] font-bold text-[var(--foreground)] m-0">Terms & User Agreement</h2>
+              <span className="text-[12px] text-[var(--muted)]">Last updated: 2026</span>
+            </div>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            {t.termsTitle || "Terms of Service"}
-          </h1>
-          <p className="text-xs text-slate-400">Last updated: July 2025</p>
-        </section>
 
-        <div className="bg-slate-900/70 border border-white/10 rounded-3xl p-6 sm:p-8 backdrop-blur-xl space-y-6">
-          <div className="space-y-2">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Sparkles size={16} className="text-amber-400" /> 1. Entertainment Purpose
-            </h2>
-            <p className="text-xs text-slate-300">
-              Rizz AI, FireFun AI scores, marriage compatibility calculators, and crush ratings are designed strictly for entertainment and novelty purposes. They are meant to spark fun conversations and date night laughs.
+          <div className="flex flex-col gap-2">
+            <h3 className="text-[16px] font-bold text-[var(--foreground)] flex items-center gap-2 m-0">
+              <Sparkles size={16} className="text-[#FF5B72]" />
+              <span>1. Entertainment & Dating Assistance</span>
+            </h3>
+            <p className="m-0 text-[13.5px]">
+              RizzAI tools, pickup lines, looksmaxing calculations, and compatibility tests are provided for dating assistance, confidence building, and entertainment. They should be used with good judgment and mutual respect.
             </p>
           </div>
 
-          <div className="space-y-2">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <AlertCircle size={16} className="text-rose-400" /> 2. Fair Usage & Respect
-            </h2>
-            <p className="text-xs text-slate-300">
-              Users are expected to use Rizz AI respectfully. The platform must not be used to harass, bully, or demean individuals.
+          <div className="flex flex-col gap-2">
+            <h3 className="text-[16px] font-bold text-[var(--foreground)] flex items-center gap-2 m-0">
+              <AlertCircle size={16} className="text-[#F59E0B]" />
+              <span>2. Respectful & Responsible Usage</span>
+            </h3>
+            <p className="m-0 text-[13.5px]">
+              Users agree not to use generated content to harass, demean, impersonate, or spam other individuals on dating apps or social networks. RizzAI encourages authentic, respectful flirting.
             </p>
           </div>
 
-          <div className="space-y-2">
-            <h2 className="text-base font-bold text-white">3. Intellectual Property</h2>
-            <p className="text-xs text-slate-300">
-              All branding, visual designs, quiz prompts, and code assets are protected property of Rizz AI.
+          <div className="flex flex-col gap-2">
+            <h3 className="text-[16px] font-bold text-[var(--foreground)] m-0">
+              3. Intellectual Property
+            </h3>
+            <p className="m-0 text-[13.5px]">
+              All original visual assets, logos, software algorithms, and UI designs are proprietary property of RizzAI.
             </p>
           </div>
 
-          <div className="space-y-2">
-            <h2 className="text-base font-bold text-white">4. Agreement</h2>
-            <p className="text-xs text-slate-300">
-              By accessing Rizz AI, you agree to these Terms of Service. Enjoy the features and have fun connecting!
+          <div className="flex flex-col gap-2">
+            <h3 className="text-[16px] font-bold text-[var(--foreground)] m-0">
+              4. Service Availability
+            </h3>
+            <p className="m-0 text-[13.5px]">
+              We continually improve and update RizzAI. We reserve the right to modify or enhance tool features to deliver the best user experience.
             </p>
           </div>
         </div>
-
-        {/* Footer with Bottom Navigation Bar before ruler */}
-        <Footer variant="dark" currentPath="/terms" />
       </div>
     </PageLayout>
   );

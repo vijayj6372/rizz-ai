@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, {
+  createContext,
+  useContext,
+  useCallback,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
+import { TRANSLATIONS, Translations } from "@/data/translations";
 
 export type LanguageCode =
   | "en"
@@ -35,49 +42,92 @@ export const LANGUAGES: LanguageOption[] = [
   { code: "hi", name: "Hinglish", nativeName: "Hinglish", flag: "🇮🇳", countryCode: "in" },
 ];
 
+export const STORAGE_KEY = "rizz_app_language";
+export const LANGUAGE_STORAGE_KEY = STORAGE_KEY;
+
+const defaultLanguage: LanguageCode = "en";
+const defaultOption: LanguageOption = LANGUAGES[0];
+const defaultTranslations: Translations = TRANSLATIONS.en;
+
 interface LanguageContextType {
   language: LanguageCode;
   setLanguage: (lang: LanguageCode) => void;
   currentLanguageOption: LanguageOption;
+  t: Translations;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
-  language: "en",
+  language: defaultLanguage,
   setLanguage: () => {},
-  currentLanguageOption: LANGUAGES[0],
+  currentLanguageOption: defaultOption,
+  t: defaultTranslations,
 });
 
-const STORAGE_KEY = "rizz_app_language";
+function subscribe(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", callback);
+  window.addEventListener("rizz_language_change", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("rizz_language_change", callback);
+  };
+}
+
+function getSnapshot(): LanguageCode {
+  if (typeof window === "undefined") return defaultLanguage;
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved && LANGUAGES.some((l) => l.code === saved)) {
+      return saved as LanguageCode;
+    }
+  } catch {
+    // Ignore localStorage errors
+  }
+  return defaultLanguage;
+}
+
+function getServerSnapshot(): LanguageCode {
+  return defaultLanguage;
+}
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<LanguageCode>("en");
+  const language = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   useEffect(() => {
-    try {
-      const savedLang = localStorage.getItem(STORAGE_KEY) as LanguageCode;
-      if (savedLang && LANGUAGES.some((l) => l.code === savedLang)) {
-        setLanguageState(savedLang);
-      }
-    } catch {
-      // Ignore localStorage errors
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = language;
     }
-  }, []);
+  }, [language]);
 
-  const setLanguage = (lang: LanguageCode) => {
-    setLanguageState(lang);
+  const setLanguage = useCallback((lang: LanguageCode) => {
+    if (!LANGUAGES.some((l) => l.code === lang)) return;
+
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {
       // Ignore errors
     }
-  };
+
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = lang;
+    }
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("rizz_language_change"));
+      window.dispatchEvent(
+        new CustomEvent("languagechange", { detail: { language: lang } })
+      );
+    }
+  }, []);
 
   const currentLanguageOption =
-    LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+    LANGUAGES.find((l) => l.code === language) || defaultOption;
+
+  const t: Translations = TRANSLATIONS[language] || defaultTranslations;
 
   return (
     <LanguageContext.Provider
-      value={{ language, setLanguage, currentLanguageOption }}
+      value={{ language, setLanguage, currentLanguageOption, t }}
     >
       {children}
     </LanguageContext.Provider>

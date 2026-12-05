@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/lovetest",
     "/lovelife",
     "/upload-screenshot",
+    "/couple-games",
     "/firefun",
     "/fun-features",
     "/about",
@@ -35,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       route === "/looksmaxing" ||
       route === "/hot-or-not" ||
       route === "/lovetest" ||
+      route === "/couple-games" ||
       route === "/rate-my-crush" ||
       route === "/upload-screenshot"
     ) {

@@ -29,7 +29,43 @@ const LANGUAGES_LIST: LanguageItem[] = [
   { code: "hi", countryCode: "in", flagEmoji: "🇮🇳", nativeName: "Hinglish", name: "Hinglish" },
 ];
 
-const ONBOARDING_TEXTS: Record<LanguageCode, any> = {
+interface OnboardingTexts {
+  chooseLangTitle: string;
+  chooseLangDesc: string;
+  stepOf: (curr: number, total: number) => string;
+  btnChooseLang: string;
+  namePlaceholder: string;
+  btnLetsGo: string;
+  luckyTitle: string;
+  luckyDesc: string;
+  btnActionPlan: string;
+  luckyBanner: string;
+  whatWeLearned: string;
+  yourSuperpower: string;
+  yourGrowthEdge: string;
+  btnUnlockGrowth: string;
+  planIncludesTitle: string;
+  btnUnlockFree: string;
+  savedBanner: string;
+  moreInsights: string;
+  tapToUnlock: string;
+  rapidGrowthTitle: string;
+  rapidGrowthDesc: string;
+  contextOptTitle: string;
+  contextOptDesc: string;
+  toastInsightsUnlocked: string;
+  toastGrowthUnlocked: string;
+  aiReplyTitle?: string;
+  aiReplyDesc?: string;
+  dailyExercisesTitle?: string;
+  dailyExercisesDesc?: string;
+  convoStartersTitle?: string;
+  convoStartersDesc?: string;
+  progressTrackingTitle?: string;
+  progressTrackingDesc?: string;
+}
+
+const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
   en: {
     chooseLangTitle: "Choose Your Preferred Language",
     chooseLangDesc: "Select the language you want Rizz AI to speak with you",
@@ -93,7 +129,7 @@ const ONBOARDING_TEXTS: Record<LanguageCode, any> = {
     btnLetsGo: "Los geht's! 🚀",
     luckyTitle: "Glücklicher Gewinner!",
     luckyDesc: "✨ Du hast Glück! Erhalte alle Premium-Funktionen kostenlos✨",
-    seeActionPlanBtn: "Deinen KI-Aktionsplan ansehen →",
+    btnActionPlan: "Deinen KI-Aktionsplan ansehen →",
     luckyBanner: "✨ Du hast Glück! Unbegrenzter kostenloser Premium-Zugang ✨",
     whatWeLearned: "Was Wir Über Dich Gelernt Haben",
     yourSuperpower: "DEINE SUPERKRAFT",
@@ -208,7 +244,7 @@ const ONBOARDING_TEXTS: Record<LanguageCode, any> = {
     yourGrowthEdge: "ТОЧКА РОСТА",
     btnUnlockGrowth: "🔓 Разблокировать персональный план",
     planIncludesTitle: "Ваш Персональный План Включает",
-    unlockFreeBtn: "РАЗБЛОКИРОВАТЬ БЕСПЛАТНО",
+    btnUnlockFree: "РАЗБЛОКИРОВАТЬ БЕСПЛАТНО",
     savedBanner: "🔒 Ваши результаты успешно сохранены",
     moreInsights: "+2 дополнительных факта",
     tapToUnlock: "Нажмите, чтобы разблокировать бесплатно",
@@ -874,29 +910,29 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           <div className="plan-includes-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginBottom: 40, textAlign: "left" }}>
             <div className="plan-include-card" style={{ background: "#141414", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 16, padding: 20, textAlign: "center" }}>
               <span className="plan-include-emoji" style={{ fontSize: 32, marginBottom: 12, display: "block" }}>📱</span>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.aiReplyTitle}</h3>
-              <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.aiReplyDesc}</p>
+              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.aiReplyTitle || "AI Reply Suggestions"}</h3>
+              <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.aiReplyDesc || "Get 3 clever responses for any message, instantly."}</p>
               <button className="unlock-mini-btn" onClick={handleFinishOnboarding}>{txt.btnUnlockFree}</button>
             </div>
 
             <div className="plan-include-card" style={{ background: "#141414", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 16, padding: 20, textAlign: "center" }}>
               <span className="plan-include-emoji" style={{ fontSize: 32, marginBottom: 12, display: "block" }}>🎯</span>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.dailyExercisesTitle}</h3>
-              <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.dailyExercisesDesc}</p>
+              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.dailyExercisesTitle || "Daily Exercises"}</h3>
+              <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.dailyExercisesDesc || "5-minute drills tailored to your profile type."}</p>
               <button className="unlock-mini-btn" onClick={handleFinishOnboarding}>{txt.btnUnlockFree}</button>
             </div>
 
             <div className="plan-include-card" style={{ background: "#141414", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 16, padding: 20, textAlign: "center" }}>
               <span className="plan-include-emoji" style={{ fontSize: 32, marginBottom: 12, display: "block" }}>💬</span>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.convoStartersTitle}</h3>
-              <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.convoStartersDesc}</p>
+              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.convoStartersTitle || "Conversation Starters"}</h3>
+              <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.convoStartersDesc || "Never run out of things to say again."}</p>
               <button className="unlock-mini-btn" onClick={handleFinishOnboarding}>{txt.btnUnlockFree}</button>
             </div>
 
             <div className="plan-include-card" style={{ background: "#141414", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 16, padding: 20, textAlign: "center" }}>
               <span className="plan-include-emoji" style={{ fontSize: 32, marginBottom: 12, display: "block" }}>📊</span>
-              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.progressTrackingTitle}</h3>
-              <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.progressTrackingDesc}</p>
+              <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.progressTrackingTitle || "Progress Tracking"}</h3>
+              <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.progressTrackingDesc || "Watch your confidence score rise over time."}</p>
               <button className="unlock-mini-btn" onClick={handleFinishOnboarding}>{txt.btnUnlockFree}</button>
             </div>
           </div>

@@ -825,6 +825,7 @@ export default function LooksmaxingPage() {
     <PageLayout
       showBack
       backHref="/"
+      backVariant="icon"
       variant="dark"
       header={
         phase === "result" ? (

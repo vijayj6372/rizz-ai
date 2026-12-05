@@ -1,0 +1,62 @@
+.spiceSlider {
+  appearance: none;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.spiceSlider::-webkit-slider-runnable-track {
+  height: 14px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #ffa140 0%, #ff7d41 42%, #ff4041 100%);
+  box-shadow: 0 3px 6px rgb(27 37 61 / 16%);
+}
+
+.spiceSlider::-webkit-slider-thumb {
+  appearance: none;
+  width: 38px;
+  height: 38px;
+  margin-top: -12px;
+  border: 0;
+  border-radius: 50%;
+  background-color: #ffffff;
+  background-image: url("/images/chili-icon.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 26px 26px;
+  box-shadow: 0 3px 10px rgb(27 37 61 / 22%), 0 1px 3px rgb(27 37 61 / 12%);
+  transition: transform 0.15s ease;
+}
+
+.spiceSlider:hover::-webkit-slider-thumb {
+  transform: scale(1.06);
+}
+
+.spiceSlider::-moz-range-track {
+  height: 14px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #ffa140 0%, #ff7d41 42%, #ff4041 100%);
+  box-shadow: 0 3px 6px rgb(27 37 61 / 16%);
+}
+
+.spiceSlider::-moz-range-thumb {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background-color: #ffffff;
+  background-image: url("/images/chili-icon.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 26px 26px;
+  box-shadow: 0 3px 10px rgb(27 37 61 / 22%), 0 1px 3px rgb(27 37 61 / 12%);
+}
+
+.spiceSlider:focus-visible {
+  outline: 3px solid #0a84ff;
+  outline-offset: 4px;
+  border-radius: 9999px;
+}

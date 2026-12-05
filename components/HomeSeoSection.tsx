@@ -14,7 +14,9 @@ import {
   Star,
   Compass,
   Heart,
-  Tag,
+  Lock,
+  ArrowRight,
+  HelpCircle
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -22,14 +24,6 @@ interface FAQItem {
   q: string;
   a: string;
 }
-
-export const SPANISH_SEO_KEYWORDS = [
-  "asistente de ligue con IA", "asistente de citas con IA", "asistente de seducción con IA", "IA para ligar", "IA para citas", "IA para coquetear", "app de rizz", "aplicación de rizz", "rizz IA", "generador de rizz", "rizz en español", "rizz español", "frases de rizz", "frases de ligue", "frases para ligar", "frases de ligue graciosas", "frases para ligar por Tinder", "frases para ligar por WhatsApp", "frases para ligar por Instagram", "frases para romper el hielo", "frases para iniciar una conversación", "frases de apertura", "frases para conquistar", "frases coquetas", "frases de coqueteo", "frases románticas", "frases atrevidas", "frases graciosas para ligar", "frases para conquistar a una chica", "frases para conquistar a un chico", "generador de frases para ligar", "generador de frases de ligue", "generador de frases de apertura", "generador de mensajes para ligar", "generador de mensajes de Tinder", "generador de respuestas para ligar", "generador de rizz IA", "generador de rizz en español", "primer mensaje Tinder", "primer mensaje después de un match", "qué escribir después de un match", "qué decirle a mi match", "qué responder a un match", "qué responder a una chica", "qué responder a un chico", "qué responder a mi crush", "qué escribirle a mi crush", "cómo iniciar una conversación en Tinder", "cómo ligar en Tinder", "cómo ligar por chat", "cómo coquetear por chat", "consejos para ligar", "consejos de seducción", "consejos de citas", "coach de ligue con IA", "coach de seducción con IA", "coach de citas con IA", "IA para Tinder", "Tinder IA", "Bumble IA", "Hinge IA", "asistente de Tinder", "respuestas para Tinder", "respuestas coquetas", "respuestas graciosas", "respuestas ingeniosas", "respuestas para ligar", "cumplidos para ligar", "cumplidos para una chica", "cumplidos para un chico", "cómo tener rizz", "tener más rizz", "qué es el rizz", "Rizzler", "app para ligar", "app de ligue", "app de citas con IA"
-];
-
-export const JAPANESE_SEO_KEYWORDS = [
-  "AIナンパアシスタント", "AI恋愛アシスタント", "AI恋愛相談", "AI恋愛コーチ", "AIマッチングアシスタント", "AIでモテる", "AIで恋愛", "AIでナンパ", "AIで口説く", "AIデートアシスタント", "AIマッチングアプリ", "Rizzアプリ", "Rizz AI", "Rizzジェネレーター", "Rizz生成AI", "日本語Rizz", "Rizz 日本語", "Rizzフレーズ", "モテるセリフ", "モテる言葉", "口説き文句", "口説き文句メーカー", "口説き文句生成AI", "ナンパのセリフ", "ナンパフレーズ", "ナンパフレーズメーカー", "ナンパの言葉", "恋愛フレーズ", "恋愛セリフ", "恋愛メッセージ", "恋愛メッセージ生成AI", "恋愛LINE", "モテるLINE", "モテるLINE術", "LINEで口説く", "LINEでの口説き方", "好きな人へのLINE", "好きな人に送るメッセージ", "気になる人へのメッセージ", "初デート メッセージ", "マッチングアプリ メッセージ", "マッチングアプリ 会話", "マッチングアプリ 返信", "マッチングアプリ 最初のメッセージ", "マッチングアプリ 何を話す", "マッチングアプリ 何を送る", "マッチ後のメッセージ", "マッチ後 何を送る", "マッチした後 何を話す", "マッチングアプリ 返信例", "Tinder メッセージ", "Tinder 最初のメッセージ", "Tinder マッチ後", "Tinder 会話", "Tinder 返信", "Tinder 口説き方", "Bumble メッセージ", "Bumble 最初のメッセージ", "Hinge メッセージ", "恋愛相談 AI", "恋愛アドバイス AI", "恋愛コーチ AI", "モテる方法", "モテるための方法", "モテる会話", "モテる会話術", "会話のきっかけ", "会話のネタ", "会話を続ける方法", "会話の始め方", "初対面 会話", "好きな人との会話", "好きな人とLINE", "好きな人 返信", "何て返せばいい", "なんて返信すればいい", "LINE 何て返す", "好きな人 何て送る", "恋愛 返信例", "脈あり LINE", "褒め言葉", "女性を褒める言葉", "男性を褒める言葉", "面白いメッセージ", "面白い返し", "気の利いた返し", "口説き方", "女性の口説き方", "男性の口説き方", "恋愛テクニック", "モテテク", "恋愛テクニック AI", "Rizzler", "Rizzとは", "Rizz 日本語 ジェネレーター"
-];
 
 const FAQS: FAQItem[] = [
   {
@@ -70,35 +64,8 @@ const FAQS: FAQItem[] = [
   },
 ];
 
-const SEO_HIGHLIGHTS = [
-  {
-    icon: <Sparkles size={20} color="#F86B6D" />,
-    title: "AI Rizz & Rizz GPT",
-    desc: "Generate irresistible pickup lines & smooth replies powered by cutting-edge dating AI models.",
-    href: "/pickup-line",
-  },
-  {
-    icon: <MessageSquare size={20} color="#F86B6D" />,
-    title: "AI Dating Chatbot",
-    desc: "Upload chat screenshots from Tinder, Bumble, or Hinge for witty context-aware responses.",
-    href: "/upload-screenshot",
-  },
-  {
-    icon: <Flame size={20} color="#F86B6D" />,
-    title: "Looksmaxing AI Rating",
-    desc: "Instant PSL scale face rating, eye shape analysis & personalized glow-up roadmaps.",
-    href: "/looksmaxing",
-  },
-  {
-    icon: <Compass size={20} color="#F86B6D" />,
-    title: "Fun Dating & Couple Games",
-    desc: "Deep couple questions, Roast My Selfie, Rate My Crush & compatibility tests.",
-    href: "/fun-features",
-  },
-];
-
 export function HomeSeoSection() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const { language } = useLanguage();
 
   const toggleFaq = (idx: number) => {
@@ -106,794 +73,125 @@ export function HomeSeoSection() {
   };
 
   return (
-    <section
-      aria-label="Rizz AI Features and Overview"
-      className="home-seo-section w-full text-slate-800"
-      style={{
-        marginTop: 24,
-        marginBottom: 36,
-        display: "flex",
-        flexDirection: "column",
-        gap: 24,
-      }}
-    >
-      {/* ── SEO Hero Summary Card ── */}
-      <div
-        style={{
-          background: "rgba(255, 255, 255, 0.75)",
-          backdropFilter: "blur(12px)",
-          borderRadius: 28,
-          padding: "24px 20px",
-          border: "1.5px solid rgba(255, 255, 255, 0.9)",
-          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <span
-            style={{
-              background: "#F86B6D",
-              color: "#FFFFFF",
-              fontSize: 11,
-              fontWeight: 800,
-              padding: "3px 10px",
-              borderRadius: 999,
-              textTransform: "uppercase",
-              letterSpacing: 0.8,
-            }}
-          >
-            #1 Dating AI
-          </span>
-          <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} size={13} fill="#FFA726" color="#FFA726" />
-            ))}
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#555", marginLeft: 4 }}>
-              4.9 (14k+ reviews)
-            </span>
-          </div>
-        </div>
+    <section aria-label="Rizz AI Deep Dive & FAQ" className="w-full flex flex-col gap-10">
+      {/* ── Why Rizz AI Card ── */}
+      <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[var(--border)] shadow-[0_4px_24px_rgba(25,24,29,0.04)]">
+        <div className="flex flex-col md:flex-row items-center gap-8 lg:gap-12">
+          <div className="flex-1">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF0F2] text-[#FF5B72] text-[12px] font-bold uppercase tracking-wider mb-4 border border-[#FFE0E5]">
+              <Sparkles size={14} />
+              <span>Built for Confidence</span>
+            </div>
 
-        <h1
-          style={{
-            fontSize: 22,
-            fontWeight: 900,
-            color: "#1F1A3A",
-            lineHeight: 1.3,
-            margin: "0 0 10px 0",
-          }}
-        >
-          Rizz AI — The #1 Free AI Dating App & Dating AI Wingman
-        </h1>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)] tracking-tight mb-4">
+              Why We Need a Dedicated AI Dating Assistant
+            </h2>
 
-        <p
-          style={{
-            fontSize: 14,
-            lineHeight: 1.6,
-            color: "#3F3D56",
-            margin: 0,
-          }}
-        >
-          Welcome to <strong>Rizz AI</strong> (<em>rizzai.space</em>), the ultimate free{" "}
-          <strong>rizz app online</strong> designed to elevate your dating life. Whether you need an{" "}
-          <strong>AI dating chatbot</strong> to reply to matches on Tinder, Hinge, or Bumble, instant{" "}
-          <strong>AI rizz</strong> pickup lines from our <strong>Rizz GPT</strong> engine, or an in-depth{" "}
-          <strong>looksmaxing face rating</strong>, Rizz AI gives you every tool to spark chemistry and leave an unforgettable impression.
-        </p>
+            <p className="text-[15px] text-[var(--foreground-secondary)] leading-relaxed mb-6">
+              Modern dating moves at lightspeed. Whether you're navigating Tinder, Hinge, Bumble, or Instagram DMs, the opening impression determines whether you get a response or get left on read. RizzAI gives you context-tailored charm that sounds genuinely like you — just dialed up to your best self.
+            </p>
 
-        {/* Feature Grid */}
-        <div
-          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-          style={{ marginTop: 18 }}
-        >
-          {SEO_HIGHLIGHTS.map((item, idx) => (
-            <Link
-              key={idx}
-              href={item.href}
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                gap: 12,
-                padding: "14px 14px",
-                borderRadius: 18,
-                background: "rgba(255, 255, 255, 0.9)",
-                border: "1px solid rgba(248, 107, 109, 0.15)",
-                textDecoration: "none",
-                transition: "transform 0.15s ease, box-shadow 0.15s ease",
-              }}
-              className="hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <div
-                style={{
-                  background: "#FFF0F0",
-                  padding: 8,
-                  borderRadius: 12,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                {item.icon}
-              </div>
-              <div style={{ flex: 1 }}>
-                <h2
-                  style={{
-                    fontSize: 14,
-                    fontWeight: 800,
-                    color: "#1F1A3A",
-                    margin: "0 0 2px 0",
-                  }}
-                >
-                  {item.title}
-                </h2>
-                <p
-                  style={{
-                    fontSize: 12,
-                    lineHeight: 1.4,
-                    color: "#5C5A6F",
-                    margin: 0,
-                  }}
-                >
-                  {item.desc}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
+                <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-[#FF5B72] shadow-sm mb-2">
+                  <Sparkles size={18} />
+                </div>
+                <h3 className="text-[14px] font-bold text-[var(--foreground)] mb-1">
+                  Effortless Impression
+                </h3>
+                <p className="text-[12.5px] text-[var(--muted)] leading-relaxed m-0">
+                  Trained on proven conversation dynamics to break deadlocks and ignite genuine banter.
                 </p>
               </div>
-            </Link>
-          ))}
-        </div>
-      </div>
 
-      {/* ── Why Choose Rizz AI Card ── */}
-      <div
-        style={{
-          background: "rgba(255, 255, 255, 0.75)",
-          backdropFilter: "blur(12px)",
-          borderRadius: 28,
-          padding: "24px 20px",
-          border: "1.5px solid rgba(255, 255, 255, 0.9)",
-          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)",
-        }}
-      >
-        <h2
-          style={{
-            fontSize: 18,
-            fontWeight: 800,
-            color: "#1F1A3A",
-            marginBottom: 12,
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-          }}
-        >
-          <Zap size={20} color="#F86B6D" />
-          Why Rizz AI is the Best Free Rizz App Online
-        </h2>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-            <ShieldCheck size={18} color="#F86B6D" style={{ marginTop: 2, flexShrink: 0 }} />
-            <p style={{ fontSize: 13, color: "#3F3D56", margin: 0, lineHeight: 1.5 }}>
-              <strong>100% Free & No Sign-Up</strong>: Enjoy unlimited access to all AI rizz generators, pickup lines, and dating tools without paywalls.
-            </p>
+              <div className="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
+                <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-[#2E9B71] shadow-sm mb-2">
+                  <Lock size={18} />
+                </div>
+                <h3 className="text-[14px] font-bold text-[var(--foreground)] mb-1">
+                  Total Privacy
+                </h3>
+                <p className="text-[12.5px] text-[var(--muted)] leading-relaxed m-0">
+                  Zero permanent screenshot logging or data selling. Everything runs locally in memory.
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-            <Smartphone size={18} color="#F86B6D" style={{ marginTop: 2, flexShrink: 0 }} />
-            <p style={{ fontSize: 13, color: "#3F3D56", margin: 0, lineHeight: 1.5 }}>
-              <strong>Mobile & Instagram Ready</strong>: Fast, responsive web app optimized for mobile users, TikTok, and Instagram bio links.
-            </p>
-          </div>
-
-          <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-            <Flame size={18} color="#F86B6D" style={{ marginTop: 2, flexShrink: 0 }} />
-            <p style={{ fontSize: 13, color: "#3F3D56", margin: 0, lineHeight: 1.5 }}>
-              <strong>High Conversion Rizz GPT</strong>: Proven conversation starters and charismatic responses tailored to make you stand out on dating apps.
-            </p>
+          <div className="w-full md:w-[380px] shrink-0">
+            <div className="relative rounded-2xl overflow-hidden shadow-lg border border-[var(--border)] bg-[#FAF9F7]">
+              <Image
+                src="/images/Couple1.png"
+                alt="Couple enjoying authentic conversation powered by Rizz AI wingman"
+                width={400}
+                height={300}
+                className="w-full h-auto object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent flex items-end p-4">
+                <span className="text-white text-[13px] font-bold">
+                  Spark real connections with genuine confidence
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       {/* ── Interactive FAQ Accordion ── */}
-      <div
-        style={{
-          background: "rgba(255, 255, 255, 0.75)",
-          backdropFilter: "blur(12px)",
-          borderRadius: 28,
-          padding: "24px 20px",
-          border: "1.5px solid rgba(255, 255, 255, 0.9)",
-          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)",
-        }}
-      >
-        <h2
-          style={{
-            fontSize: 18,
-            fontWeight: 800,
-            color: "#1F1A3A",
-            marginBottom: 16,
-          }}
-        >
-          Frequently Asked Questions
-        </h2>
+      <div id="faq" className="bg-white rounded-3xl p-6 sm:p-10 border border-[var(--border)] shadow-[0_4px_24px_rgba(25,24,29,0.04)]">
+        <div className="text-center max-w-[640px] mx-auto mb-8 sm:mb-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF9F7] text-[var(--foreground)] text-[12px] font-bold uppercase tracking-wider mb-2 border border-[var(--border)]">
+            <HelpCircle size={14} className="text-[#FF5B72]" />
+            <span>Got Questions?</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)] tracking-tight">
+            Frequently Asked Questions
+          </h2>
+          <p className="text-[14px] text-[var(--muted)] mt-2">
+            Everything you need to know about RizzAI tools, privacy, and algorithms.
+          </p>
+        </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="max-w-[800px] mx-auto flex flex-col gap-3">
           {FAQS.map((faq, index) => {
             const isOpen = openFaq === index;
             return (
               <div
                 key={index}
-                style={{
-                  borderRadius: 16,
-                  background: isOpen ? "#FFFFFF" : "rgba(255, 255, 255, 0.85)",
-                  border: "1px solid rgba(248, 107, 109, 0.15)",
-                  overflow: "hidden",
-                  transition: "background 0.2s ease, box-shadow 0.2s ease",
-                  boxShadow: isOpen ? "0 4px 12px rgba(0,0,0,0.05)" : "none",
-                }}
+                className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                  isOpen
+                    ? "bg-[#FAF9F7] border-[#FF5B72]/30 shadow-sm"
+                    : "bg-white border-[var(--border)] hover:border-gray-300"
+                }`}
               >
                 <button
                   onClick={() => toggleFaq(index)}
-                  style={{
-                    width: "100%",
-                    padding: "14px 16px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    background: "transparent",
-                    border: "none",
-                    cursor: "pointer",
-                    textAlign: "left",
-                  }}
+                  className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer transition-colors"
                   aria-expanded={isOpen}
                   id={`faq-btn-${index}`}
                 >
-                  <h3
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 700,
-                      color: "#1F1A3A",
-                      margin: 0,
-                      paddingRight: 10,
-                    }}
-                  >
+                  <h3 className="text-[15px] font-bold text-[var(--foreground)] pr-4 m-0">
                     {faq.q}
                   </h3>
-                  <ChevronDown
-                    size={18}
-                    color="#F86B6D"
-                    style={{
-                      transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
-                      transition: "transform 0.2s ease",
-                      flexShrink: 0,
-                    }}
-                  />
+                  <div
+                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 ${
+                      isOpen
+                        ? "bg-[#FF5B72] text-white rotate-180"
+                        : "bg-[var(--background)] text-[var(--muted)]"
+                    }`}
+                  >
+                    <ChevronDown size={16} />
+                  </div>
                 </button>
 
                 {isOpen && (
-                  <div
-                    style={{
-                      padding: "0 16px 14px 16px",
-                      fontSize: 13,
-                      lineHeight: 1.5,
-                      color: "#4A485F",
-                      animation: "fadeIn 0.2s ease",
-                    }}
-                  >
-                    <p style={{ margin: 0 }}>{faq.a}</p>
+                  <div className="px-5 pb-5 pt-1 text-[14px] text-[var(--foreground-secondary)] leading-relaxed border-t border-[var(--border)]/60 animate-in fade-in duration-200">
+                    <p className="m-0">{faq.a}</p>
                   </div>
                 )}
               </div>
             );
           })}
-        </div>
-      </div>
-
-      {/* ── How RIZZ AI Works Card ── */}
-      <div
-        style={{
-          background: "rgba(255, 255, 255, 0.75)",
-          backdropFilter: "blur(12px)",
-          borderRadius: 28,
-          padding: "32px 24px",
-          border: "1.5px solid rgba(255, 255, 255, 0.9)",
-          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)",
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <h2
-            style={{
-              fontSize: 22,
-              fontWeight: 800,
-              color: "#1F1A3A",
-              textAlign: "center",
-              margin: "0 0 6px 0",
-              letterSpacing: "-0.3px",
-            }}
-          >
-            How RIZZ AI Works
-          </h2>
-          <p
-            style={{
-              fontSize: 14,
-              color: "#5C5A6F",
-              textAlign: "center",
-              margin: "0 0 32px 0",
-            }}
-          >
-            Get perfect replies with <strong>RIZZ AI</strong> in three simple steps
-          </p>
-
-          <div
-            className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full"
-            style={{ marginTop: 8 }}
-          >
-            {/* Step 1 */}
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textAlign: "center",
-              }}
-            >
-              <div style={{ position: "relative", marginBottom: 16 }}>
-                <div
-                  style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 18,
-                    background: "linear-gradient(135deg, #A855F7 0%, #EC4899 100%)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    boxShadow: "0 6px 16px rgba(236, 72, 153, 0.25)",
-                  }}
-                >
-                  <MessageSquare size={28} color="#FFFFFF" />
-                </div>
-                <div
-                  style={{
-                    position: "absolute",
-                    top: -6,
-                    right: -26,
-                    width: 26,
-                    height: 26,
-                    borderRadius: "50%",
-                    background: "#FCE7F3",
-                    color: "#D946EF",
-                    fontSize: 12,
-                    fontWeight: 800,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    border: "2px solid #FFFFFF",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
-                  }}
-                >
-                  01
-                </div>
-              </div>
-              <h3
-                style={{
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: "#1F1A3A",
-                  margin: "0 0 6px 0",
-                }}
-              >
-                Upload Screenshot or Enter Text
-              </h3>
-              <p
-                style={{
-                  fontSize: 12.5,
-                  lineHeight: 1.5,
-                  color: "#5C5A6F",
-                  margin: 0,
-                  maxWidth: 240,
-                }}
-              >
-                Upload your chat screenshot or directly input conversation content
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textAlign: "center",
-              }}
-            >
-              <div style={{ position: "relative", marginBottom: 16 }}>
-                <div
-                  style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 18,
-                    background: "linear-gradient(135deg, #A855F7 0%, #EC4899 100%)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    boxShadow: "0 6px 16px rgba(236, 72, 153, 0.25)",
-                  }}
-                >
-                  <Sparkles size={28} color="#FFFFFF" />
-                </div>
-                <div
-                  style={{
-                    position: "absolute",
-                    top: -6,
-                    right: -26,
-                    width: 26,
-                    height: 26,
-                    borderRadius: "50%",
-                    background: "#FCE7F3",
-                    color: "#D946EF",
-                    fontSize: 12,
-                    fontWeight: 800,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    border: "2px solid #FFFFFF",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
-                  }}
-                >
-                  02
-                </div>
-              </div>
-              <h3
-                style={{
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: "#1F1A3A",
-                  margin: "0 0 6px 0",
-                }}
-              >
-                AI Smart Analysis
-              </h3>
-              <p
-                style={{
-                  fontSize: 12.5,
-                  lineHeight: 1.5,
-                  color: "#5C5A6F",
-                  margin: 0,
-                  maxWidth: 240,
-                }}
-              >
-                Our RIZZ AI analyzes conversation context and emotional tone
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textAlign: "center",
-              }}
-            >
-              <div style={{ position: "relative", marginBottom: 16 }}>
-                <div
-                  style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 18,
-                    background: "linear-gradient(135deg, #A855F7 0%, #EC4899 100%)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    boxShadow: "0 6px 16px rgba(236, 72, 153, 0.25)",
-                  }}
-                >
-                  <Heart size={28} color="#FFFFFF" />
-                </div>
-                <div
-                  style={{
-                    position: "absolute",
-                    top: -6,
-                    right: -26,
-                    width: 26,
-                    height: 26,
-                    borderRadius: "50%",
-                    background: "#FCE7F3",
-                    color: "#D946EF",
-                    fontSize: 12,
-                    fontWeight: 800,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    border: "2px solid #FFFFFF",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
-                  }}
-                >
-                  03
-                </div>
-              </div>
-              <h3
-                style={{
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: "#1F1A3A",
-                  margin: "0 0 6px 0",
-                }}
-              >
-                Get Perfect Replies
-              </h3>
-              <p
-                style={{
-                  fontSize: 12.5,
-                  lineHeight: 1.5,
-                  color: "#5C5A6F",
-                  margin: 0,
-                  maxWidth: 240,
-                }}
-              >
-                Receive multiple style reply options and choose the best fit
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Why We Need RIZZ AI Dating Assistant Card ── */}
-      <div
-        style={{
-          background: "rgba(255, 255, 255, 0.75)",
-          backdropFilter: "blur(12px)",
-          borderRadius: 28,
-          padding: "32px 24px",
-          border: "1.5px solid rgba(255, 255, 255, 0.9)",
-          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)",
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <h2
-            style={{
-              fontSize: 22,
-              fontWeight: 800,
-              color: "#1F1A3A",
-              textAlign: "center",
-              margin: "0 0 6px 0",
-              letterSpacing: "-0.3px",
-            }}
-          >
-            Why We Need RIZZ AI Dating Assistant?
-          </h2>
-          <p
-            style={{
-              fontSize: 14,
-              color: "#5C5A6F",
-              textAlign: "center",
-              margin: "0 0 32px 0",
-            }}
-          >
-            Transform your dating conversations with <strong>RIZZ AI</strong> powered confidence
-          </p>
-
-          <div
-            className="grid grid-cols-1 md:grid-cols-12 gap-8 w-full items-center"
-            style={{ marginTop: 8 }}
-          >
-            {/* Left Column: Image Container */}
-            <div
-              className="md:col-span-5"
-              style={{
-                background: "rgba(248, 107, 109, 0.05)",
-                padding: 16,
-                borderRadius: 24,
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-            >
-              <Image
-                src="/images/Couple1.png"
-                alt="Happy couple using RIZZ AI dating assistant for romantic conversations"
-                width={400}
-                height={300}
-                style={{
-                  width: "100%",
-                  height: "auto",
-                  borderRadius: 16,
-                  objectFit: "cover",
-                  display: "block",
-                }}
-              />
-            </div>
-
-            {/* Right Column: Features */}
-            <div
-              className="md:col-span-7"
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 24,
-              }}
-            >
-              {/* Feature 1 */}
-              <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    background: "linear-gradient(135deg, #A855F7 0%, #EC4899 100%)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                    boxShadow: "0 4px 10px rgba(236, 72, 153, 0.2)",
-                  }}
-                >
-                  <Sparkles size={20} color="#FFFFFF" />
-                </div>
-                <div>
-                  <h3
-                    style={{
-                      fontSize: 15,
-                      fontWeight: 800,
-                      color: "#1F1A3A",
-                      margin: "0 0 6px 0",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6,
-                    }}
-                  >
-                    ✨ Effortless Impression
-                  </h3>
-                  <p
-                    style={{
-                      fontSize: 13,
-                      lineHeight: 1.5,
-                      color: "#5C5A6F",
-                      margin: 0,
-                    }}
-                  >
-                    Want to impress your crush effortlessly? Our RIZZ AI dating assistant, trained on countless successful dating cases, offers proven chat techniques tailored to your unique personality. Whether you&apos;re shy or outgoing, you&apos;ll quickly master the art of flirting with RIZZ AI and make incredible strides in your dating life! 💕
-                  </p>
-                </div>
-              </div>
-
-              {/* Feature 2 */}
-              <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    background: "linear-gradient(135deg, #A855F7 0%, #EC4899 100%)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                    boxShadow: "0 4px 10px rgba(236, 72, 153, 0.25)",
-                  }}
-                >
-                  <ShieldCheck size={20} color="#FFFFFF" />
-                </div>
-                <div>
-                  <h3
-                    style={{
-                      fontSize: 15,
-                      fontWeight: 800,
-                      color: "#1F1A3A",
-                      margin: "0 0 6px 0",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6,
-                    }}
-                  >
-                    🔒 Privacy Guaranteed
-                  </h3>
-                  <p
-                    style={{
-                      fontSize: 13,
-                      lineHeight: 1.5,
-                      color: "#5C5A6F",
-                      margin: 0,
-                    }}
-                  >
-                    Worried about privacy? Don&apos;t be! RIZZ AI never saves your chat records or screenshots. Share your dating stories freely with our AI coach and receive honest advice without compromising your privacy. With this trustworthy dating assistant, you can fully enjoy the exciting journey of love! 💖
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Dating Game Wingman Description Card ── */}
-      <div
-        style={{
-          background: "rgba(255, 255, 255, 0.75)",
-          backdropFilter: "blur(12px)",
-          borderRadius: 28,
-          padding: "32px 24px",
-          border: "1.5px solid rgba(255, 255, 255, 0.9)",
-          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)",
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <h2
-            style={{
-              fontSize: 18,
-              fontWeight: 800,
-              color: "#1F1A3A",
-              marginBottom: 4,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            <Smartphone size={20} color="#F86B6D" />
-            About this app
-          </h2>
-
-          <p
-            style={{
-              fontSize: 13.5,
-              lineHeight: 1.6,
-              color: "#4A485F",
-              margin: 0,
-            }}
-          >
-            Looking for a little help with your dating game? RIZZ has you covered! Our AI-powered app uses cutting edge LLMs to generate personalized responses that are sure to impress your crush.
-          </p>
-
-          <p
-            style={{
-              fontSize: 13.5,
-              lineHeight: 1.6,
-              color: "#4A485F",
-              margin: 0,
-            }}
-          >
-            RIZZ gives you the edge you need to stand out from the crowd. With our intuitive interface and personalized algorithms, you&apos;ll never be at a loss for words again.
-          </p>
-
-          <p
-            style={{
-              fontSize: 13.5,
-              lineHeight: 1.6,
-              color: "#4A485F",
-              margin: 0,
-            }}
-          >
-            With RIZZ, you can upload screenshots of your conversations with your matches, and even your matches&apos; bio, and receive instant and witty replies tailored to your unique situation. Our app is designed to help you keep the conversation going, whether you&apos;re trying to make a great first impression, impress your date, or simply want to spice up a chat.
-          </p>
-
-          <p
-            style={{
-              fontSize: 13.5,
-              lineHeight: 1.6,
-              color: "#4A485F",
-              margin: 0,
-            }}
-          >
-            But RIZZ isn&apos;t just a tool for online dating – it&apos;s also great for conversations with friends or family. There&apos;s even a formal option to use for networking and professional communications. RIZZ is your AI wingman eager to provide you with the perfect response to keep things flowing smoothly or spice life up.
-          </p>
-
-          <p
-            style={{
-              fontSize: 13.5,
-              lineHeight: 1.6,
-              color: "#4A485F",
-              margin: 0,
-            }}
-          >
-            One of the best things about RIZZ is that it adapts to your unique communication style. Our AI algorithms analyze your style to understand your tone, humor, and vocabulary, and then generate responses that reflect your personality. The more you use RIZZ the better your rizzponses get. This means that you&apos;ll always sound like yourself, but with a splash of extra charm!
-          </p>
-
-          <p
-            style={{
-              fontSize: 13.5,
-              lineHeight: 1.6,
-              color: "#4A485F",
-              margin: 0,
-            }}
-          >
-            So why wait? Download RIZZ now and experience the power of AI. Whether you&apos;re looking for love, trying to make a great impression, or simply want to keep the conversation going, we&apos;ve got you covered. With RIZZ as your wingman, you&apos;re sure to make a lasting connection.
-          </p>
         </div>
       </div>
     </section>

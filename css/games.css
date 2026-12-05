@@ -1,0 +1,710 @@
+/* ==========================================================================
+   Games & Mechanics Styles - All Game Engines & Tools
+   ========================================================================== */
+
+/* --- Game Page Layout --- */
+.game-view-header {
+  padding: 1.5rem 0 1rem;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--foreground-mute);
+  margin-bottom: 1rem;
+}
+
+.breadcrumbs a {
+  color: var(--foreground-mute);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.breadcrumbs a:hover {
+  color: var(--rose);
+}
+
+.breadcrumbs .separator {
+  color: var(--line-strong);
+  font-size: 0.8rem;
+}
+
+.game-header-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.game-meta-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.game-category-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--tint);
+  color: var(--foreground-soft);
+  border: 1px solid var(--line);
+}
+
+.game-title-main {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+  margin-bottom: 0.5rem;
+}
+
+.game-description-sub {
+  font-size: 1.1rem;
+  color: var(--foreground-mute);
+  max-width: 680px;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+/* --- Core Game Stage Container --- */
+.game-stage-wrapper {
+  max-width: 820px;
+  margin: 0 auto 3.5rem;
+}
+
+.game-card-surface {
+  position: relative;
+  border-radius: var(--radius-3xl);
+  padding: 3rem 2.25rem;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: var(--shadow-xl);
+  transition: all var(--transition-smooth);
+  overflow: hidden;
+}
+
+/* Category Gradient Backgrounds */
+.game-card-surface[data-category="Classic Party Games"] {
+  background: linear-gradient(135deg, var(--c-classics) 0%, var(--c-classics-deep) 100%);
+}
+
+.game-card-surface[data-category="Conversation & Connection"] {
+  background: linear-gradient(135deg, var(--c-conversation) 0%, var(--c-conversation-deep) 100%);
+}
+
+.game-card-surface[data-category="Fun & Lighthearted"] {
+  background: linear-gradient(135deg, var(--c-fun) 0%, var(--c-fun-deep) 100%);
+}
+
+.game-card-surface[data-category="Romance & Intimacy"] {
+  background: linear-gradient(135deg, var(--c-romantic) 0%, var(--c-romantic-deep) 100%);
+}
+
+.game-card-surface[data-category="Lifestyle & Growth"] {
+  background: linear-gradient(135deg, var(--c-lifestyle) 0%, var(--c-lifestyle-deep) 100%);
+}
+
+/* Question / Prompt Text */
+.game-prompt-text {
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.45;
+  color: #ffffff;
+  max-width: 660px;
+  margin: 0 auto;
+  letter-spacing: -0.01em;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+/* Game Top Controls & Progress Bar */
+.game-progress-wrap {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto 1.5rem;
+}
+
+.game-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--foreground-mute);
+  margin-bottom: 0.5rem;
+}
+
+.game-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--tint);
+  overflow: hidden;
+}
+
+.game-progress-fill {
+  height: 100%;
+  background: var(--rose);
+  border-radius: var(--radius-full);
+  transition: width var(--transition-smooth);
+}
+
+/* Game Bottom Toolbar */
+.game-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.35rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--foreground-soft);
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: all var(--transition-fast);
+}
+
+.toolbar-btn:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--line-strong);
+  color: var(--foreground);
+}
+
+.toolbar-btn.primary {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+  padding: 0.65rem 1.85rem;
+}
+
+.toolbar-btn.primary:hover:not(:disabled) {
+  background: var(--rose);
+  border-color: var(--rose);
+  box-shadow: var(--shadow-rose);
+}
+
+.toolbar-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --- MECHANIC 1: Two Choice (WYR, This or That, etc.) --- */
+.two-choice-stage {
+  background: var(--surface);
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  padding: 2.25rem 2rem;
+}
+
+/* --- MECHANIC 2: Truth or Dare --- */
+.tod-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.tod-mode-selector {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.tod-toggle-btn {
+  padding: 0.85rem 2.25rem;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 1.15rem;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--foreground);
+  transition: all var(--transition-base);
+}
+
+.tod-toggle-btn[data-mode="truth"]:hover,
+.tod-toggle-btn[data-mode="truth"].is-active {
+  background: #fdf2f4;
+  border-color: var(--rose);
+  color: var(--rose-deep);
+}
+
+.tod-toggle-btn[data-mode="dare"]:hover,
+.tod-toggle-btn[data-mode="dare"].is-active {
+  background: #fdf5ea;
+  border-color: var(--c-fun);
+  color: var(--c-fun-deep);
+}
+
+.tod-card {
+  width: 100%;
+  min-height: 240px;
+  padding: 2.5rem 2rem;
+  border-radius: var(--radius-2xl);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-smooth);
+}
+
+.tod-card.truth {
+  background: linear-gradient(135deg, var(--rose) 0%, var(--rose-deep) 100%);
+}
+
+.tod-card.dare {
+  background: linear-gradient(135deg, var(--c-fun) 0%, var(--c-fun-deep) 100%);
+}
+
+.tod-type-badge {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.25rem;
+}
+
+/* --- MECHANIC 3: Timed Challenge (5 Second Rule) --- */
+.timer-game-box {
+  background: var(--surface);
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+
+.timer-circle-wrap {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin: 0 auto 2rem;
+}
+
+.timer-svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.timer-track {
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 8;
+}
+
+.timer-bar {
+  fill: none;
+  stroke: var(--rose);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear, stroke var(--transition-fast);
+}
+
+.timer-number {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: 800;
+  font-family: var(--font-serif);
+  color: var(--foreground);
+}
+
+.timer-prompt {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin-bottom: 2rem;
+  line-height: 1.4;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- MECHANIC 4: True or False --- */
+.tf-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.btn-tf {
+  padding: 0.85rem 2.25rem;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 1.15rem;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  transition: all var(--transition-fast);
+}
+
+.btn-tf:hover {
+  background: rgba(255, 255, 255, 0.35);
+  border-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.tf-explanation {
+  margin-top: 1.75rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #ffffff;
+}
+
+/* --- MECHANIC 5: Spin the Wheel --- */
+.wheel-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--surface);
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  padding: 2.5rem 1.5rem;
+}
+
+.wheel-wrapper {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  margin: 0 auto 2rem;
+}
+
+@media (min-width: 480px) {
+  .wheel-wrapper {
+    width: 380px;
+    height: 380px;
+  }
+}
+
+.wheel-canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: var(--shadow-md);
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 26px solid var(--ink);
+  z-index: 10;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+}
+
+.wheel-center-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.wheel-result-card {
+  margin-top: 1.5rem;
+  padding: 1.25rem 2rem;
+  border-radius: var(--radius-2xl);
+  background: var(--rose-soft);
+  border: 1px solid var(--rose);
+  text-align: center;
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 700;
+  animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* --- MECHANIC 6: Love Dice --- */
+.dice-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--surface);
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  padding: 3rem 2rem;
+}
+
+.dice-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.die-card {
+  width: 140px;
+  min-height: 140px;
+  padding: 1.25rem 1rem;
+  border-radius: var(--radius-2xl);
+  border: 2px solid var(--line);
+  background: var(--tint);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-bounce), border-color var(--transition-fast);
+}
+
+.die-card.is-rolling {
+  animation: diceTumble 0.5s ease-in-out infinite;
+}
+
+@keyframes diceTumble {
+  0% { transform: rotate(0deg) scale(0.95); }
+  25% { transform: rotate(-8deg) scale(1.05); }
+  50% { transform: rotate(6deg) scale(0.98); }
+  75% { transform: rotate(-4deg) scale(1.02); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.die-label-type {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--foreground-mute);
+  margin-bottom: 0.35rem;
+}
+
+.die-emoji {
+  font-size: 2.25rem;
+  margin-bottom: 0.35rem;
+}
+
+.die-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+/* --- MECHANIC 7: Partner Pick (Most Likely To) --- */
+.partner-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  width: 100%;
+  max-width: 520px;
+  margin-top: 2rem;
+}
+
+.partner-btn {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.partner-btn:hover {
+  background: rgba(255, 255, 255, 0.35);
+  border-color: #ffffff;
+}
+
+.partner-btn.is-active {
+  background: #ffffff;
+  color: var(--foreground);
+  border-color: #ffffff;
+  box-shadow: var(--shadow-md);
+}
+
+/* --- Quizzes & Name Combiner Specifics --- */
+.quiz-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+  max-width: 640px;
+  margin: 1.75rem auto 0;
+}
+
+.quiz-option-btn {
+  padding: 1.15rem 1.5rem;
+  border-radius: var(--radius-2xl);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: left;
+  transition: all var(--transition-fast);
+}
+
+.quiz-option-btn:hover {
+  border-color: var(--rose);
+  background: var(--rose-soft);
+}
+
+.quiz-results-card {
+  background: var(--surface);
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--line);
+  padding: 2.75rem 2rem;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+
+.quiz-dominant-title {
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--rose);
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+/* Name Combiner Card */
+.combiner-box {
+  background: var(--surface);
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  padding: 2.5rem 2rem;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.combiner-inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+@media (max-width: 640px) {
+  .combiner-inputs-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+}
+
+.combiner-input {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl);
+  border: 2px solid var(--line);
+  background: var(--tint);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  transition: all var(--transition-fast);
+}
+
+.combiner-input:focus {
+  background: var(--surface);
+  border-color: var(--rose);
+  outline: none;
+  box-shadow: 0 0 0 4px var(--rose-soft);
+}
+
+.combiner-ampersand {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--rose);
+}
+
+.name-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.85rem;
+  margin-top: 1.75rem;
+}
+
+.combined-name-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.15rem;
+  border-radius: var(--radius-xl);
+  background: var(--tint);
+  border: 1px solid var(--line);
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.btn-copy-name {
+  font-size: 0.8rem;
+  color: var(--rose);
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.btn-copy-name:hover {
+  background: var(--rose-soft);
+}
+
+/* Related Games Section */
+.related-games-section {
+  padding: 4rem 0 2rem;
+  border-top: 1px solid var(--line);
+  margin-top: 4rem;
+}
