@@ -3,7 +3,7 @@
 import React, { useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
+  Wand2,
   RotateCcw,
   Share2,
   Clock,
@@ -30,7 +30,11 @@ import {
   Smile,
   Frown,
   Compass,
+  Gift,
+  Lightbulb,
+  Rocket,
   Star,
+  Target,
   Check,
 } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
@@ -57,41 +61,41 @@ const QUIZ_QUESTIONS = [
     id: "loveLanguage",
     question: "What is your primary Love Language?",
     options: [
-      { label: "Words of Affirmation 💬", value: "words" },
-      { label: "Quality Time ⏱️", value: "time" },
-      { label: "Physical Touch 🫂", value: "touch" },
-      { label: "Acts of Service 🛠️", value: "service" },
-      { label: "Receiving Gifts 🎁", value: "gifts" },
+      { label: "Words of Affirmation", value: "words" },
+      { label: "Quality Time", value: "time" },
+      { label: "Physical Touch", value: "touch" },
+      { label: "Acts of Service", value: "service" },
+      { label: "Receiving Gifts", value: "gifts" },
     ],
   },
   {
     id: "communicationStyle",
     question: "How do you usually handle disagreement?",
     options: [
-      { label: "Talk it out calmly immediately 🗣️", value: "calm" },
-      { label: "Need a moment to cool down first 🧘", value: "pause" },
-      { label: "Use humor & warm hugs to defuse 🎭", value: "humor" },
-      { label: "Write a long detailed message 📱", value: "text" },
+      { label: "Talk it out calmly immediately", value: "calm" },
+      { label: "Need a moment to cool down first", value: "pause" },
+      { label: "Use humor & warm hugs to defuse", value: "humor" },
+      { label: "Write a long detailed message", value: "text" },
     ],
   },
   {
     id: "weekendVibe",
     question: "What's your dream ideal date?",
     options: [
-      { label: "Cozy movie night & takeaway 🍿", value: "cozy" },
-      { label: "Romantic candlelit dinner 🍷", value: "dinner" },
-      { label: "Outdoor hiking adventure 🏔️", value: "adventure" },
-      { label: "Concert or night out on the town 🎵", value: "party" },
+      { label: "Cozy movie night & takeaway", value: "cozy" },
+      { label: "Romantic candlelit dinner", value: "dinner" },
+      { label: "Outdoor hiking adventure", value: "adventure" },
+      { label: "Concert or night out on the town", value: "party" },
     ],
   },
   {
     id: "futureVision",
     question: "What is your top relationship goal?",
     options: [
-      { label: "Build a lifetime marriage & family 💍", value: "marriage" },
-      { label: "Travel the world together 🌍", value: "travel" },
-      { label: "Best friends & lifelong partners 🤝", value: "bFF" },
-      { label: "Spur each other's career & personal growth 🚀", value: "growth" },
+      { label: "Build a lifetime marriage & family", value: "marriage" },
+      { label: "Travel the world together", value: "travel" },
+      { label: "Best friends & lifelong partners", value: "bFF" },
+      { label: "Spur each other's career & personal growth", value: "growth" },
     ],
   },
 ];
@@ -374,9 +378,9 @@ export default function FireFunPage() {
   // Copy Action
   const handleCopySummary = () => {
     if (!result) return;
-    const summaryText = `❤️ FireFun AI Result ❤️\nMode: ${currentModeConfig.title}\n${result.name1} & ${result.name2 || "Partner"}\nMatch Score: ${result.score}%\n\n💍 Marriage Compatibility: ${result.marriage.compatibility}%\n🥰 Who Falls First: ${result.whoFallsFirst.verdict}\n💘 Who Loves More: ${result.whoLovesMore.verdict}\n🌌 Soulmate Probability: ${result.soulmates.soulmateProbability}%\n\nCalculated on FireFun AI!`;
+    const summaryText = `FireFun AI Result\nMode: ${currentModeConfig.title}\n${result.name1} & ${result.name2 || "Partner"}\nMatch Score: ${result.score}%\n\nMarriage Compatibility: ${result.marriage.compatibility}%\nWho Falls First: ${result.whoFallsFirst.verdict}\nWho Loves More: ${result.whoLovesMore.verdict}\nSoulmate Probability: ${result.soulmates.soulmateProbability}%\n\nCalculated on FireFun AI!`;
     navigator.clipboard.writeText(summaryText);
-    setToastMsg("Result copied to clipboard! 📋");
+    setToastMsg("Result copied to clipboard!");
     setToastVisible(true);
   };
 
@@ -385,7 +389,7 @@ export default function FireFunPage() {
       showBack={true}
       backHref="/"
       variant="dark"
-      header={<HeaderTitle title="RateMyLove ❤️" />}
+      header={<HeaderTitle title="RateMyLove" />}
       rightAction={
         <button
           onClick={() => setHistoryOpen(true)}
@@ -472,7 +476,7 @@ export default function FireFunPage() {
         </div>
 
         {/* INPUT CARD */}
-        <div className="bg-slate-900/70 border border-white/15 rounded-3xl p-5 md:p-6 backdrop-blur-xl shadow-2xl space-y-5">
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 md:p-6 space-y-5">
           {/* Active Mode Banner */}
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div className="flex items-center gap-2">
@@ -637,7 +641,7 @@ export default function FireFunPage() {
             <button
               onClick={() => handleCalculate()}
               disabled={isCalculating}
-              className="md:col-span-2 bg-gradient-to-r from-rose-500 via-pink-500 to-indigo-600 hover:from-rose-600 hover:to-indigo-700 text-white font-extrabold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-rose-500/25 disabled:opacity-50 transition-all hover:scale-[1.01]"
+              className="md:col-span-2 bg-[#FF5B72] hover:bg-[#e84b62] text-white font-extrabold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
             >
               {isCalculating ? (
                 <>
@@ -646,7 +650,7 @@ export default function FireFunPage() {
                 </>
               ) : (
                 <>
-                  <Sparkles size={18} />
+                  <Flame size={18} strokeWidth={1.75} className="shrink-0" />
                   Calculate FireFun AI Score
                 </>
               )}
@@ -658,8 +662,7 @@ export default function FireFunPage() {
         {result && (
           <div className="space-y-6 pt-2 animate-fadeIn">
             {/* HERO SCORE CARD */}
-            <div className="relative bg-gradient-to-b from-slate-900/90 via-slate-900/80 to-purple-950/90 border border-rose-500/30 rounded-3xl p-6 backdrop-blur-2xl shadow-2xl text-center space-y-4 overflow-hidden">
-              <div className="absolute top-0 right-0 p-8 bg-rose-500/10 rounded-full blur-3xl w-48 h-48 pointer-events-none" />
+            <div className="relative bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center space-y-4 overflow-hidden">
 
               {/* Names Header */}
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-sm font-semibold text-rose-200">
@@ -748,7 +751,7 @@ export default function FireFunPage() {
                       : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                   }`}
                 >
-                  💍 Marriage
+                  <Heart size={13} aria-hidden="true" /> Marriage
                 </button>
                 <button
                   onClick={() => setActiveSuperTab("fallsFirst")}
@@ -758,7 +761,7 @@ export default function FireFunPage() {
                       : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                   }`}
                 >
-                  🥰 Who Falls First?
+                  <Smile size={13} aria-hidden="true" /> Who Falls First?
                 </button>
                 <button
                   onClick={() => setActiveSuperTab("lovesMore")}
@@ -768,7 +771,7 @@ export default function FireFunPage() {
                       : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                   }`}
                 >
-                  💘 Who Loves More?
+                  <Award size={13} aria-hidden="true" /> Who Loves More?
                 </button>
                 <button
                   onClick={() => setActiveSuperTab("soulmates")}
@@ -778,7 +781,7 @@ export default function FireFunPage() {
                       : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                   }`}
                 >
-                  🌌 Soulmates
+                  <Compass size={13} aria-hidden="true" /> Soulmates
                 </button>
                 {(selectedMode === "roast-ex" || selectedMode === "rate-ex") && (
                   <button
@@ -789,7 +792,7 @@ export default function FireFunPage() {
                         : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                     }`}
                   >
-                    🔥 Ex Audit
+                    <Flame size={13} aria-hidden="true" /> Ex Audit
                   </button>
                 )}
                 <button
@@ -800,33 +803,33 @@ export default function FireFunPage() {
                       : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                   }`}
                 >
-                  🍀 Bonus Cards
+                  <Star size={13} aria-hidden="true" /> Bonus Cards
                 </button>
               </div>
 
               {/* SUPER FEATURE CONTENT PANELS */}
-              <div className="bg-slate-900/70 border border-white/15 rounded-3xl p-5 backdrop-blur-xl shadow-xl space-y-4">
+              <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
                 {/* 1) MARRIAGE TAB */}
                 {activeSuperTab === "marriage" && (
                   <div className="space-y-4 animate-fadeIn">
-                    <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">💍</span>
+                    <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+                      <div className="flex items-center gap-2.5">
+                        <Heart size={20} className="text-rose-400 shrink-0" aria-hidden="true" />
                         <div>
                           <h3 className="text-sm font-bold text-white">Marriage Compatibility</h3>
-                          <p className="text-xs text-rose-300">Long-term Vows & Family Alignment</p>
+                          <p className="text-xs text-rose-300">Long-term Vows &amp; Family Alignment</p>
                         </div>
                       </div>
-                      <span className="text-lg font-extrabold text-emerald-400">
+                      <span className="text-lg font-extrabold text-emerald-400 tabular-nums">
                         {result.marriage.compatibility}%
                       </span>
                     </div>
 
                     {/* Timeline Box */}
-                    <div className="bg-gradient-to-r from-rose-900/40 to-purple-900/40 border border-rose-500/30 rounded-2xl p-4 space-y-2">
+                    <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-rose-200">
                         <Calendar size={14} className="text-rose-400" />
-                        Wedding & Family Forecast:
+                        Wedding &amp; Family Forecast:
                       </div>
                       <p className="text-xs text-slate-200 leading-relaxed">
                         {result.marriageText}
@@ -841,7 +844,7 @@ export default function FireFunPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>💍 Marriage Success Score</span>
+                          <span className="inline-flex items-center gap-1.5"><Heart size={12} className="text-rose-400" aria-hidden="true" /> Marriage Success Score</span>
                           <span className="font-bold text-white">{result.marriage.successScore}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -851,7 +854,7 @@ export default function FireFunPage() {
 
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>👨‍fam‍👧 Family Compatibility</span>
+                          <span className="inline-flex items-center gap-1.5"><Users size={12} className="text-pink-400" aria-hidden="true" /> Family Compatibility</span>
                           <span className="font-bold text-white">{result.marriage.familyCompatibility}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -861,7 +864,7 @@ export default function FireFunPage() {
 
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>🎯 Life Goals Alignment</span>
+                          <span className="inline-flex items-center gap-1.5"><Target size={12} className="text-indigo-400" aria-hidden="true" /> Life Goals Alignment</span>
                           <span className="font-bold text-white">{result.marriage.lifeGoalsAlignment}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -871,7 +874,7 @@ export default function FireFunPage() {
 
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>🤝 Trust Level</span>
+                          <span className="inline-flex items-center gap-1.5"><ShieldCheck size={12} className="text-emerald-400" aria-hidden="true" /> Trust Level</span>
                           <span className="font-bold text-white">{result.marriage.trustLevel}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -886,11 +889,11 @@ export default function FireFunPage() {
                 {activeSuperTab === "fallsFirst" && (
                   <div className="space-y-4 animate-fadeIn">
                     <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">🥰</span>
+                      <div className="flex items-center gap-2.5">
+                        <Smile size={20} className="text-pink-400 shrink-0" aria-hidden="true" />
                         <div>
                           <h3 className="text-sm font-bold text-white">Who Falls First?</h3>
-                          <p className="text-xs text-rose-300">Emotional Attachment & Crush Intensity</p>
+                          <p className="text-xs text-rose-300">Emotional Attachment &amp; Crush Intensity</p>
                         </div>
                       </div>
                       <span className="text-lg font-extrabold text-pink-400">
@@ -939,11 +942,11 @@ export default function FireFunPage() {
                 {activeSuperTab === "lovesMore" && (
                   <div className="space-y-4 animate-fadeIn">
                     <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">💘</span>
+                      <div className="flex items-center gap-2.5">
+                        <Award size={20} className="text-purple-400 shrink-0" aria-hidden="true" />
                         <div>
                           <h3 className="text-sm font-bold text-white">Who Loves More?</h3>
-                          <p className="text-xs text-rose-300">Effort, Care & Emotional Investment</p>
+                          <p className="text-xs text-rose-300">Effort, Care &amp; Emotional Investment</p>
                         </div>
                       </div>
                       <span className="text-lg font-extrabold text-purple-400">
@@ -961,7 +964,7 @@ export default function FireFunPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>🎁 Effort Score</span>
+                          <span className="inline-flex items-center gap-1.5"><Gift size={12} className="text-purple-400" aria-hidden="true" /> Effort Score</span>
                           <span className="font-bold text-white">{result.whoLovesMore.effortScore}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -970,7 +973,7 @@ export default function FireFunPage() {
                       </div>
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>🤗 Care Level</span>
+                          <span className="inline-flex items-center gap-1.5"><Heart size={12} className="text-rose-400" aria-hidden="true" /> Care Level</span>
                           <span className="font-bold text-white">{result.whoLovesMore.careLevel}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -979,7 +982,7 @@ export default function FireFunPage() {
                       </div>
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>💬 Affection Score</span>
+                          <span className="inline-flex items-center gap-1.5"><MessageCircle size={12} className="text-pink-400" aria-hidden="true" /> Affection Score</span>
                           <span className="font-bold text-white">{result.whoLovesMore.affectionScore}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -988,7 +991,7 @@ export default function FireFunPage() {
                       </div>
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>💞 Emotional Investment</span>
+                          <span className="inline-flex items-center gap-1.5"><Flame size={12} className="text-indigo-400" aria-hidden="true" /> Emotional Investment</span>
                           <span className="font-bold text-white">{result.whoLovesMore.emotionalInvestment}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -1003,11 +1006,11 @@ export default function FireFunPage() {
                 {activeSuperTab === "soulmates" && (
                   <div className="space-y-4 animate-fadeIn">
                     <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">🌌</span>
+                      <div className="flex items-center gap-2.5">
+                        <Compass size={20} className="text-indigo-400 shrink-0" aria-hidden="true" />
                         <div>
                           <h3 className="text-sm font-bold text-white">Are We Soulmates?</h3>
-                          <p className="text-xs text-rose-300">Destiny & Cosmic Personality Harmony</p>
+                          <p className="text-xs text-rose-300">Destiny &amp; Cosmic Personality Harmony</p>
                         </div>
                       </div>
                       <span className="text-lg font-extrabold text-indigo-400">
@@ -1040,11 +1043,11 @@ export default function FireFunPage() {
                 {activeSuperTab === "roastEx" && (
                   <div className="space-y-4 animate-fadeIn">
                     <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">😂</span>
+                      <div className="flex items-center gap-2.5">
+                        <Flame size={20} className="text-orange-400 shrink-0" aria-hidden="true" />
                         <div>
                           <h3 className="text-sm font-bold text-white">Savage Ex Audit</h3>
-                          <p className="text-xs text-rose-300">Toxicity, Clown Meter & Text Verdict</p>
+                          <p className="text-xs text-rose-300">Toxicity, Clown Meter &amp; Text Verdict</p>
                         </div>
                       </div>
                       {result.rateEx && (
@@ -1056,11 +1059,11 @@ export default function FireFunPage() {
 
                     {result.roastEx && (
                       <div className="bg-orange-500/15 border border-orange-500/30 rounded-2xl p-3.5 space-y-1">
-                        <span className="text-[10px] font-bold uppercase text-orange-300 tracking-wider">
-                          🔥 AI Savage Roast Verdict:
+                        <span className="text-[10px] font-bold uppercase text-orange-300 tracking-wider inline-flex items-center gap-1">
+                          <Flame size={11} aria-hidden="true" /> AI Savage Roast Verdict:
                         </span>
                         <p className="text-xs font-medium text-orange-100 italic leading-relaxed">
-                          "{result.roastEx.aiRoastText}"
+                          &ldquo;{result.roastEx.aiRoastText}&rdquo;
                         </p>
                       </div>
                     )}
@@ -1076,7 +1079,7 @@ export default function FireFunPage() {
                           <div className="text-base font-bold text-red-400 mt-0.5">{result.roastEx.toxicity}%</div>
                         </div>
                         <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                          <span className="text-[10px] text-slate-400 uppercase font-semibold">Clown Meter 🤡</span>
+                          <span className="text-[10px] text-slate-400 uppercase font-semibold">Clown Meter</span>
                           <div className="text-base font-bold text-amber-300 mt-0.5">{result.roastEx.clownMeter}%</div>
                         </div>
                         <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
@@ -1092,8 +1095,8 @@ export default function FireFunPage() {
                 {activeSuperTab === "bonus" && (
                   <div className="space-y-4 animate-fadeIn">
                     <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">🍀</span>
+                      <div className="flex items-center gap-2.5">
+                        <Star size={20} className="text-emerald-400 shrink-0" aria-hidden="true" />
                         <div>
                           <h3 className="text-sm font-bold text-white">Bonus Fun Metrics</h3>
                           <p className="text-xs text-rose-300">Rizz AI Colorful Trait Cards</p>
@@ -1102,29 +1105,29 @@ export default function FireFunPage() {
                     </div>
 
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
-                      <div className="bg-gradient-to-br from-emerald-500/20 to-teal-900/30 p-3 rounded-2xl border border-emerald-500/30">
-                        <div className="text-xs font-semibold text-emerald-200">🍀 Lucky Couple</div>
-                        <div className="text-lg font-bold text-emerald-400 mt-1">{result.bonusMetrics.luckyCoupleScore}%</div>
+                      <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Star size={12} className="text-emerald-400 shrink-0" aria-hidden="true" /> Lucky Couple</div>
+                        <div className="text-lg font-bold text-emerald-400 mt-1 tabular-nums">{result.bonusMetrics.luckyCoupleScore}%</div>
                       </div>
-                      <div className="bg-gradient-to-br from-orange-500/20 to-red-900/30 p-3 rounded-2xl border border-orange-500/30">
-                        <div className="text-xs font-semibold text-orange-200">🔥 Chemistry Level</div>
-                        <div className="text-lg font-bold text-orange-400 mt-1">{result.bonusMetrics.chemistryLevel}%</div>
+                      <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Flame size={12} className="text-orange-400 shrink-0" aria-hidden="true" /> Chemistry Level</div>
+                        <div className="text-lg font-bold text-orange-400 mt-1 tabular-nums">{result.bonusMetrics.chemistryLevel}%</div>
                       </div>
-                      <div className="bg-gradient-to-br from-pink-500/20 to-rose-900/30 p-3 rounded-2xl border border-pink-500/30">
-                        <div className="text-xs font-semibold text-pink-200">🌈 Happiness</div>
-                        <div className="text-lg font-bold text-pink-400 mt-1">{result.bonusMetrics.happinessPotential}%</div>
+                      <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Smile size={12} className="text-pink-400 shrink-0" aria-hidden="true" /> Happiness</div>
+                        <div className="text-lg font-bold text-pink-400 mt-1 tabular-nums">{result.bonusMetrics.happinessPotential}%</div>
                       </div>
-                      <div className="bg-gradient-to-br from-purple-500/20 to-indigo-900/30 p-3 rounded-2xl border border-purple-500/30">
-                        <div className="text-xs font-semibold text-purple-200">🧲 Attraction</div>
-                        <div className="text-lg font-bold text-purple-400 mt-1">{result.bonusMetrics.attractionStrength}%</div>
+                      <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Zap size={12} className="text-rose-400 shrink-0" aria-hidden="true" /> Attraction</div>
+                        <div className="text-lg font-bold text-rose-400 mt-1 tabular-nums">{result.bonusMetrics.attractionStrength}%</div>
                       </div>
-                      <div className="bg-gradient-to-br from-cyan-500/20 to-blue-900/30 p-3 rounded-2xl border border-cyan-500/30">
-                        <div className="text-xs font-semibold text-cyan-200">💬 Conversation Vibe</div>
-                        <div className="text-lg font-bold text-cyan-400 mt-1">{result.bonusMetrics.conversationVibe}%</div>
+                      <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><MessageCircle size={12} className="text-cyan-400 shrink-0" aria-hidden="true" /> Conversation Vibe</div>
+                        <div className="text-lg font-bold text-cyan-400 mt-1 tabular-nums">{result.bonusMetrics.conversationVibe}%</div>
                       </div>
-                      <div className="bg-gradient-to-br from-indigo-500/20 to-violet-900/30 p-3 rounded-2xl border border-indigo-500/30">
-                        <div className="text-xs font-semibold text-indigo-200">🚀 Future Together</div>
-                        <div className="text-lg font-bold text-indigo-400 mt-1">{result.bonusMetrics.futureTogetherScore}%</div>
+                      <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Rocket size={12} className="text-zinc-200 shrink-0" aria-hidden="true" /> Future Together</div>
+                        <div className="text-lg font-bold text-zinc-100 mt-1 tabular-nums">{result.bonusMetrics.futureTogetherScore}%</div>
                       </div>
                     </div>
                   </div>
@@ -1133,10 +1136,10 @@ export default function FireFunPage() {
             </div>
 
             {/* RADAR CHART VISUALIZATION */}
-            <div className="bg-slate-900/70 border border-white/15 rounded-3xl p-5 backdrop-blur-xl shadow-xl space-y-3">
-              <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
                 <span className="text-xs font-bold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
-                  <Zap size={14} /> Relationship Synergy Radar
+                  <Zap size={14} strokeWidth={1.75} className="shrink-0" /> Relationship Synergy Radar
                 </span>
                 <span className="text-[11px] text-slate-400">6 Core Dimensions</span>
               </div>
@@ -1144,22 +1147,22 @@ export default function FireFunPage() {
             </div>
 
             {/* AI SUMMARY ACCORDION */}
-            <div className="bg-slate-900/70 border border-white/15 rounded-3xl p-5 backdrop-blur-xl shadow-xl space-y-4">
-              <div className="flex items-center gap-2 pb-2 border-b border-white/10">
-                <Sparkles size={18} className="text-rose-400" />
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+              <div className="flex items-center gap-2 pb-2 border-b border-zinc-800">
+                <Wand2 size={18} strokeWidth={1.75} className="shrink-0 text-rose-400" />
                 <h3 className="text-sm font-bold text-white">AI Deep Insights & Advice</h3>
               </div>
 
               <div className="space-y-3 text-xs">
-                <p className="text-slate-300 leading-relaxed bg-white/5 p-3 rounded-2xl border border-white/10">
+                <p className="text-slate-300 leading-relaxed bg-zinc-950 p-3 rounded-xl border border-zinc-800">
                   {result.aiSummary.overview}
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {/* Green Flags */}
-                  <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3.5 space-y-2">
-                    <span className="font-bold text-emerald-300 flex items-center gap-1 text-xs">
-                      <CheckCircle2 size={14} /> Key Green Flags
+                  <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-2">
+                    <span className="font-bold text-emerald-300 flex items-center gap-1.5 text-xs">
+                      <CheckCircle2 size={14} strokeWidth={1.75} className="shrink-0" /> Key Green Flags
                     </span>
                     <ul className="space-y-1.5 text-slate-300">
                       {result.aiSummary.greenFlags.map((gf, i) => (
@@ -1171,9 +1174,9 @@ export default function FireFunPage() {
                   </div>
 
                   {/* Red Flags / Watchouts */}
-                  <div className="bg-rose-500/10 border border-rose-500/20 rounded-2xl p-3.5 space-y-2">
-                    <span className="font-bold text-rose-300 flex items-center gap-1 text-xs">
-                      <AlertTriangle size={14} /> Areas to Watch
+                  <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-2">
+                    <span className="font-bold text-rose-300 flex items-center gap-1.5 text-xs">
+                      <AlertTriangle size={14} strokeWidth={1.75} className="shrink-0" /> Areas to Watch
                     </span>
                     <ul className="space-y-1.5 text-slate-300">
                       {result.aiSummary.redFlags.map((rf, i) => (
@@ -1186,9 +1189,11 @@ export default function FireFunPage() {
                 </div>
 
                 {/* Relationship Advice & Future */}
-                <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-2xl p-3.5 space-y-1">
-                  <span className="font-bold text-indigo-300 text-xs">💡 Relationship Advice:</span>
-                  <p className="text-indigo-100">{result.aiSummary.advice}</p>
+                <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-1">
+                  <span className="font-bold text-zinc-200 text-xs inline-flex items-center gap-1.5">
+                    <Lightbulb size={13} strokeWidth={1.75} className="shrink-0 text-amber-400" aria-hidden="true" /> Relationship Advice:
+                  </span>
+                  <p className="text-zinc-300">{result.aiSummary.advice}</p>
                 </div>
               </div>
             </div>
@@ -1208,8 +1213,8 @@ export default function FireFunPage() {
 
       {/* QUIZ MODAL */}
       {isQuizOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-white/20 rounded-3xl max-w-md w-full p-6 space-y-5 text-white shadow-2xl relative animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-5 text-white relative animate-fadeIn">
             <button
               onClick={() => setIsQuizOpen(false)}
               className="absolute top-4 right-4 text-slate-400 hover:text-white"
@@ -1264,8 +1269,8 @@ export default function FireFunPage() {
 
       {/* HISTORY DRAWER / MODAL */}
       {historyOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-white/20 rounded-3xl max-w-lg w-full max-h-[80vh] flex flex-col p-6 text-white shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full max-h-[80vh] flex flex-col p-6 text-white relative">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Clock size={16} className="text-rose-400" /> Previous FireFun Analyses ({history.length})
@@ -1324,8 +1329,8 @@ export default function FireFunPage() {
 
       {/* SHARE MODAL */}
       {shareOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-white/20 rounded-3xl max-w-sm w-full p-6 text-white text-center space-y-4 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-6 text-white text-center space-y-4 relative">
             <button onClick={() => setShareOpen(false)} className="absolute top-4 right-4 text-slate-400 hover:text-white">
               <X size={18} />
             </button>

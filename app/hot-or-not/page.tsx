@@ -5,14 +5,17 @@ import {
   UserPlus, 
   Users, 
   RefreshCw, 
-  Sparkles, 
+  Cpu, 
+  SlidersHorizontal, 
   Award, 
   AlertCircle, 
   Download, 
   Share2, 
   ChevronDown, 
   ChevronUp, 
-  Flame 
+  Crown,
+  Flame,
+  RotateCcw
 } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { CopiedToast } from "@/components/CopiedToast";
@@ -20,42 +23,42 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useTheme } from "@/hooks/useTheme";
 
 const COMMENTS_A_WINS = [
-  "You're stealing the spotlight! No contest. 🌟",
-  "Clear winner – your friend needs a serious glow-up. 😂",
-  "You win this round. It wasn't even close. 🏆",
-  "Your vibe is on another level entirely. 🔥",
-  "The algorithm doesn't lie. You win. Own it. 💪",
-  "Your friend tried their best. It just wasn't enough today. 😅",
-  "You're the main character. Your friend is a supporting role. 💀",
-  "Scientifically speaking, you are hotter. The data is clear. 📊",
-  "Victory goes to you. Not even a little bit close. 👑",
-  "The AI scanned both faces and selected yours instantly. 🔥",
-  "Your friend gave it a solid attempt. You just outclassed them. 💅",
-  "Jaw structure, eyes, overall vibe – you sweep every category. 🏆",
+  "You're stealing the spotlight! No contest.",
+  "Clear winner – your friend needs a serious glow-up.",
+  "You win this round. It wasn't even close.",
+  "Your vibe is on another level entirely.",
+  "The algorithm doesn't lie. You win. Own it.",
+  "Your friend tried their best. It just wasn't enough today.",
+  "You're the main character. Your friend is a supporting role.",
+  "Scientifically speaking, you are hotter. The data is clear.",
+  "Victory goes to you. Not even a little bit close.",
+  "The AI scanned both faces and selected yours instantly.",
+  "Your friend gave it a solid attempt. You just outclassed them.",
+  "Jaw structure, eyes, overall vibe – you sweep every category.",
 ];
 
 const COMMENTS_B_WINS = [
-  "Your friend is stealing the spotlight! ⭐ Tough look.",
-  "Ouch. Your friend edged you out on every metric. 🔥",
-  "Your friend's got that main character energy. You're the sidekick today. 💀",
-  "Not your day bro. The AI was not kind to you. 😂",
-  "Your friend won this one clean. Time to hit the gym? 💪",
-  "The gap was wider than expected. Your friend wins comfortably. 📊",
-  "Scientifically speaking, your friend is hotter. Facts don't care. 🤷",
-  "Your friend has been blessed with better genes in this comparison. 😅",
-  "Rematch? The AI is not sure it'll change the result. 💀",
-  "Your friend wins with a dominant score. Respect the result. 👑",
-  "The AI felt bad so it triple-checked. Same answer. Your friend wins. 😂",
-  "Your friend is out here operating on a different level. Respect. 🔥",
+  "Your friend is stealing the spotlight! Tough look.",
+  "Ouch. Your friend edged you out on every metric.",
+  "Your friend's got that main character energy. You're the sidekick today.",
+  "Not your day bro. The AI was not kind to you.",
+  "Your friend won this one clean. Time to hit the gym?",
+  "The gap was wider than expected. Your friend wins comfortably.",
+  "Scientifically speaking, your friend is hotter. Facts don't care.",
+  "Your friend has been blessed with better genes in this comparison.",
+  "Rematch? The AI is not sure it'll change the result.",
+  "Your friend wins with a dominant score. Respect the result.",
+  "The AI felt bad so it triple-checked. Same answer. Your friend wins.",
+  "Your friend is out here operating on a different level. Respect.",
 ];
 
 const COMMENTS_TIE = [
-  "Too close to call! You're both equally hot. 🔥🔥",
-  "A statistical tie. You're both threats in different ways. 😍",
-  "The AI gave up trying to choose. You're both certified. 💪",
-  "Literally indistinguishable. The algorithm called it a draw. 📊",
-  "Both of you win. And both of you lose. That's a tie. 😂",
-  "The AI said: 'I cannot in good conscience pick one.' So it didn't. ✨",
+  "Too close to call! You're both equally hot.",
+  "A statistical tie. You're both threats in different ways.",
+  "The AI gave up trying to choose. You're both certified.",
+  "Literally indistinguishable. The algorithm called it a draw.",
+  "Both of you win. And both of you lose. That's a tie.",
+  "The AI said: 'I cannot in good conscience pick one.' So it didn't.",
 ];
 
 const LOADING_MSGS = [
@@ -211,7 +214,7 @@ export default function HotOrNotPage() {
   const downloadResultImage = async () => {
     if (!cardRef.current) return;
     try {
-      showToast("⏳ Generating scorecard...");
+      showToast("Generating scorecard...");
       const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
@@ -224,19 +227,19 @@ export default function HotOrNotPage() {
       link.download = `rizz-ai-battle-card.png`;
       link.href = dataUrl;
       link.click();
-      showToast("✅ Saved to device successfully!");
+      showToast("Saved to device successfully!");
     } catch (err) {
       console.error("Export error:", err);
-      showToast("❌ Failed to export scorecard.");
+      showToast("Failed to export scorecard.");
     }
   };
 
   const copyMatchLink = () => {
     try {
       navigator.clipboard.writeText("https://www.rizzai.space/hot-or-not");
-      showToast("✅ Rizz AI link copied!");
-    } catch (e) {
-      showToast("❌ Failed to copy link.");
+      showToast("Rizz AI link copied!");
+    } catch {
+      showToast("Failed to copy link.");
     }
   };
 
@@ -422,7 +425,7 @@ export default function HotOrNotPage() {
                     RIZZAI.SPACE
                   </span>
                   <span style={{ fontSize: 9, fontWeight: 900, color: "#FFD700", display: "flex", alignItems: "center", gap: 4 }}>
-                    <Sparkles size={10} /> AI RATER
+                    <Cpu size={10} strokeWidth={1.75} className="shrink-0" /> AI RATER
                   </span>
                 </div>
               )}
@@ -507,7 +510,7 @@ export default function HotOrNotPage() {
                           animation: "floatCrown 2.5s ease-in-out infinite",
                         }}
                       >
-                        👑
+                        <Crown size={16} color="#000000" strokeWidth={2.5} aria-hidden="true" />
                       </div>
                     )}
                   </div>
@@ -647,7 +650,7 @@ export default function HotOrNotPage() {
                           animation: "floatCrown 2.5s ease-in-out infinite",
                         }}
                       >
-                        👑
+                        <Crown size={16} color="#FFFFFF" strokeWidth={2.5} aria-hidden="true" />
                       </div>
                     )}
                   </div>
@@ -737,7 +740,7 @@ export default function HotOrNotPage() {
                   </div>
                 ) : (
                   <>
-                    <Sparkles size={18} />
+                    <Flame size={18} strokeWidth={1.75} className="shrink-0" />
                     <span style={{ fontFamily: "LilitaOne, var(--font-lilita-one), cursive", letterSpacing: 0.8 }}>Run Battle Mode</span>
                   </>
                 )}
@@ -758,7 +761,7 @@ export default function HotOrNotPage() {
               >
                 <AlertCircle size={13} color="#00F0FF" />
                 <p style={{ fontSize: 12, fontWeight: 600, margin: 0, letterSpacing: 0.2 }}>
-                  Add both photos above to unlock rater
+                  Add both photos above to enable rater
                 </p>
               </div>
             )}
@@ -845,7 +848,7 @@ export default function HotOrNotPage() {
                 }}
               >
                 <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, borderBottom: "1px solid rgba(255,255,255,0.05)", paddingBottom: 10 }}>
-                  <Sparkles size={15} color="#00F0FF" />
+                  <SlidersHorizontal size={15} strokeWidth={1.75} className="shrink-0" color="#00F0FF" />
                   <p style={{ color: "#fff", fontWeight: 900, fontSize: 13, margin: 0, letterSpacing: 0.8, textTransform: "uppercase" }}>
                     BATTLE AESTHETICS METRICS
                   </p>
@@ -980,7 +983,8 @@ export default function HotOrNotPage() {
                   onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
                   onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                 >
-                  🔁 Try New Match
+                  <RotateCcw size={16} aria-hidden="true" />
+                  Try New Match
                 </button>
 
                 <div style={{ display: "flex", flexDirection: "row", gap: 10 }}>

@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Sparkles, Copy, Check, MessageSquare, Send, X, Loader2, Heart, Zap, ArrowRight } from "lucide-react";
+import { ArrowRight, Wand2, SlidersHorizontal, Cpu, Copy, Check, MessageSquare, Loader2, Heart, Zap } from "lucide-react";
 import { playClickSound } from "@/lib/sound";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/Tabs";
 
 const styleOptions = [
-  { id: "witty", label: "Witty", icon: Sparkles, desc: "Clever & playful" },
+  { id: "witty", label: "Witty", icon: Wand2, desc: "Clever & playful" },
   { id: "smooth", label: "Smooth", icon: Heart, desc: "Charming & confident" },
   { id: "bold", label: "Bold", icon: Zap, desc: "Direct & high-intent" },
   { id: "wholesome", label: "Wholesome", icon: MessageSquare, desc: "Warm & genuine" },
@@ -19,7 +19,7 @@ const styleOptions = [
 
 const sampleInputs = [
   "They said: \"Haha that profile photo is giving main character energy\"",
-  "You matched! Their bio: \"Professional napper, amateur chef, dog mom 🐕\"",
+  "You matched! Their bio: \"Professional napper, amateur chef, dog mom\"",
   "You: \"How was your weekend?\"\nThem: \"Good\"\nYou: \"...\"",
   "They sent a photo of their dog with no caption",
   "Match asked: \"What's your ideal Sunday?\"",
@@ -28,14 +28,14 @@ const sampleInputs = [
 const generateMockReply = (input: string, style: string): string => {
   const replies: Record<string, Record<string, string>> = {
     witty: {
-      default: "\"Main character? I thought I was the NPC you're supposed to talk to 😎\"",
+      default: "\"Main character? I thought I was the NPC you're supposed to talk to.\"",
       bio: "\"Professional napper? We should compare schedules. I'm Olympic level.\"",
       dead: "\"Good weekend? That's it? I need details — rate it 1-10 with reasoning.\"",
       dog: "\"Your dog has better game than me. What's their secret?\"",
-      sunday: "\"Ideal Sunday: pancakes, zero alarms, and someone to argue about the last syrup with 🥞\"",
+      sunday: "\"Ideal Sunday: pancakes, zero alarms, and someone to argue about the last syrup with.\"",
     },
     smooth: {
-      default: "\"Only because you're the co-star I've been looking for 🎬\"",
+      default: "\"Only because you're the co-star I've been looking for.\"",
       bio: "\"Dog mom + amateur chef = my ideal Sunday. What's the pup's name?\"",
       dead: "\"I'm getting 'mysterious vibes' — spill the tea or I'll assume you fought a bear.\"",
       dog: "\"Cute dog. Do they approve of potential dates or should I win them over first?\"",
@@ -49,9 +49,9 @@ const generateMockReply = (input: string, style: string): string => {
       sunday: "\"Drinks Sunday evening? I'll pick the place.\"",
     },
     wholesome: {
-      default: "\"That made me genuinely smile. Main character energy recognized ✨\"",
+      default: "\"That made me genuinely smile. Main character energy recognized.\"",
       bio: "\"Your bio sounds like my kind of person. Dog's name?\"",
-      dead: "\"Hey, no pressure — just wanted to say your profile stood out 😊\"",
+      dead: "\"Hey, no pressure — just wanted to say your profile stood out.\"",
       dog: "\"Aww, what's their name? I'm a sucker for dog photos.\"",
       sunday: "\"Slow morning, good book, maybe a walk. Simple but perfect.\"",
     },
@@ -113,8 +113,8 @@ export function InteractiveDemoSection() {
       <div className="container-default">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <Badge variant="secondary" className="mb-4">
-            <Sparkles className="w-3 h-3 mr-1.5" />
+          <Badge variant="secondary" className="mb-4 gap-1.5">
+            <SlidersHorizontal size={14} strokeWidth={1.75} className="shrink-0" />
             Live Demo — Try it right here
           </Badge>
           <h2 className="text-heading-lg lg:text-heading-xl font-extrabold text-foreground mb-4">
@@ -183,11 +183,9 @@ export function InteractiveDemoSection() {
                       <TabsTrigger
                         key={style.id}
                         value={style.id}
-                        className="py-2.5 px-2 text-xs gap-1"
+                        className="py-2.5 px-2 text-xs gap-1.5"
                       >
-                        <span className="w-5 h-5 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                          <style.icon className="w-3.5 h-3.5" />
-                        </span>
+                        <style.icon size={15} strokeWidth={1.75} className="shrink-0 text-primary" />
                         <span className="hidden sm:inline">{style.label}</span>
                       </TabsTrigger>
                     ))}
@@ -204,7 +202,7 @@ export function InteractiveDemoSection() {
                 fullWidth
                 onClick={handleGenerate}
                 disabled={isGenerating || !userInput.trim()}
-                rightIcon={isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                rightIcon={isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 size={16} strokeWidth={1.75} className="shrink-0" />}
               >
                 {isGenerating ? "Generating..." : "Generate Reply"}
               </Button>
@@ -228,8 +226,8 @@ export function InteractiveDemoSection() {
                   <span className="text-label-md font-semibold text-foreground-muted">RizzAI Response</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="primary" size="sm">
-                    <Sparkles className="w-3 h-3 mr-1" />
+                  <Badge variant="primary" size="sm" className="gap-1">
+                    <SlidersHorizontal size={12} strokeWidth={1.75} className="shrink-0" />
                     {styleOptions.find((s) => s.id === activeStyle)?.label}
                   </Badge>
                 </div>
@@ -239,10 +237,10 @@ export function InteractiveDemoSection() {
                 {generatedReply ? (
                   <>
                     <div className="flex-1 flex items-start">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <Sparkles className="w-5 h-5 text-primary-foreground" />
+                      <div className="mr-3 mt-1 text-primary shrink-0">
+                        <Cpu size={20} strokeWidth={1.75} className="shrink-0" />
                       </div>
-                      <div className="ml-4 flex-1">
+                      <div className="flex-1">
                         <div className="bg-surface border border-border rounded-2xl p-5 relative">
                           <p className="text-body-lg text-foreground leading-relaxed whitespace-pre-wrap">"{generatedReply}"</p>
                           <button
@@ -271,9 +269,7 @@ export function InteractiveDemoSection() {
                 ) : (
                   <div className="flex-1 flex items-center justify-center">
                     <div className="text-center text-foreground-muted">
-                      <div className="w-16 h-16 rounded-2xl bg-background-alt flex items-center justify-center mx-auto mb-4">
-                        <Sparkles className="w-8 h-8 text-primary/50" />
-                      </div>
+                      <MessageSquare size={28} strokeWidth={1.75} className="shrink-0 mx-auto mb-3 text-primary/60" />
                       <h4 className="text-heading-sm font-semibold text-foreground mb-2">Your reply appears here</h4>
                       <p className="text-body-md max-w-xs mx-auto">
                         Paste a conversation on the left, pick a style, and hit generate.

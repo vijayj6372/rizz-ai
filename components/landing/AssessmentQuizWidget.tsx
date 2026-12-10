@@ -15,13 +15,13 @@ import {
   Flame,
   Heart,
   MessageCircle,
+  PlusCircle,
   RotateCcw,
   Shield,
-  Sparkles,
   Target,
   TrendingUp,
-  Unlock,
   User,
+  Wand2,
   Zap,
 } from "lucide-react";
 import { playClickSound } from "@/lib/sound";
@@ -102,7 +102,7 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
   },
   {
-    icon: Sparkles,
+    icon: Wand2,
     title: "How do you typically start conversations?",
     desc: "Choose the opener style that feels most natural to you.",
     options: [
@@ -219,7 +219,7 @@ const PERSONALITIES: PersonalityProfile[] = [
       desc: "Your strongest results come from quick, vivid callbacks to details in someone's profile.",
     },
     insight2: {
-      icon: Sparkles,
+      icon: Wand2,
       title: "Natural Magnetism",
       desc: "Keep conversations moving toward low-friction first plans rather than stalling in endless texting.",
     },
@@ -316,7 +316,7 @@ export function AssessmentQuizWidget() {
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [userName, setUserName] = useState("");
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [insightsUnlocked, setInsightsUnlocked] = useState(false);
+  const [insightsRevealed, setInsightsRevealed] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const stepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -392,14 +392,14 @@ export function AssessmentQuizWidget() {
     playClickSound();
     setUserName(trimmed);
     saveQuizState(quizAnswers, trimmed, true);
-    setInsightsUnlocked(false);
+    setInsightsRevealed(false);
     setPhase("result");
   };
 
   const handleRevealInsights = () => {
     playClickSound();
-    setInsightsUnlocked(true);
-    showToast("Bonus communication insights unlocked");
+    setInsightsRevealed(true);
+    showToast("Bonus communication insights revealed");
   };
 
   const handleRetakeQuiz = () => {
@@ -408,7 +408,7 @@ export function AssessmentQuizWidget() {
     setQuizAnswers({});
     setCurrentStep(0);
     setIsTransitioning(false);
-    setInsightsUnlocked(false);
+    setInsightsRevealed(false);
     saveQuizState({}, userName, false);
     setPhase("quiz");
   };
@@ -480,10 +480,10 @@ export function AssessmentQuizWidget() {
           {/* Question & Interactive Controls */}
           <div className={styles.quizBody} key={currentStep}>
             <div className={styles.questionBlock}>
-              <div className={styles.questionBadge} aria-hidden="true">
-                <QuestionIcon size={22} strokeWidth={2.1} />
-              </div>
-              <h3 className={styles.questionTitle}>{activeQuestion.title}</h3>
+              <h3 className={styles.questionTitle}>
+                <QuestionIcon size={22} strokeWidth={1.75} className="shrink-0 text-[#e03f52]" aria-hidden="true" />
+                <span>{activeQuestion.title}</span>
+              </h3>
               <p className={styles.questionDesc}>{activeQuestion.desc}</p>
             </div>
 
@@ -551,7 +551,7 @@ export function AssessmentQuizWidget() {
         <div className={styles.resultPage}>
           <div className={styles.resultHero}>
             <span className={styles.resultPill}>
-              <Sparkles size={14} aria-hidden="true" />
+              <Compass size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
               Personalized Style Archetype
             </span>
             <h3 className={styles.resultTitle}>
@@ -579,47 +579,47 @@ export function AssessmentQuizWidget() {
 
             <div className={styles.insightsGrid}>
               <div className={styles.insightCard}>
-                <div className={styles.insightIcon} aria-hidden="true">
-                  <Insight1Icon size={18} />
-                </div>
-                <h5 className={styles.insightTitle}>{profile.insight1.title}</h5>
+                <h5 className={styles.insightTitle}>
+                  <Insight1Icon size={16} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
+                  <span>{profile.insight1.title}</span>
+                </h5>
                 <p className={styles.insightDesc}>{profile.insight1.desc}</p>
               </div>
 
               <div className={styles.insightCard}>
-                <div className={styles.insightIcon} aria-hidden="true">
-                  <Insight2Icon size={18} />
-                </div>
-                <h5 className={styles.insightTitle}>{profile.insight2.title}</h5>
+                <h5 className={styles.insightTitle}>
+                  <Insight2Icon size={16} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
+                  <span>{profile.insight2.title}</span>
+                </h5>
                 <p className={styles.insightDesc}>{profile.insight2.desc}</p>
               </div>
 
-              {!insightsUnlocked ? (
+              {!insightsRevealed ? (
                 <button
                   type="button"
-                  className={styles.unlockInsightsBtn}
+                  className={styles.revealInsightsBtn}
                   onClick={handleRevealInsights}
                 >
-                  <Unlock size={16} aria-hidden="true" />
+                  <PlusCircle size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                   <span>Reveal 2 Bonus Communication Insights</span>
                 </button>
               ) : (
                 <>
                   <div className={styles.insightCard}>
-                    <div className={styles.insightIcon} aria-hidden="true">
-                      <TrendingUp size={18} />
-                    </div>
-                    <h5 className={styles.insightTitle}>Rapid Growth Momentum</h5>
+                    <h5 className={styles.insightTitle}>
+                      <TrendingUp size={16} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
+                      <span>Rapid Growth Momentum</span>
+                    </h5>
                     <p className={styles.insightDesc}>
                       Consistent micro-adjustments in opener tone tend to double reply rates within
                       your first week of conversations.
                     </p>
                   </div>
                   <div className={styles.insightCard}>
-                    <div className={styles.insightIcon} aria-hidden="true">
-                      <Target size={18} />
-                    </div>
-                    <h5 className={styles.insightTitle}>Context Framing Edge</h5>
+                    <h5 className={styles.insightTitle}>
+                      <Target size={16} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
+                      <span>Context Framing Edge</span>
+                    </h5>
                     <p className={styles.insightDesc}>
                       Referencing one tiny detail from a match&apos;s photo or prompt immediately
                       separates your text from generic greetings.
@@ -665,10 +665,10 @@ export function AssessmentQuizWidget() {
                     onClick={() => playClickSound()}
                     className={styles.planCard}
                   >
-                    <div className={styles.insightIcon} aria-hidden="true">
-                      <ItemIcon size={17} />
-                    </div>
-                    <h5 className={styles.planTitle}>{item.title}</h5>
+                    <h5 className={styles.planTitle} style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                      <ItemIcon size={16} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
+                      <span>{item.title}</span>
+                    </h5>
                     <p className={styles.planDesc}>{item.desc}</p>
                     <span className={styles.planCta}>
                       Open tool <ArrowRight size={13} aria-hidden="true" />

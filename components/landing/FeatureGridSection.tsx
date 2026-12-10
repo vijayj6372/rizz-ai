@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import {
   MessageSquare,
@@ -9,7 +7,8 @@ import {
   Image,
   Users,
   Shield,
-  Sparkles,
+  SlidersHorizontal,
+  Flame,
   Target,
   Palette,
   Mic2,
@@ -72,7 +71,7 @@ const features = [
       {
         name: "Style & Grooming Tips",
         desc: "Personalized hair, beard, skincare & fashion recommendations for your face shape",
-        icon: Sparkles,
+        icon: SlidersHorizontal,
       },
       {
         name: "Vibe Check",
@@ -96,7 +95,7 @@ const features = [
       {
         name: "Never Have I Ever",
         desc: "Spicy, sweet, or deep — 200+ questions for any relationship stage",
-        icon: Sparkles,
+        icon: Flame,
       },
       {
         name: "Would You Rather",
@@ -153,7 +152,7 @@ const features = [
 
 export function FeatureGridSection() {
   return (
-    <section className="py-20 lg:py-28 bg-white/55 backdrop-blur-sm border-y border-[#D5DFF8]/70">
+    <section className="py-20 lg:py-28 bg-white border-y border-zinc-200 dark:border-zinc-800">
       <div className="container-default">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
@@ -171,16 +170,14 @@ export function FeatureGridSection() {
             <div key={category.category} className="group">
               {/* Category Header */}
               <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-[var(--color-bg-background-alt)] flex items-center justify-center">
-                    <category.icon className={`w-6 h-6 text-${category.color}`} aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h3 className="text-heading-md font-extrabold text-foreground">{category.category}</h3>
-                    <p className="text-body-sm text-foreground-muted mt-0.5">
-                      {category.tools.length} AI tools • All free • In-browser
-                    </p>
-                  </div>
+                <div>
+                  <h3 className="inline-flex items-center gap-2.5 text-heading-md font-extrabold text-foreground tracking-tight">
+                    <category.icon size={20} strokeWidth={1.75} className={`shrink-0 text-${category.color}`} aria-hidden="true" />
+                    <span>{category.category}</span>
+                  </h3>
+                  <p className="text-body-sm text-foreground-muted mt-0.5">
+                    {category.tools.length} AI tools • All free • In-browser
+                  </p>
                 </div>
                 <Button
                   variant="ghost"
@@ -197,21 +194,10 @@ export function FeatureGridSection() {
                 {category.tools.map((tool, toolIndex) => (
                   <Card
                     key={tool.name}
-                    variant="interactive"
+                    variant="outline"
                     padding="lg"
-                    className="group relative overflow-hidden"
+                    className="group relative border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 transition-colors"
                   >
-                    {/* Accent Bar */}
-                    <div
-                      className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[var(--color-primary)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-normal"
-                      aria-hidden="true"
-                    />
-
-                    {/* Icon */}
-                    <div className="w-10 h-10 rounded-xl bg-[var(--color-bg-background-alt)] flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-normal">
-                      <tool.icon className={`w-5 h-5 text-${category.color}`} aria-hidden="true" />
-                    </div>
-
                     {/* Badge */}
                     {tool.badge && (
                       <Badge variant="primary" size="xs" className="mb-3">
@@ -220,7 +206,10 @@ export function FeatureGridSection() {
                     )}
 
                     {/* Content */}
-                    <h4 className="text-label-lg font-semibold text-foreground mb-2">{tool.name}</h4>
+                    <h4 className="inline-flex items-center gap-2 text-label-lg font-semibold text-foreground mb-2">
+                      <tool.icon size={16} strokeWidth={1.75} className={`shrink-0 text-${category.color}`} aria-hidden="true" />
+                      <span>{tool.name}</span>
+                    </h4>
                     <p className="text-body-sm text-foreground-muted leading-relaxed">{tool.desc}</p>
                   </Card>
                 ))}

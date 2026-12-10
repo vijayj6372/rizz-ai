@@ -13,8 +13,10 @@ import {
   Image as ImageIcon,
   X,
   Info,
-  Sparkles,
+  SlidersHorizontal,
   AlertCircle,
+  Zap,
+  Flame,
 } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { CopiedToast } from "@/components/CopiedToast";
@@ -41,7 +43,7 @@ const SAMPLE_ANALYSES: ScreenshotAnalysisResult[] = [
     platform: "Hinge Sample",
     matchName: "Elena",
     detectedMessagesSummary:
-      'Elena said: "Haha that profile photo is giving main character energy 🙄"',
+      'Elena said: "Haha that profile photo is giving main character energy"',
     conversationVibe: "Playful test — she is teasing you to see if you stay confident.",
     wingmanAdvice:
       "Match her playful energy without getting defensive. Flip the movie metaphor back on her and invite her into the story.",
@@ -50,19 +52,19 @@ const SAMPLE_ANALYSES: ScreenshotAnalysisResult[] = [
         {
           id: "sample-mild-1",
           style: "Warm & Genuine",
-          emoji: "😊",
+          emoji: "mild",
           text: "Haha I'll take that as a compliment! Which photo gave it away?",
         },
         {
           id: "sample-mild-2",
           style: "Sweet Wit",
-          emoji: "✨",
+          emoji: "mild",
           text: "Just trying to keep the soundtrack good too — what are you listening to lately?",
         },
         {
           id: "sample-mild-3",
           style: "Thoughtful Hook",
-          emoji: "🎬",
+          emoji: "mild",
           text: "Only if every good story needs a great co-star. How's your week going?",
         },
       ],
@@ -70,19 +72,19 @@ const SAMPLE_ANALYSES: ScreenshotAnalysisResult[] = [
         {
           id: "sample-smooth-1",
           style: "Smooth & Charming",
-          emoji: "😎",
+          emoji: "smooth",
           text: "Main character? I thought I was the NPC you're supposed to talk to.",
         },
         {
           id: "sample-smooth-2",
           style: "Playful Tease",
-          emoji: "🎬",
+          emoji: "smooth",
           text: "Careful, every main character needs a co-star — you auditioning?",
         },
         {
           id: "sample-smooth-3",
           style: "Clever Banter",
-          emoji: "😏",
+          emoji: "smooth",
           text: "My lawyer advised me not to answer without seeing your Spotify Wrapped first.",
         },
       ],
@@ -90,19 +92,19 @@ const SAMPLE_ANALYSES: ScreenshotAnalysisResult[] = [
         {
           id: "sample-bold-1",
           style: "Bold & Confident",
-          emoji: "🔥",
+          emoji: "bold",
           text: "Well, you just scored a VIP front-row seat. Drinks this Thursday?",
         },
         {
           id: "sample-bold-2",
           style: "Flirty Spark",
-          emoji: "💫",
+          emoji: "bold",
           text: "Only because I haven't met my favorite plot twist yet. Ready to change that?",
         },
         {
           id: "sample-bold-3",
           style: "Direct Move",
-          emoji: "🎯",
+          emoji: "bold",
           text: "Less typing, more main-character energy in person — coffee or cocktails this week?",
         },
       ],
@@ -123,19 +125,19 @@ const SAMPLE_ANALYSES: ScreenshotAnalysisResult[] = [
         {
           id: "sample2-mild-1",
           style: "Warm & Genuine",
-          emoji: "🍝",
+          emoji: "mild",
           text: "Guilty of making homemade pesto from scratch! What's your favorite comfort meal?",
         },
         {
           id: "sample2-mild-2",
           style: "Sweet Wit",
-          emoji: "👨‍🍳",
+          emoji: "mild",
           text: "100% real — though I always appreciate a second opinion on seasoning.",
         },
         {
           id: "sample2-mild-3",
           style: "Thoughtful Hook",
-          emoji: "✨",
+          emoji: "mild",
           text: "Actually cook! If you're into spicy vodka rigatoni, I can share the secret.",
         },
       ],
@@ -143,19 +145,19 @@ const SAMPLE_ANALYSES: ScreenshotAnalysisResult[] = [
         {
           id: "sample2-smooth-1",
           style: "Smooth & Charming",
-          emoji: "🍸",
+          emoji: "smooth",
           text: "I make a mean homemade pasta, but you have to promise to bring the good playlist.",
         },
         {
           id: "sample2-smooth-2",
           style: "Playful Tease",
-          emoji: "😏",
+          emoji: "smooth",
           text: "I only burn things when I'm distracted by someone cute. Tonight's dinner might be at risk.",
         },
         {
           id: "sample2-smooth-3",
           style: "Clever Banter",
-          emoji: "🍷",
+          emoji: "smooth",
           text: "Depends — are you applying to be sous-chef or official taste tester?",
         },
       ],
@@ -163,19 +165,19 @@ const SAMPLE_ANALYSES: ScreenshotAnalysisResult[] = [
         {
           id: "sample2-bold-1",
           style: "Bold & Confident",
-          emoji: "🔥",
+          emoji: "bold",
           text: "Come find out. Worst case, we burn dinner and end up sharing takeout with a great story.",
         },
         {
           id: "sample2-bold-2",
           style: "Flirty Spark",
-          emoji: "🍷",
+          emoji: "bold",
           text: "I cook, you pour the wine. Deal? Tell me what night works.",
         },
         {
           id: "sample2-bold-3",
           style: "Direct Move",
-          emoji: "🎯",
+          emoji: "bold",
           text: "Only one way to verify it's not AI. Let's grab drinks first and negotiate dinner later.",
         },
       ],
@@ -910,7 +912,7 @@ export default function UploadScreenshotPage() {
                     <div className="p-4 rounded-2xl bg-[#F5F8FF] border border-[#D5DFF8] flex flex-col gap-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
-                          <Sparkles size={14} className="text-[#0A84FF]" />
+                          <SlidersHorizontal size={14} strokeWidth={1.75} className="text-[#0A84FF] shrink-0" aria-hidden="true" />
                           <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#17192E]">
                             Screenshot Read
                           </span>
@@ -979,10 +981,12 @@ export default function UploadScreenshotPage() {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white text-[11px] font-extrabold text-[var(--foreground)] border border-[var(--border)]">
-                            {line.emoji === "🌶️" ? (
+                            {line.id.includes("bold") || activeTier === "bold" ? (
                               <ChiliIcon size={13} />
+                            ) : line.id.includes("smooth") || activeTier === "smooth" ? (
+                              <Flame size={13} strokeWidth={1.75} className="shrink-0 text-[#F66668]" aria-hidden="true" />
                             ) : (
-                              <span>{line.emoji}</span>
+                              <Zap size={13} strokeWidth={1.75} className="shrink-0 text-[#4F6DF5]" aria-hidden="true" />
                             )}
                             <span>{line.style}</span>
                           </span>

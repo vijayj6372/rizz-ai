@@ -2,14 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Sparkles, Copy, Check, RefreshCw, ArrowRight, Flame, Smile, Heart, Star, Compass } from "lucide-react";
+import { Compass, Copy, Check, RefreshCw, ArrowRight, Flame, Smile, Heart, Star, Wand2 } from "lucide-react";
 import { playClickSound } from "@/lib/sound";
 import { CopiedToast } from "./CopiedToast";
 
 interface PickupStyle {
   id: string;
   label: string;
-  emoji: string;
   lines: string[];
 }
 
@@ -17,7 +16,6 @@ const PICKUP_STYLES: PickupStyle[] = [
   {
     id: "smooth",
     label: "Smooth",
-    emoji: "🍸",
     lines: [
       "I was going to wait three days to text you, but I don't have that kind of self-control.",
       "Are you a museum? Because I could honestly stare at you for hours and still want more.",
@@ -28,7 +26,6 @@ const PICKUP_STYLES: PickupStyle[] = [
   {
     id: "funny",
     label: "Funny",
-    emoji: "😂",
     lines: [
       "Are you my appendix? Because I have this weird gut feeling I should take you out.",
       "Do you believe in love at first swipe, or should I unmatch and match with you again?",
@@ -39,7 +36,6 @@ const PICKUP_STYLES: PickupStyle[] = [
   {
     id: "flirty",
     label: "Flirty",
-    emoji: "💋",
     lines: [
       "If we were in a staring contest right now, I'd lose on purpose just to keep looking at you.",
       "You look like trouble. Exactly the kind I was hoping to run into tonight.",
@@ -50,7 +46,6 @@ const PICKUP_STYLES: PickupStyle[] = [
   {
     id: "cheesy",
     label: "Cheesy",
-    emoji: "🧀",
     lines: [
       "Is your name Google? Because you have everything I've been searching for.",
       "Do you have a map? I keep getting lost in those eyes of yours.",
@@ -61,7 +56,6 @@ const PICKUP_STYLES: PickupStyle[] = [
   {
     id: "creative",
     label: "Creative",
-    emoji: "🎨",
     lines: [
       "Two truths and a lie: I'm a Michelin chef, I've climbed Everest, and I knew I'd text you the second I saw your profile.",
       "On a scale of 1 to America, how free are you for coffee this Sunday?",
@@ -94,12 +88,12 @@ export function HomePickupLineSection() {
   };
 
   return (
-    <section className="w-full bg-white rounded-3xl p-6 sm:p-10 border border-[var(--border)] shadow-[0_4px_24px_rgba(25,24,29,0.04)]">
+    <section className="w-full bg-white rounded-2xl p-6 sm:p-10 border border-zinc-200">
       <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
         {/* Left Column: Heading & Description */}
         <div className="flex-1 max-w-[500px]">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF0F2] text-[#FF5B72] text-[12px] font-bold uppercase tracking-wider mb-4 border border-[#FFE0E5]">
-            <Sparkles size={14} />
+          <div className="inline-flex items-center gap-2 text-[#FF5B72] text-[12px] font-bold uppercase tracking-wider mb-3">
+            <Compass size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             <span>Never Get Left On Read</span>
           </div>
 
@@ -123,13 +117,12 @@ export function HomePickupLineSection() {
                     setActiveStyle(style.id);
                     setLineIndex(0);
                   }}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-bold transition-all cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-bold transition-colors cursor-pointer ${
                     isActive
-                      ? "bg-[#FF5B72] text-white shadow-md shadow-[#FF5B72]/30 scale-102"
-                      : "bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] hover:border-gray-300"
+                      ? "bg-[#FF5B72] text-white"
+                      : "bg-[var(--background)] text-[var(--foreground)] border border-zinc-200 hover:border-zinc-400"
                   }`}
                 >
-                  <span>{style.emoji}</span>
                   <span>{style.label}</span>
                 </button>
               );
@@ -147,10 +140,11 @@ export function HomePickupLineSection() {
 
         {/* Right Column: Live Line Preview Card */}
         <div className="w-full lg:w-[480px]">
-          <div className="bg-[var(--background)] rounded-2xl p-6 sm:p-7 border border-[var(--border)] shadow-sm relative">
+          <div className="bg-[var(--background)] rounded-2xl p-6 sm:p-7 border border-zinc-200 relative">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#FF5B72] bg-white px-3 py-1 rounded-full border border-[var(--border)] shadow-xs">
-                {currentCategory.emoji} {currentCategory.label} Opener
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#FF5B72] bg-white px-3 py-1 rounded-full border border-zinc-200">
+                <Wand2 size={13} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                {currentCategory.label} Opener
               </span>
               <span className="text-[11px] font-medium text-[var(--muted)]">
                 Ready to send

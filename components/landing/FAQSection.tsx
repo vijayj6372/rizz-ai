@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, Sparkles, Shield, Zap, Heart, Brain, Image, Users, ArrowRight } from "lucide-react";
+import { ChevronDown, Compass, MessageSquare, Shield, Zap, Brain, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
@@ -9,7 +9,7 @@ import Link from "next/link";
 const faqs = [
   {
     category: "Getting Started",
-    icon: Sparkles,
+    icon: Compass,
     questions: [
       {
         q: "Do I need to create an account to use RizzAI?",
@@ -114,10 +114,8 @@ export function FAQSection() {
           {faqs.map((category, catIndex) => (
             <div key={category.category} className="space-y-4">
               {/* Category Header */}
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-[var(--color-bg-background-alt)] flex items-center justify-center">
-                  <category.icon className="w-5 h-5 text-primary" />
-                </div>
+              <div className="flex items-center gap-2.5 mb-4">
+                <category.icon size={20} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
                 <h3 className="text-heading-sm font-extrabold text-foreground">{category.category}</h3>
               </div>
 
@@ -171,12 +169,12 @@ export function FAQSection() {
 
         {/* Still have questions? */}
         <div className="text-center mt-16">
-          <Card variant="elevated" padding="xl" className="max-w-xl mx-auto">
+          <Card variant="outline" padding="xl" className="max-w-xl mx-auto border-zinc-200 dark:border-zinc-800">
             <div className="flex flex-col items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                <Sparkles className="w-7 h-7 text-primary-foreground" />
-              </div>
-              <h3 className="text-heading-md font-extrabold text-foreground">Didn't find your answer?</h3>
+              <h3 className="inline-flex items-center gap-2.5 text-heading-md font-extrabold text-foreground tracking-tight">
+                <MessageSquare size={22} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
+                <span>Didn&apos;t find your answer?</span>
+              </h3>
               <p className="text-body-md text-foreground-muted text-center">
                 We're a small team but we read every email. Hit us up — we usually reply within a few hours.
               </p>

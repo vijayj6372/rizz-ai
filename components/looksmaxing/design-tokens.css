@@ -1,0 +1,131 @@
+/**
+ * Looksmaxing Design Tokens
+ * Generated from constants/theme.ts for consistent theming
+ * Use these CSS custom properties throughout the looksmaxing components
+ */
+
+:root {
+  /* Colors from AppColors */
+  --lm-color-primary: #F66668;
+  --lm-color-primary-light: #FF8A8C;
+  --lm-color-primary-dark: #E44D50;
+  --lm-color-secondary: #9B95F5;
+  --lm-color-secondary-light: #C7BFFF;
+  --lm-color-sky: #62B5FF;
+  --lm-color-chat-blue: #0A84FF;
+  --lm-color-background-root: linear-gradient(180deg, #B8CAFF 0%, #DCE5FF 42%, #F3F6FF 100%);
+  --lm-color-background-surface: #FFFFFF;
+  --lm-color-background-subtle: #EEF3FF;
+  --lm-color-background-gradient-top: #B8CAFF;
+  --lm-color-background-gradient-bottom: #EEF3FF;
+  --lm-color-border: #D5DFF8;
+  --lm-color-message-bubble: #0A84FF;
+  --lm-color-slider-left: #FFA229;
+  --lm-color-slider-right: #FF2E2E;
+  --lm-color-white: #FFFFFF;
+  --lm-color-text-dark: #17192E;
+  --lm-color-text-muted: #5D6588;
+  --lm-color-text-light: #FFFFFF;
+  --lm-color-button: #F66668;
+  --lm-color-success: #2E9B71;
+
+  /* Dark mode colors (for variant="dark" pages) */
+  --lm-color-dark-bg-root: linear-gradient(180deg, #060726 0%, #0E133D 52%, #181C58 100%);
+  --lm-color-dark-surface: #1B1B26;
+  --lm-color-dark-surface-elevated: #242432;
+  --lm-color-dark-border: rgba(255, 255, 255, 0.08);
+  --lm-color-dark-border-subtle: rgba(255, 255, 255, 0.05);
+  --lm-color-dark-text: #FFFFFF;
+  --lm-color-dark-text-muted: rgba(255, 255, 255, 0.55);
+  --lm-color-dark-text-subtle: rgba(255, 255, 255, 0.4);
+  --lm-color-dark-accent: #F86B6D;
+  --lm-color-dark-accent-light: #FF865A;
+
+  /* Spacing scale from theme.ts */
+  --lm-space-xs: 4px;
+  --lm-space-sm: 8px;
+  --lm-space-md: 12px;
+  --lm-space-lg: 16px;
+  --lm-space-xl: 20px;
+  --lm-space-2xl: 24px;
+  --lm-space-3xl: 32px;
+  --lm-space-4xl: 40px;
+  --lm-space-5xl: 48px;
+  --lm-space-input-height: 48px;
+  --lm-space-button-height: 52px;
+
+  /* Border radius from theme.ts */
+  --lm-radius-xs: 8px;
+  --lm-radius-sm: 12px;
+  --lm-radius-md: 18px;
+  --lm-radius-lg: 24px;
+  --lm-radius-xl: 30px;
+  --lm-radius-2xl: 40px;
+  --lm-radius-3xl: 50px;
+  --lm-radius-full: 9999px;
+
+  /* Typography from theme.ts */
+  --lm-font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --lm-font-serif: Georgia, 'Times New Roman', serif;
+  --lm-font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
+  --lm-font-mono: SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --lm-font-display: var(--font-lilita-one), 'LilitaOne', cursive;
+
+  --lm-text-h1: 32px;
+  --lm-text-h2: 28px;
+  --lm-text-h3: 24px;
+  --lm-text-h4: 20px;
+  --lm-text-body: 16px;
+  --lm-text-small: 14px;
+  --lm-text-link: 16px;
+
+  --lm-weight-bold: 700;
+  --lm-weight-semibold: 600;
+  --lm-weight-medium: 500;
+  --lm-weight-regular: 400;
+  --lm-weight-extrabold: 800;
+  --lm-weight-black: 900;
+
+  /* Motion */
+  --lm-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --lm-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --lm-ease-spring: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --lm-duration-fast: 150ms;
+  --lm-duration-normal: 200ms;
+  --lm-duration-slow: 300ms;
+
+  /* Shadows */
+  --lm-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --lm-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --lm-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.16);
+  --lm-shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.2);
+  --lm-shadow-glow: 0 0 24px rgba(248, 107, 109, 0.4);
+  --lm-shadow-glow-strong: 0 0 40px rgba(248, 107, 109, 0.6);
+
+  /* Dark mode shadows */
+  --lm-shadow-dark-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --lm-shadow-dark-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --lm-shadow-dark-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --lm-shadow-dark-xl: 0 16px 40px rgba(0, 0, 0, 0.6);
+
+  /* Glass morphism */
+  --lm-glass-bg: rgba(255, 255, 255, 0.08);
+  --lm-glass-border: rgba(255, 255, 255, 0.12);
+  --lm-glass-backdrop: blur(16px) saturate(180%);
+
+  /* Z-index scale */
+  --lm-z-base: 0;
+  --lm-z-dropdown: 100;
+  --lm-z-modal: 200;
+  --lm-z-toast: 300;
+  --lm-z-tooltip: 400;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lm-duration-fast: 0ms;
+    --lm-duration-normal: 0ms;
+    --lm-duration-slow: 0ms;
+  }
+}

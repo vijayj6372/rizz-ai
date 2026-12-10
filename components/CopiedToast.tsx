@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { Check, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 
 interface CopiedToastProps {
   visible: boolean;
@@ -39,7 +39,7 @@ export const CopiedToast: React.FC<CopiedToastProps> = ({
           <Check size={12} strokeWidth={3} />
         </div>
         <span>{message}</span>
-        <Sparkles size={14} className="text-[#FFD166]" />
+        <ArrowUpRight size={14} strokeWidth={1.75} className="shrink-0 text-[#FFD166]" aria-hidden="true" />
       </div>
     </div>
   );

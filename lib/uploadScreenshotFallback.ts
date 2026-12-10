@@ -21,9 +21,9 @@ function buildTierTrio(tier: SpiceTierKey, used: Set<string>): SuggestedReply[] 
   const bold = pickRandomLine(boldSexyLines, used);
 
   const cards: SuggestedReply[] = [
-    { id: `${tier}-flirty`, style: "Smooth & Charming", emoji: "🍸", text: flirty },
-    { id: `${tier}-poetic`, style: "Poetic & Witty", emoji: "✨", text: poetic },
-    { id: `${tier}-bold`, style: "Bold & Spicy", emoji: "🌶️", text: bold },
+    { id: `${tier}-flirty`, style: "Smooth & Charming", emoji: "smooth", text: flirty },
+    { id: `${tier}-poetic`, style: "Poetic & Witty", emoji: "poetic", text: poetic },
+    { id: `${tier}-bold`, style: "Bold & Spicy", emoji: "bold", text: bold },
   ];
 
   // Rotate card emphasis slightly per slider tier while keeping 1 line from each collection

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { PageLayout } from "@/components/PageLayout";
-import { FileText, Sparkles, AlertCircle } from "lucide-react";
+import { FileText, Compass, AlertCircle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { TRANSLATIONS } from "@/data/translations";
 
@@ -22,10 +22,8 @@ export default function TermsPage() {
     >
       <div className="flex flex-col gap-6 pb-12 text-[14px] text-[var(--foreground-secondary)] leading-relaxed">
         <div className="bg-white border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-xs flex flex-col gap-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-[var(--border)]">
-            <div className="w-10 h-10 rounded-xl bg-[#F4F0FF] text-[#A18BFF] flex items-center justify-center">
-              <FileText size={22} />
-            </div>
+          <div className="flex items-center gap-2.5 pb-4 border-b border-zinc-200">
+            <FileText size={20} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
             <div>
               <h2 className="text-[17px] font-bold text-[var(--foreground)] m-0">Terms & User Agreement</h2>
               <span className="text-[12px] text-[var(--muted)]">Last updated: 2026</span>
@@ -34,7 +32,7 @@ export default function TermsPage() {
 
           <div className="flex flex-col gap-2">
             <h3 className="text-[16px] font-bold text-[var(--foreground)] flex items-center gap-2 m-0">
-              <Sparkles size={16} className="text-[#FF5B72]" />
+              <Compass size={16} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" aria-hidden="true" />
               <span>1. Entertainment & Dating Assistance</span>
             </h3>
             <p className="m-0 text-[13.5px]">

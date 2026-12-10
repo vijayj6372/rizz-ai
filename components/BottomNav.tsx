@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Flame, Heart, HeartHandshake, Home, Plus, ScanFace, type LucideIcon } from "lucide-react";
 import { playClickSound, playHoverSound } from "@/lib/sound";
 import { useLanguage } from "@/context/LanguageContext";
 import { TRANSLATIONS } from "@/data/translations";
@@ -32,13 +32,19 @@ export function BottomNav({ currentPath, variant = "dark", inline = false }: Bot
 
   const isDark = variant === "dark";
 
-  const navItems = [
-    { href: "/", label: t.navHome || "Home", icon: "🏠", id: "nav-home" },
-    { href: "/lovetest", label: t.navLoveTest || "Love Test", icon: "❤️", id: "nav-lovetest" },
-    { href: "/looksmaxing", label: t.navLooksmaxing || "Looksmaxing", icon: "🗿", id: "nav-looksmaxing" },
+  const navItems: {
+    href: string;
+    label: string;
+    Icon?: LucideIcon;
+    isPlus?: boolean;
+    id: string;
+  }[] = [
+    { href: "/", label: t.navHome || "Home", Icon: Home, id: "nav-home" },
+    { href: "/lovetest", label: t.navLoveTest || "Love Test", Icon: Heart, id: "nav-lovetest" },
+    { href: "/looksmaxing", label: t.navLooksmaxing || "Looksmaxing", Icon: ScanFace, id: "nav-looksmaxing" },
     { href: "/fun-features", label: t.navFeatures || "Features", isPlus: true, id: "nav-fun-features" },
-    { href: "/firefun", label: t.navFireFun || "FireFun AI", icon: "🔥", id: "nav-firefun" },
-    { href: "/lovelife", label: t.navLoveLife || "LoveLife", icon: "💋", id: "nav-lovelife" },
+    { href: "/firefun", label: t.navFireFun || "FireFun AI", Icon: Flame, id: "nav-firefun" },
+    { href: "/lovelife", label: t.navLoveLife || "LoveLife", Icon: HeartHandshake, id: "nav-lovelife" },
   ];
 
   return (
@@ -175,6 +181,8 @@ export function BottomNav({ currentPath, variant = "dark", inline = false }: Bot
           ? "0 4px 16px rgba(248, 107, 109, 0.35)"
           : "none";
 
+        const IconComp = item.Icon;
+
         return (
           <Link
             key={item.href}
@@ -195,7 +203,7 @@ export function BottomNav({ currentPath, variant = "dark", inline = false }: Bot
               width: 44,
               height: 44,
               borderRadius: 16,
-              fontSize: "clamp(18px, 5.5vw, 22px)",
+              color: isActive || isHovered ? "#F86B6D" : isDark ? "#FFFFFF" : "#17192E",
               textDecoration: "none",
               backgroundColor,
               transition: "transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s, border 0.18s, box-shadow 0.18s",
@@ -207,7 +215,7 @@ export function BottomNav({ currentPath, variant = "dark", inline = false }: Bot
               userSelect: "none",
             }}
           >
-            {item.icon}
+            {IconComp ? <IconComp size={20} strokeWidth={2} aria-hidden="true" /> : null}
           </Link>
         );
       })}

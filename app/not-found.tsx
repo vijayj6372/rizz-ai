@@ -1,8 +1,6 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
-import { Sparkles, Home, MessageSquare, Compass } from "lucide-react";
+import { Cpu, Home, MessageSquare, Compass } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
@@ -12,10 +10,10 @@ export default function NotFound() {
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center pt-28 pb-16 px-4">
-        <div className="max-w-md w-full text-center bg-white/95 border border-[#D5DFF8] p-8 sm:p-10 rounded-3xl shadow-[0_14px_40px_rgba(91,114,196,0.18)]">
+        <div className="max-w-md w-full text-center bg-white border border-zinc-200 p-8 sm:p-10 rounded-3xl">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF0F1] text-[#F66668] text-[12px] font-extrabold uppercase tracking-wider mb-4 border border-[#FFD6D7]">
-            <Sparkles size={14} />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#F66668] text-[12px] font-extrabold uppercase tracking-wider mb-4 border border-zinc-200">
+            <Cpu size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             <span>Error 404 · Page Not Found</span>
           </div>
 

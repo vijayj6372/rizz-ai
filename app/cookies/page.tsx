@@ -40,7 +40,7 @@ export default function CookiesPage() {
               <span>Browser Local Storage</span>
             </h3>
             <p className="m-0 text-[13.5px]">
-              Certain non-sensitive user settings (such as your chosen language code and locally saved high scores or history) are held in your device&apos;s <code>localStorage</code>. This ensures a seamless return experience without sending your preferences to third-party databases.
+              Certain non-sensitive user settings (such as your chosen language code and locally saved high scores or history) are held in your device&apos;s <code>localStorage</code>. This ensures a reliable return experience without sending your preferences to third-party databases.
             </p>
           </section>
 

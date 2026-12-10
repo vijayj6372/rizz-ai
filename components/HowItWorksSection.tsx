@@ -1,15 +1,11 @@
-"use client";
-
 import React from "react";
-import { Sparkles, MousePointer, Sliders, CheckCircle2, MessageSquare, Flame, Check } from "lucide-react";
+import { SlidersHorizontal, MousePointer, Sliders, CheckCircle2, MessageSquare, Flame, Check } from "lucide-react";
 
 interface StepItem {
   number: string;
   title: string;
   description: string;
   icon: React.ReactNode;
-  iconColor: "primary" | "secondary" | "success";
-  iconBg: string;
   preview: React.ReactNode;
 }
 
@@ -19,15 +15,11 @@ const steps: StepItem[] = [
     title: "Choose your tool",
     description:
       "Select from AI Wingman, Pickup Line Generator, Looksmaxing Face Rating, or Couple Games.",
-    icon: <MousePointer className="w-6 h-6" />,
-    iconColor: "primary",
-    iconBg: "bg-primary/10",
+    icon: <MousePointer size={20} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />,
     preview: (
-      <div className="flex items-center gap-2 p-2 rounded-xl bg-surface border border-border">
-        <span className="w-7 h-7 rounded-lg bg-primary/10 text-primary text-xs font-extrabold flex items-center justify-center">
-          <MessageSquare className="w-4 h-4" aria-hidden="true" />
-        </span>
-        <span className="text-xs font-bold text-foreground">AI Wingman Active</span>
+      <div className="flex items-center gap-2 pt-3 border-t border-zinc-200 dark:border-zinc-800 text-xs font-bold text-foreground">
+        <MessageSquare size={15} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
+        <span>AI Wingman Active</span>
       </div>
     ),
   },
@@ -36,14 +28,12 @@ const steps: StepItem[] = [
     title: "Enter your content",
     description:
       "Upload a chat screenshot, select your preferred tone (smooth, flirty, bold), or take a fun quiz.",
-    icon: <Sliders className="w-6 h-6" />,
-    iconColor: "secondary",
-    iconBg: "bg-secondary/10",
+    icon: <Sliders size={20} strokeWidth={1.75} className="shrink-0 text-secondary" aria-hidden="true" />,
     preview: (
-      <div className="flex items-center justify-between p-2 rounded-xl bg-surface border border-border text-xs font-bold">
+      <div className="flex items-center justify-between pt-3 border-t border-zinc-200 dark:border-zinc-800 text-xs font-bold">
         <span className="text-foreground-muted">Spiciness:</span>
         <span className="text-secondary flex items-center gap-1">
-          <Flame className="w-3 h-3 fill-current" aria-hidden="true" />
+          <Flame size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
           High Flirt
         </span>
       </div>
@@ -54,16 +44,14 @@ const steps: StepItem[] = [
     title: "Explore your results",
     description:
       "Copy high-converting replies with one tap, review facial symmetry scores, or share couple results.",
-    icon: <CheckCircle2 className="w-6 h-6" />,
-    iconColor: "success",
-    iconBg: "bg-success/10",
+    icon: <CheckCircle2 size={20} strokeWidth={1.75} className="shrink-0 text-success" aria-hidden="true" />,
     preview: (
-      <div className="flex items-center justify-between p-2 rounded-xl bg-success/10 text-success border border-success/20 text-xs font-extrabold">
+      <div className="flex items-center justify-between pt-3 border-t border-zinc-200 dark:border-zinc-800 text-xs font-extrabold text-success">
         <span className="flex items-center gap-1">
-          <Check className="w-3 h-3" aria-hidden="true" />
+          <Check size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
           Copied to clipboard
         </span>
-        <span>98% match</span>
+        <span className="tabular-nums">98% match</span>
       </div>
     ),
   },
@@ -75,12 +63,12 @@ export function HowItWorksSection() {
       <div className="container-default">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="badge-primary inline-flex items-center gap-2 mb-4">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="text-xs font-extrabold uppercase tracking-widest">SIMPLE & EFFORTLESS</span>
+          <div className="inline-flex items-center gap-2 mb-4 text-primary">
+            <SlidersHorizontal size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+            <span className="text-xs font-extrabold uppercase tracking-widest">SIMPLE &amp; EFFORTLESS</span>
           </div>
-          <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-5 leading-tight">
-            How RizzAI <span className="bg-gradient-to-r from-primary via-primary to-secondary bg-clip-text text-transparent">works.</span>
+          <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-5 leading-tight tracking-tight">
+            How RizzAI works.
           </h2>
           <p className="text-[17px] text-foreground-muted leading-relaxed">
             Zero complicated setup, zero paywalls. Go from a dead conversation to an exciting
@@ -93,20 +81,18 @@ export function HowItWorksSection() {
           {steps.map((step) => (
             <div
               key={step.number}
-              className="card-elevated p-7 border-border flex flex-col justify-between relative overflow-hidden"
+              className="bg-surface border border-zinc-200 dark:border-zinc-800 rounded-2xl p-7 flex flex-col justify-between relative"
             >
               <div>
                 {/* Step Number & Icon */}
-                <div className="flex items-center justify-between mb-6">
-                  <span className="text-2xl font-black tracking-tight text-foreground">
+                <div className="flex items-center justify-between mb-5">
+                  <span className="text-2xl font-black tracking-tight tabular-nums text-foreground">
                     {step.number}
                   </span>
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs ${step.iconBg} text-${step.iconColor}`}>
-                    {step.icon}
-                  </div>
+                  {step.icon}
                 </div>
 
-                <h3 className="text-[18px] font-extrabold text-foreground mb-2.5">
+                <h3 className="text-[18px] font-extrabold text-foreground mb-2.5 tracking-tight">
                   {step.title}
                 </h3>
                 <p className="text-[14px] text-foreground-muted leading-relaxed mb-6">
@@ -114,10 +100,7 @@ export function HowItWorksSection() {
                 </p>
               </div>
 
-              {/* Preview UI Box */}
-              <div className="p-3 rounded-2xl bg-background border border-border/70">
-                {step.preview}
-              </div>
+              {step.preview}
             </div>
           ))}
         </div>

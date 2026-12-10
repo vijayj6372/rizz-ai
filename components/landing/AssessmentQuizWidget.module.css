@@ -13,15 +13,9 @@
   width: 100%;
   font-family: var(--qz-sans);
   color: var(--qz-ink);
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 95% 4%, rgba(246, 102, 104, 0.08) 0%, transparent 42%),
-    radial-gradient(circle at 5% 98%, rgba(91, 114, 196, 0.08) 0%, transparent 42%),
-    linear-gradient(165deg, #ffffff 0%, #f5f7ff 100%);
-  border: 1px solid var(--qz-border);
-  box-shadow:
-    0 24px 60px rgba(32, 44, 102, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
   overflow: hidden;
   text-align: left;
 }
@@ -119,20 +113,11 @@
   margin-bottom: 26px;
 }
 
-.questionBadge {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 14px;
-  border-radius: 15px;
-  background: #fff0f2;
-  border: 1px solid rgba(246, 102, 104, 0.22);
-  color: #e03f52;
+.questionTitle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-.questionTitle {
+  gap: 10px;
   font-family: var(--qz-serif);
   font-size: clamp(1.65rem, 3.4vw, 2.25rem);
   font-weight: 700;
@@ -283,9 +268,9 @@
   width: 100%;
   min-height: 52px;
   padding: 13px 22px;
-  border-radius: 15px;
+  border-radius: 14px;
   border: none;
-  background: linear-gradient(135deg, #f66668 0%, #e03f52 100%);
+  background: #e03f52;
   color: #ffffff;
   font-family: var(--qz-sans);
   font-size: 0.975rem;
@@ -296,11 +281,9 @@
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(224, 63, 82, 0.28);
   transition:
     transform 140ms var(--qz-ease),
-    box-shadow 180ms var(--qz-ease),
-    filter 180ms var(--qz-ease);
+    background-color 180ms var(--qz-ease);
 }
 
 .primaryBtn:active:not(:disabled) {
@@ -424,27 +407,18 @@
 
 .insightCard {
   padding: 18px;
-  border-radius: 18px;
+  border-radius: 16px;
   background: #ffffff;
-  border: 1px solid #dce4f7;
-  box-shadow: 0 4px 14px rgba(23, 25, 46, 0.04);
+  border: 1px solid #e4e4e7;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.insightIcon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: #eef2ff;
-  color: #465072;
+.insightTitle {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-}
-
-.insightTitle {
+  gap: 8px;
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--qz-ink);
@@ -458,13 +432,13 @@
   margin: 0;
 }
 
-.unlockInsightsBtn {
+.revealInsightsBtn {
   grid-column: 1 / -1;
-  min-height: 54px;
+  min-height: 52px;
   padding: 14px 20px;
-  border-radius: 16px;
-  border: 1.5px dashed rgba(224, 63, 82, 0.35);
-  background: #fff7f8;
+  border-radius: 14px;
+  border: 1px dashed #e4e4e7;
+  background: #fafafa;
   color: #c8253a;
   font-family: var(--qz-sans);
   font-size: 0.925rem;
@@ -480,11 +454,11 @@
     border-color 160ms var(--qz-ease);
 }
 
-.unlockInsightsBtn:active {
+.revealInsightsBtn:active {
   transform: scale(0.98);
 }
 
-.unlockInsightsBtn:focus-visible {
+.revealInsightsBtn:focus-visible {
   outline: 2px solid rgb(248, 107, 109);
   outline-offset: 2px;
 }
@@ -496,18 +470,12 @@
   margin-top: 16px;
 }
 
-.highlightCardCoral {
-  padding: 20px;
-  border-radius: 18px;
-  background: linear-gradient(155deg, #fff5f6 0%, #ffe8ec 100%);
-  border: 1px solid rgba(224, 63, 82, 0.2);
-}
-
+.highlightCardCoral,
 .highlightCardIndigo {
   padding: 20px;
-  border-radius: 18px;
-  background: linear-gradient(155deg, #f3f6ff 0%, #e8eeff 100%);
-  border: 1px solid rgba(79, 70, 229, 0.18);
+  border-radius: 16px;
+  background: #fafafa;
+  border: 1px solid #e4e4e7;
 }
 
 .highlightTag {
@@ -631,25 +599,21 @@
   }
 
   .primaryBtn:hover:not(:disabled) {
-    filter: brightness(1.05);
-    transform: translateY(-1px);
-    box-shadow: 0 12px 26px rgba(224, 63, 82, 0.34);
+    background: #c8253a;
   }
 
   .secondaryBtn:hover {
-    border-color: #a9bae8;
-    background: #f8faff;
+    border-color: #d4d4d8;
+    background: #fafafa;
   }
 
-  .unlockInsightsBtn:hover {
-    background: #fff0f2;
-    border-color: rgba(224, 63, 82, 0.55);
+  .revealInsightsBtn:hover {
+    background: #f4f4f5;
+    border-color: #d4d4d8;
   }
 
   .planCard:hover {
-    border-color: #f66668;
-    box-shadow: 0 8px 20px rgba(224, 63, 82, 0.09);
-    transform: translateY(-2px);
+    border-color: #e03f52;
   }
 }
 
@@ -702,7 +666,7 @@
   .optionRadio,
   .primaryBtn,
   .secondaryBtn,
-  .unlockInsightsBtn,
+  .revealInsightsBtn,
   .planCard {
     transition: opacity 120ms ease, background-color 120ms ease, border-color 120ms ease;
     transform: none !important;

@@ -52,9 +52,8 @@
   display: grid;
   place-items: center;
   color: #fff;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #f66668;
-  box-shadow: 0 5px 12px rgba(246, 102, 104, 0.23);
 }
 
 .brandAccent {
@@ -91,14 +90,10 @@
   gap: 28px;
   overflow: hidden;
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 30px;
+  border: 1px solid #27272a;
+  border-radius: 24px;
   color: #fff;
-  background:
-    radial-gradient(ellipse at 87% 12%, rgba(155, 149, 245, 0.2), transparent 36%),
-    radial-gradient(ellipse at 20% 105%, rgba(246, 102, 104, 0.13), transparent 42%),
-    #17192e;
-  box-shadow: 0 24px 60px rgba(23, 25, 46, 0.18);
+  background: #17192e;
 }
 
 .hero::after {
@@ -641,8 +636,7 @@
 }
 
 .gameCard:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 13px 28px rgba(44, 49, 91, 0.1);
+  border-color: #c8d2ef;
 }
 
 .gameCardTop {
@@ -813,14 +807,12 @@
 }
 
 .toolCard:hover {
-  transform: translateY(-2px);
   border-color: #c8d2ef;
-  box-shadow: 0 8px 20px rgba(44, 49, 91, 0.07);
 }
 
 .toolCardFeatured {
   grid-column: 1 / -1;
-  background: linear-gradient(100deg, #f3f2ff, #fff 72%);
+  background: #ffffff;
 }
 
 .toolIcon {
@@ -869,9 +861,7 @@
   margin-top: auto;
   padding: 42px 24px;
   color: #fff;
-  background:
-    radial-gradient(ellipse at 15% 100%, rgba(155, 149, 245, 0.18), transparent 45%),
-    #17192e;
+  background: #17192e;
 }
 
 .footerInner {

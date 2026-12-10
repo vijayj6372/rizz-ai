@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   Upload,
   ArrowRight,
-  Sparkles,
+  SlidersHorizontal,
   Copy,
   Check,
   RefreshCw,
@@ -65,9 +65,9 @@ export function ProductShowcase() {
   }, []);
 
   const toneConfig = {
-    smooth: { label: "Smooth", description: "Gentle & Charismatic ☕", bg: "bg-neutral-900", hover: "hover:bg-neutral-800", text: "text-white", border: "border-neutral-900" },
-    flirty: { label: "Flirty", description: "Playful & Cheeky 🍓", bg: "bg-primary", hover: "hover:bg-primary-hover", text: "text-primary-foreground", border: "border-primary" },
-    bold: { label: "Bold 🔥", description: "Bold & Spicy 🔥", bg: "bg-amber-500", hover: "hover:bg-amber-600", text: "text-white", border: "border-amber-500" },
+    smooth: { label: "Smooth", description: "Gentle & Charismatic", bg: "bg-neutral-900", hover: "hover:bg-neutral-800", text: "text-white", border: "border-neutral-900" },
+    flirty: { label: "Flirty", description: "Playful & Cheeky", bg: "bg-primary", hover: "hover:bg-primary-hover", text: "text-primary-foreground", border: "border-primary" },
+    bold: { label: "Bold", description: "Bold & Spicy", bg: "bg-amber-500", hover: "hover:bg-amber-600", text: "text-white", border: "border-amber-500" },
   } as const;
 
   return (
@@ -76,8 +76,8 @@ export function ProductShowcase() {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14 lg:mb-20">
           <div className="badge-primary mb-4 inline-flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>AI WINGMAN & SCREENSHOT ANALYZER</span>
+            <SlidersHorizontal size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+            <span>AI WINGMAN &amp; SCREENSHOT ANALYZER</span>
           </div>
           <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-5 leading-tight">
             Your conversations deserve{" "}

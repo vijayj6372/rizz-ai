@@ -1,8 +1,31 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import type { LucideIcon } from "lucide-react";
+import {
+  Award,
+  BarChart3,
+  BatteryCharging,
+  Clock,
+  Compass,
+  Flame,
+  Globe,
+  Heart,
+  Lock,
+  MessageCircle,
+  Shield,
+  Smartphone,
+  Wand2,
+  Target,
+  TrendingUp,
+  User,
+  Users,
+  Zap,
+} from "lucide-react";
 import { useLanguage, LanguageCode } from "@/context/LanguageContext";
 import { CountryFlag } from "./CountryFlag";
+
+const OPTION_KEYS = ["A", "B", "C", "D", "E", "F"];
 
 interface OnboardingFlowProps {
   onComplete: () => void;
@@ -11,22 +34,21 @@ interface OnboardingFlowProps {
 interface LanguageItem {
   code: LanguageCode;
   countryCode: string;
-  flagEmoji: string;
   nativeName: string;
   name: string;
 }
 
 const LANGUAGES_LIST: LanguageItem[] = [
-  { code: "en", countryCode: "us", flagEmoji: "🇺🇸", nativeName: "English", name: "English" },
-  { code: "zh", countryCode: "cn", flagEmoji: "🇨🇳", nativeName: "中文", name: "Mandarin Chinese" },
-  { code: "ja", countryCode: "jp", flagEmoji: "🇯🇵", nativeName: "日本語", name: "Japanese" },
-  { code: "pt", countryCode: "br", flagEmoji: "🇧🇷", nativeName: "Português", name: "Portuguese" },
-  { code: "it", countryCode: "it", flagEmoji: "🇮🇹", nativeName: "Italiano", name: "Italian" },
-  { code: "ru", countryCode: "ru", flagEmoji: "🇷🇺", nativeName: "Русский", name: "Russian" },
-  { code: "fr", countryCode: "fr", flagEmoji: "🇫🇷", nativeName: "Français", name: "French" },
-  { code: "de", countryCode: "de", flagEmoji: "🇩🇪", nativeName: "Deutsch", name: "German" },
-  { code: "es", countryCode: "es", flagEmoji: "🇪🇸", nativeName: "Español", name: "Spanish" },
-  { code: "hi", countryCode: "in", flagEmoji: "🇮🇳", nativeName: "Hinglish", name: "Hinglish" },
+  { code: "en", countryCode: "us", nativeName: "English", name: "English" },
+  { code: "zh", countryCode: "cn", nativeName: "中文", name: "Mandarin Chinese" },
+  { code: "ja", countryCode: "jp", nativeName: "日本語", name: "Japanese" },
+  { code: "pt", countryCode: "br", nativeName: "Português", name: "Portuguese" },
+  { code: "it", countryCode: "it", nativeName: "Italiano", name: "Italian" },
+  { code: "ru", countryCode: "ru", nativeName: "Русский", name: "Russian" },
+  { code: "fr", countryCode: "fr", nativeName: "Français", name: "French" },
+  { code: "de", countryCode: "de", nativeName: "Deutsch", name: "German" },
+  { code: "es", countryCode: "es", nativeName: "Español", name: "Spanish" },
+  { code: "hi", countryCode: "in", nativeName: "Hinglish", name: "Hinglish" },
 ];
 
 interface OnboardingTexts {
@@ -43,18 +65,18 @@ interface OnboardingTexts {
   whatWeLearned: string;
   yourSuperpower: string;
   yourGrowthEdge: string;
-  btnUnlockGrowth: string;
+  btnOpenGrowth: string;
   planIncludesTitle: string;
-  btnUnlockFree: string;
+  btnOpenFree: string;
   savedBanner: string;
   moreInsights: string;
-  tapToUnlock: string;
+  tapToOpen: string;
   rapidGrowthTitle: string;
   rapidGrowthDesc: string;
   contextOptTitle: string;
   contextOptDesc: string;
-  toastInsightsUnlocked: string;
-  toastGrowthUnlocked: string;
+  toastInsightsRevealed: string;
+  toastGrowthRevealed: string;
   aiReplyTitle?: string;
   aiReplyDesc?: string;
   dailyExercisesTitle?: string;
@@ -72,26 +94,26 @@ const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
     stepOf: (curr: number, total: number) => `Step ${curr} of ${total}`,
     btnChooseLang: "Choose Language →",
     namePlaceholder: "Enter your name...",
-    btnLetsGo: "Let's Go! 🚀",
+    btnLetsGo: "Let's Go!",
     luckyTitle: "Lucky Winner!",
-    luckyDesc: "✨ You are lucky! You get unlimited free premium $ 100 worth of paid features for free✨",
+    luckyDesc: "You revealed unlimited free premium access worth $100.",
     btnActionPlan: "See Your AI-Powered Action Plan →",
-    luckyBanner: "✨ You are lucky! You get unlimited free premium paid features ✨",
+    luckyBanner: "Unlimited free premium features revealed",
     whatWeLearned: "What We Learned About You",
     yourSuperpower: "YOUR SUPERPOWER",
     yourGrowthEdge: "YOUR GROWTH EDGE",
-    btnUnlockGrowth: "🔓 Unlock personalized growth plan",
+    btnOpenGrowth: "Open personalized growth plan",
     planIncludesTitle: "Your Personalized Plan Includes",
-    btnUnlockFree: "UNLOCK FREE",
-    savedBanner: "🔒 Your personalized results are saved",
+    btnOpenFree: "GET FREE",
+    savedBanner: "Your personalized results are saved",
     moreInsights: "+2 more insights",
-    tapToUnlock: "Tap to unlock for free",
+    tapToOpen: "Tap to open for free",
     rapidGrowthTitle: "Rapid Growth Curve",
     rapidGrowthDesc: "You are highly adaptive. Your rate of confidence growth is currently projected in the top 5% of users.",
     contextOptTitle: "Context Optimization",
     contextOptDesc: "You perform exceptionally well in digital (text-based) interactions. Let's capitalize on this strength.",
-    toastInsightsUnlocked: "Dynamic insights unlocked successfully! 🔓",
-    toastGrowthUnlocked: "Personalized growth plan unlocked! 🚀",
+    toastInsightsRevealed: "Dynamic insights revealed successfully!",
+    toastGrowthRevealed: "Personalized growth plan revealed!",
   },
   fr: {
     chooseLangTitle: "Choisissez Votre Langue Préférée",
@@ -99,26 +121,26 @@ const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
     stepOf: (curr: number, total: number) => `Étape ${curr} sur ${total}`,
     btnChooseLang: "Choisir la Langue →",
     namePlaceholder: "Entrez votre prénom...",
-    btnLetsGo: "C'est parti ! 🚀",
+    btnLetsGo: "C'est parti !",
     luckyTitle: "Gagnant Chanceux !",
-    luckyDesc: "✨ Vous avez de la chance ! Obtenez toutes les fonctionnalités premium gratuitement✨",
+    luckyDesc: "Vous avez débloqué toutes les fonctionnalités premium gratuitement.",
     btnActionPlan: "Voir Votre Plan d'Action IA →",
-    luckyBanner: "✨ Vous avez de la chance ! Accès illimité aux fonctionnalités premium ✨",
+    luckyBanner: "Accès illimité aux fonctionnalités premium débloqué",
     whatWeLearned: "Ce Que Nous Avons Appris Sur Vous",
     yourSuperpower: "VOTRE SUPER-POUVOIR",
     yourGrowthEdge: "VOTRE AXE DE PROGRESSION",
-    btnUnlockGrowth: "🔓 Débloquer votre plan personnalisé",
+    btnOpenGrowth: "Débloquer votre plan personnalisé",
     planIncludesTitle: "Votre Plan Personnalisé Comprend",
-    btnUnlockFree: "DÉBLOQUER GRATUITEMENT",
-    savedBanner: "🔒 Vos résultats personnalisés sont sauvegardés",
+    btnOpenFree: "DÉBLOQUER GRATUITEMENT",
+    savedBanner: "Vos résultats personnalisés sont sauvegardés",
     moreInsights: "+2 analyses supplémentaires",
-    tapToUnlock: "Appuyez pour débloquer gratuitement",
+    tapToOpen: "Appuyez pour débloquer gratuitement",
     rapidGrowthTitle: "Courbe de Croissance Rapide",
     rapidGrowthDesc: "Vous êtes très adaptable. Votre progression de confiance est estimée dans le top 5%.",
     contextOptTitle: "Optimisation de Contexte",
     contextOptDesc: "Vous excellez dans les échanges par message. Exploitions cette force au maximum.",
-    toastInsightsUnlocked: "Analyses débloquées avec succès ! 🔓",
-    toastGrowthUnlocked: "Plan de croissance débloqué ! 🚀",
+    toastInsightsRevealed: "Analyses débloquées avec succès !",
+    toastGrowthRevealed: "Plan de croissance débloqué !",
   },
   de: {
     chooseLangTitle: "Wähle Deine Bevorzugte Sprache",
@@ -126,26 +148,26 @@ const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
     stepOf: (curr: number, total: number) => `Schritt ${curr} von ${total}`,
     btnChooseLang: "Sprache wählen →",
     namePlaceholder: "Gib deinen Namen ein...",
-    btnLetsGo: "Los geht's! 🚀",
+    btnLetsGo: "Los geht's!",
     luckyTitle: "Glücklicher Gewinner!",
-    luckyDesc: "✨ Du hast Glück! Erhalte alle Premium-Funktionen kostenlos✨",
+    luckyDesc: "Du erhältst alle Premium-Funktionen kostenlos.",
     btnActionPlan: "Deinen KI-Aktionsplan ansehen →",
-    luckyBanner: "✨ Du hast Glück! Unbegrenzter kostenloser Premium-Zugang ✨",
+    luckyBanner: "Unbegrenzter kostenloser Premium-Zugang",
     whatWeLearned: "Was Wir Über Dich Gelernt Haben",
     yourSuperpower: "DEINE SUPERKRAFT",
     yourGrowthEdge: "DEIN WACHSTUMSPOTENZIAL",
-    btnUnlockGrowth: "🔓 Entwicklungsplan freischalten",
+    btnOpenGrowth: "Entwicklungsplan freischalten",
     planIncludesTitle: "Dein Persönlicher Plan Enthält",
-    btnUnlockFree: "KOSTENLOS FREISCHALTEN",
-    savedBanner: "🔒 Deine persönlichen Ergebnisse wurden gespeichert",
+    btnOpenFree: "KOSTENLOS FREISCHALTEN",
+    savedBanner: "Deine persönlichen Ergebnisse wurden gespeichert",
     moreInsights: "+2 weitere Einblicke",
-    tapToUnlock: "Tippen zum kostenlosen Freischalten",
+    tapToOpen: "Tippen zum kostenlosen Freischalten",
     rapidGrowthTitle: "Schnelle Wachstumskurve",
     rapidGrowthDesc: "Du bist sehr anpassungsfähig. Dein Selbstbewusstsein wächst im Top-5%-Bereich.",
     contextOptTitle: "Kontext-Optimierung",
     contextOptDesc: "Du bist besonders stark in Textnachrichten. Lass uns diese Stärke nutzen.",
-    toastInsightsUnlocked: "Einblicke erfolgreich freigeschaltet! 🔓",
-    toastGrowthUnlocked: "Wachstumsplan freigeschaltet! 🚀",
+    toastInsightsRevealed: "Einblicke erfolgreich freigeschaltet!",
+    toastGrowthRevealed: "Wachstumsplan freigeschaltet!",
   },
   es: {
     chooseLangTitle: "Elige Tu Idioma Preferido",
@@ -153,26 +175,26 @@ const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
     stepOf: (curr: number, total: number) => `Paso ${curr} de ${total}`,
     btnChooseLang: "Elegir Idioma →",
     namePlaceholder: "Ingresa tu nombre...",
-    btnLetsGo: "¡Vamos! 🚀",
+    btnLetsGo: "¡Vamos!",
     luckyTitle: "¡Ganador Con Suerte!",
-    luckyDesc: "✨ ¡Tienes suerte! Obtén todas las funciones premium gratis✨",
+    luckyDesc: "Obtienes todas las funciones premium gratis.",
     btnActionPlan: "Ver Tu Plan de Acción IA →",
-    luckyBanner: "✨ ¡Tienes suerte! Acceso ilimitado a funciones premium gratis ✨",
+    luckyBanner: "Acceso ilimitado a funciones premium gratis",
     whatWeLearned: "Lo Que Aprendimos De Ti",
     yourSuperpower: "TU SUPERPODER",
     yourGrowthEdge: "TU ÁREA DE CRECIMIENTO",
-    btnUnlockGrowth: "🔓 Desbloquear plan personalizado",
+    btnOpenGrowth: "Desbloquear plan personalizado",
     planIncludesTitle: "Tu Plan Personalizado Incluye",
-    btnUnlockFree: "DESBLOQUEAR GRATIS",
-    savedBanner: "🔒 Tus resultados personalizados están guardados",
+    btnOpenFree: "DESBLOQUEAR GRATIS",
+    savedBanner: "Tus resultados personalizados están guardados",
     moreInsights: "+2 análisis adicionales",
-    tapToUnlock: "Toca para desbloquear gratis",
+    tapToOpen: "Toca para desbloquear gratis",
     rapidGrowthTitle: "Curva de Crecimiento Rápido",
     rapidGrowthDesc: "Eres muy adaptable. Tu nivel de confianza crecerá dentro del top 5%.",
     contextOptTitle: "Optimización de Contexto",
     contextOptDesc: "Destacas en mensajes de texto. Aprovechemos al máximo esta fortaleza.",
-    toastInsightsUnlocked: "Análisis desbloqueados con éxito! 🔓",
-    toastGrowthUnlocked: "Plan de crecimiento desbloqueado! 🚀",
+    toastInsightsRevealed: "Análisis desbloqueados con éxito!",
+    toastGrowthRevealed: "Plan de crecimiento desbloqueado!",
   },
   pt: {
     chooseLangTitle: "Escolha Seu Idioma Preferido",
@@ -180,26 +202,26 @@ const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
     stepOf: (curr: number, total: number) => `Passo ${curr} de ${total}`,
     btnChooseLang: "Escolher Idioma →",
     namePlaceholder: "Digite seu nome...",
-    btnLetsGo: "Vamos Lá! 🚀",
+    btnLetsGo: "Vamos Lá!",
     luckyTitle: "Vencedor Com Sorte!",
-    luckyDesc: "✨ Você está com sorte! Ganhe todas as funcionalidades premium de graça✨",
+    luckyDesc: "Ganhe todas as funcionalidades premium de graça.",
     btnActionPlan: "Ver Seu Plano de Ação IA →",
-    luckyBanner: "✨ Você está com sorte! Acesso ilimitado a recursos premium de graça ✨",
+    luckyBanner: "Acesso ilimitado a recursos premium de graça",
     whatWeLearned: "O Que Aprendemos Sobre Você",
     yourSuperpower: "SEU SUPERPODER",
     yourGrowthEdge: "SEU PONTO DE EVOLUÇÃO",
-    btnUnlockGrowth: "🔓 Desbloquear plano personalizado",
+    btnOpenGrowth: "Desbloquear plano personalizado",
     planIncludesTitle: "Seu Plano Personalizado Inclui",
-    btnUnlockFree: "DESBLOQUEAR GRÁTIS",
-    savedBanner: "🔒 Seus resultados personalizados estão salvos",
+    btnOpenFree: "DESBLOQUEAR GRÁTIS",
+    savedBanner: "Seus resultados personalizados estão salvos",
     moreInsights: "+2 análises extras",
-    tapToUnlock: "Toque para desbloquear grátis",
+    tapToOpen: "Toque para desbloquear grátis",
     rapidGrowthTitle: "Curva de Crescimento Rápido",
     rapidGrowthDesc: "Você é extremamente adaptável. Sua confiança deve evoluir no top 5%.",
     contextOptTitle: "Otimização de Contexto",
     contextOptDesc: "Você se destaca em conversas de texto. Vamos aproveitar essa força.",
-    toastInsightsUnlocked: "Análises desbloqueadas com sucesso! 🔓",
-    toastGrowthUnlocked: "Plano de evolução desbloqueado! 🚀",
+    toastInsightsRevealed: "Análises desbloqueadas com sucesso!",
+    toastGrowthRevealed: "Plano de evolução desbloqueado!",
   },
   it: {
     chooseLangTitle: "Scegli la Tua Lingua Preferita",
@@ -207,26 +229,26 @@ const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
     stepOf: (curr: number, total: number) => `Passaggio ${curr} di ${total}`,
     btnChooseLang: "Scegli Lingua →",
     namePlaceholder: "Inserisci il tuo nome...",
-    btnLetsGo: "Andiamo! 🚀",
+    btnLetsGo: "Andiamo!",
     luckyTitle: "Vincitore Fortunato!",
-    luckyDesc: "✨ Sei fortunato! Ottieni tutte le funzionalità premium gratis✨",
+    luckyDesc: "Ottieni tutte le funzionalità premium gratis.",
     btnActionPlan: "Vedi il Tuo Piano d'Azione IA →",
-    luckyBanner: "✨ Sei fortunato! Accesso illimitato a funzionalità premium gratis ✨",
+    luckyBanner: "Accesso illimitato a funzionalità premium gratis",
     whatWeLearned: "Cosa Abbiamo Imparato Su di Te",
     yourSuperpower: "IL TUO SUPERPOTERE",
     yourGrowthEdge: "IL TUO PUNTO DI CRESCITA",
-    btnUnlockGrowth: "🔓 Sblocca piano di crescita personalizzato",
+    btnOpenGrowth: "Sblocca piano di crescita personalizzato",
     planIncludesTitle: "Il Tuo Piano Personalizzato Include",
-    btnUnlockFree: "SBLOCCA GRATIS",
-    savedBanner: "🔒 I tuoi risultati personalizzati sono salvati",
+    btnOpenFree: "SBLOCCA GRATIS",
+    savedBanner: "I tuoi risultati personalizzati sono salvati",
     moreInsights: "+2 ulteriori analisi",
-    tapToUnlock: "Tocca per sbloccare gratis",
+    tapToOpen: "Tocca per sbloccare gratis",
     rapidGrowthTitle: "Curva di Crescita Rapida",
     rapidGrowthDesc: "Sei molto adattabile. La tua crescita di autostima è stimata nel top 5%.",
     contextOptTitle: "Ottimizzazione del Contesto",
     contextOptDesc: "Eccelli nei messaggi di testo. Sfruttiamo al massimo questa forza.",
-    toastInsightsUnlocked: "Analisi sbloccate con successo! 🔓",
-    toastGrowthUnlocked: "Piano di crescita sbloccato! 🚀",
+    toastInsightsRevealed: "Analisi sbloccate con successo!",
+    toastGrowthRevealed: "Piano di crescita sbloccato!",
   },
   ru: {
     chooseLangTitle: "Выберите Предпочитаемый Язык",
@@ -234,26 +256,26 @@ const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
     stepOf: (curr: number, total: number) => `Шаг ${curr} из ${total}`,
     btnChooseLang: "Выбрать язык →",
     namePlaceholder: "Введите ваше имя...",
-    btnLetsGo: "Погнали! 🚀",
+    btnLetsGo: "Погнали!",
     luckyTitle: "Счастливый победитель!",
-    luckyDesc: "✨ Вам повезло! Получите доступ ко всем премиум функциям бесплатно✨",
+    luckyDesc: "Получите доступ ко всем премиум функциям бесплатно.",
     btnActionPlan: "Посмотреть Ваш ИИ-План Действий →",
-    luckyBanner: "✨ Вам повезло! Безлимитный бесплатный премиум доступ ✨",
+    luckyBanner: "Безлимитный бесплатный премиум доступ",
     whatWeLearned: "Что Мы Узнали О Вас",
     yourSuperpower: "ВАША СУПЕРСИЛА",
     yourGrowthEdge: "ТОЧКА РОСТА",
-    btnUnlockGrowth: "🔓 Разблокировать персональный план",
+    btnOpenGrowth: "Разблокировать персональный план",
     planIncludesTitle: "Ваш Персональный План Включает",
-    btnUnlockFree: "РАЗБЛОКИРОВАТЬ БЕСПЛАТНО",
-    savedBanner: "🔒 Ваши результаты успешно сохранены",
+    btnOpenFree: "РАЗБЛОКИРОВАТЬ БЕСПЛАТНО",
+    savedBanner: "Ваши результаты успешно сохранены",
     moreInsights: "+2 дополнительных факта",
-    tapToUnlock: "Нажмите, чтобы разблокировать бесплатно",
+    tapToOpen: "Нажмите, чтобы разблокировать бесплатно",
     rapidGrowthTitle: "Быстрый Рост Уверенности",
     rapidGrowthDesc: "Вы очень адаптивны. Прогнозируемый рост вашей уверенности входит в топ 5%.",
     contextOptTitle: "Оптимизация Переписки",
     contextOptDesc: "Вы отлично справляетесь с текстовыми чатами. Давайте развивать эту силу.",
-    toastInsightsUnlocked: "Анализ успешно разблокирован! 🔓",
-    toastGrowthUnlocked: "План развития разблокирован! 🚀",
+    toastInsightsRevealed: "Анализ успешно разблокирован!",
+    toastGrowthRevealed: "План развития разблокирован!",
   },
   zh: {
     chooseLangTitle: "选择您的首选语言",
@@ -261,26 +283,26 @@ const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
     stepOf: (curr: number, total: number) => `第 ${curr} 步，共 ${total} 步`,
     btnChooseLang: "选择语言 →",
     namePlaceholder: "输入您的名字...",
-    btnLetsGo: "开始体验！ 🚀",
+    btnLetsGo: "开始体验！",
     luckyTitle: "幸运幸运儿！",
-    luckyDesc: "✨ 恭喜您！免费解锁价值 $100 的全部高级功能✨",
+    luckyDesc: "免费解锁价值 $100 的全部高级功能。",
     btnActionPlan: "查看您的 AI 提升计划 →",
-    luckyBanner: "✨ 恭喜您！无限免费享受高级会员功能 ✨",
+    luckyBanner: "无限免费享受高级会员功能",
     whatWeLearned: "我们对您的了解分析",
     yourSuperpower: "您的核心优势",
     yourGrowthEdge: "您的成长突破点",
-    btnUnlockGrowth: "🔓 解锁专属个人提升计划",
+    btnOpenGrowth: "解锁专属个人提升计划",
     planIncludesTitle: "您的专属计划包含",
-    btnUnlockFree: "免费解锁",
-    savedBanner: "🔒 您的专属测评结果已保存",
+    btnOpenFree: "免费解锁",
+    savedBanner: "您的专属测评结果已保存",
     moreInsights: "+2 条深度分析",
-    tapToUnlock: "点击免费解锁",
+    tapToOpen: "点击免费解锁",
     rapidGrowthTitle: "快速成长曲线",
     rapidGrowthDesc: "您具有极强的适应力。预计您的自信提升速度将位列前 5%。",
     contextOptTitle: "对话情景优化",
     contextOptDesc: "您在文字交流中表现出色。让我们充分发挥这一优势。",
-    toastInsightsUnlocked: "成功解锁深度分析！ 🔓",
-    toastGrowthUnlocked: "成功解锁提升计划！ 🚀",
+    toastInsightsRevealed: "成功解锁深度分析！",
+    toastGrowthRevealed: "成功解锁提升计划！",
   },
   ja: {
     chooseLangTitle: "希望の言語を選択してください",
@@ -288,26 +310,26 @@ const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
     stepOf: (curr: number, total: number) => `ステップ ${curr} / ${total}`,
     btnChooseLang: "言語を選択 →",
     namePlaceholder: "名前を入力...",
-    btnLetsGo: "スタート！ 🚀",
+    btnLetsGo: "スタート！",
     luckyTitle: "ラッキー当選者！",
-    luckyDesc: "✨ おめでとうございます！$100相当の全プレミアム機能が無料✨",
+    luckyDesc: "$100相当の全プレミアム機能が無料になりました。",
     btnActionPlan: "AIアクションプランを見る →",
-    luckyBanner: "✨ おめでとうございます！無制限でプレミアム機能が無料 ✨",
+    luckyBanner: "無制限でプレミアム機能が無料",
     whatWeLearned: "あなたに関する分析結果",
     yourSuperpower: "あなたの強み",
     yourGrowthEdge: "さらなる成長ポイント",
-    btnUnlockGrowth: "🔓 個別成長プランを解除する",
+    btnOpenGrowth: "個別成長プランを解除する",
     planIncludesTitle: "あなた専用プランの内容",
-    btnUnlockFree: "無料で解除",
-    savedBanner: "🔒 あなたの診断結果は保存されました",
+    btnOpenFree: "無料で解除",
+    savedBanner: "あなたの診断結果は保存されました",
     moreInsights: "+2つのインサイト",
-    tapToUnlock: "タップして無料で解除",
+    tapToOpen: "タップして無料で解除",
     rapidGrowthTitle: "急成長カーブ",
     rapidGrowthDesc: "あなたは順応性が高く、自信の成長速度は上位5%に入ると予測されます。",
     contextOptTitle: "文脈最適化",
     contextOptDesc: "あなたはテキスト上のやり取りで非常に強みを発揮します。",
-    toastInsightsUnlocked: "インサイトが解除されました！ 🔓",
-    toastGrowthUnlocked: "成長プランが解除されました！ 🚀",
+    toastInsightsRevealed: "インサイトが解除されました！",
+    toastGrowthRevealed: "成長プランが解除されました！",
   },
   hi: {
     chooseLangTitle: "Apni Preferred Language Chuno",
@@ -315,148 +337,163 @@ const ONBOARDING_TEXTS: Record<LanguageCode, OnboardingTexts> = {
     stepOf: (curr: number, total: number) => `Step ${curr} of ${total}`,
     btnChooseLang: "Language Chuno →",
     namePlaceholder: "Apna naam likho...",
-    btnLetsGo: "Chalo Shuru Karein! 🚀",
+    btnLetsGo: "Chalo Shuru Karein!",
     luckyTitle: "Lucky Winner!",
-    luckyDesc: "✨ Aap lucky ho! Aapko saare premium features bilkul FREE milenge✨",
+    luckyDesc: "Aapko saare premium features bilkul FREE milenge.",
     btnActionPlan: "Apna AI-Powered Action Plan Dekho →",
-    luckyBanner: "✨ Aap lucky ho! Unlimited free premium features milenge ✨",
+    luckyBanner: "Unlimited free premium features milenge",
     whatWeLearned: "Humne Aapke Baare Mein Kya Jaana",
     yourSuperpower: "AAPKI SUPERPOWER",
     yourGrowthEdge: "AAPKA GROWTH POINT",
-    btnUnlockGrowth: "🔓 Personalized growth plan unlock karo",
+    btnOpenGrowth: "Personalized growth plan open karo",
     planIncludesTitle: "Aapke Personalized Plan Mein Shamil Hai",
-    btnUnlockFree: "FREE UNLOCK KARO",
-    savedBanner: "🔒 Aapke results safe aur save ho gaye hain",
+    btnOpenFree: "FREE ACCESS PAYEIN",
+    savedBanner: "Aapke results safe aur save ho gaye hain",
     moreInsights: "+2 aur insights",
-    tapToUnlock: "Free mein unlock karne ke liye tap karo",
+    tapToOpen: "Free mein open karne ke liye tap karo",
     rapidGrowthTitle: "Rapid Growth Curve",
     rapidGrowthDesc: "Aap jaldi adapt karte ho. Aapka confidence growth top 5% users mein hoga.",
     contextOptTitle: "Context Optimization",
     contextOptDesc: "Aap texting aur chat mein bahut acche ho. Is strength ko aage badhaayein.",
-    toastInsightsUnlocked: "Dynamic insights unlock ho gaye! 🔓",
-    toastGrowthUnlocked: "Growth plan unlock ho gaya! 🚀",
+    toastInsightsRevealed: "Dynamic insights open ho gaye!",
+    toastGrowthRevealed: "Growth plan open ho gaya!",
   },
 };
 
-const quizQuestions = [
+const quizQuestions: Array<{
+  Icon: LucideIcon;
+  title: string;
+  desc: string;
+  options?: Array<{ text: string }>;
+  isNameInput?: boolean;
+}> = [
   {
-    emoji: "😰",
+    Icon: Shield,
     title: "How confident do you feel in social situations?",
     desc: "Be honest — this helps us personalize your experience",
     options: [
-      { icon: "😰", text: "Not confident at all" },
-      { icon: "😅", text: "Somewhat shy" },
-      { icon: "🤔", text: "Depends on the situation" },
-      { icon: "😎", text: "Pretty confident" },
-      { icon: "🔥", text: "Extremely confident" },
+      { text: "Not confident at all" },
+      { text: "Somewhat shy" },
+      { text: "Depends on the situation" },
+      { text: "Pretty confident" },
+      { text: "Extremely confident" },
     ],
   },
   {
-    emoji: "🔋",
+    Icon: BatteryCharging,
     title: "How do you feel after spending time with people?",
     desc: "There's no wrong answer — we're all wired differently",
     options: [
-      { icon: "🔋", text: "Usually drained — I need alone time to recharge" },
-      { icon: "⚖️", text: "It depends on who I'm with" },
-      { icon: "😌", text: "Pretty neutral either way" },
-      { icon: "⚡", text: "Usually energized — I love being around people" },
+      { text: "Usually drained — I need alone time to recharge" },
+      { text: "It depends on who I'm with" },
+      { text: "Pretty neutral either way" },
+      { text: "Usually energized — I love being around people" },
     ],
   },
   {
-    emoji: "📱",
+    Icon: MessageCircle,
     title: "What brings you here today?",
     desc: "Select the option that resonates most",
     options: [
-      { icon: "📱", text: "Get better at texting" },
-      { icon: "👋", text: "Talk to people I just met" },
-      { icon: "💋", text: "Get better at flirting" },
-      { icon: "💕", text: "Improve my dating life" },
-      { icon: "💑", text: "Deepen my current relationship" },
+      { text: "Get better at texting" },
+      { text: "Talk to people I just met" },
+      { text: "Get better at flirting" },
+      { text: "Improve my dating life" },
+      { text: "Deepen my current relationship" },
     ],
   },
   {
-    emoji: "💬",
+    Icon: Wand2,
     title: "How do you typically start conversations?",
     desc: "There's no wrong answer — choose what feels natural",
     options: [
-      { icon: "🕐", text: "I wait for others to approach me" },
-      { icon: "👋", text: "A simple hello or hi" },
-      { icon: "💬", text: "I ask a question about something around us" },
-      { icon: "🌟", text: "I give a genuine compliment" },
-      { icon: "😂", text: "I lead with humor" },
+      { text: "I wait for others to approach me" },
+      { text: "A simple hello or hi" },
+      { text: "I ask a question about something around us" },
+      { text: "I give a genuine compliment" },
+      { text: "I lead with humor" },
     ],
   },
   {
-    emoji: "👂",
+    Icon: Heart,
     title: "What's your social superpower?",
     desc: "Everyone has something — what comes naturally to you?",
     options: [
-      { icon: "👂", text: "I'm a great listener" },
-      { icon: "💗", text: "I understand how others feel" },
-      { icon: "😄", text: "I can make people laugh" },
-      { icon: "📖", text: "I tell great stories" },
-      { icon: "🤔", text: "I ask thoughtful questions" },
-      { icon: "🔍", text: "I'm not sure yet" },
+      { text: "I'm a great listener" },
+      { text: "I understand how others feel" },
+      { text: "I can make people laugh" },
+      { text: "I tell great stories" },
+      { text: "I ask thoughtful questions" },
+      { text: "I'm not sure yet" },
     ],
   },
   {
-    emoji: "😓",
+    Icon: Target,
     title: "What's your biggest social challenge?",
     desc: "We'll focus on helping you overcome this",
     options: [
-      { icon: "😓", text: "Social anxiety" },
-      { icon: "💔", text: "Fear of rejection" },
-      { icon: "🤐", text: "Running out of things to say" },
-      { icon: "🔍", text: "Reading social cues" },
-      { icon: "🎭", text: "Being my authentic self" },
-      { icon: "📱", text: "Following up and maintaining connections" },
+      { text: "Social anxiety" },
+      { text: "Fear of rejection" },
+      { text: "Running out of things to say" },
+      { text: "Reading social cues" },
+      { text: "Being my authentic self" },
+      { text: "Following up and maintaining connections" },
     ],
   },
   {
-    emoji: "🚶",
+    Icon: Compass,
     title: "When does social anxiety hit you hardest?",
     desc: "Understanding your triggers helps us help you",
     options: [
-      { icon: "🚶", text: "Walking up to someone new" },
-      { icon: "👀", text: "When all eyes are on me" },
-      { icon: "😶", text: "Awkward silences in conversation" },
-      { icon: "💔", text: "Fear of being rejected" },
-      { icon: "💬", text: "Making small talk" },
-      { icon: "😎", text: "I rarely feel anxious" },
+      { text: "Walking up to someone new" },
+      { text: "When all eyes are on me" },
+      { text: "Awkward silences in conversation" },
+      { text: "Fear of being rejected" },
+      { text: "Making small talk" },
+      { text: "I rarely feel anxious" },
     ],
   },
   {
-    emoji: "🌊",
+    Icon: Flame,
     title: "Imagine your ideal social self — what would change?",
     desc: "Paint a picture of where you want to be",
     options: [
-      { icon: "🌊", text: "Conversations would feel effortless" },
-      { icon: "✨", text: "I'd leave lasting impressions" },
-      { icon: "🔗", text: "I'd have deeper connections" },
-      { icon: "🚪", text: "I'd walk into any room with confidence" },
-      { icon: "💯", text: "I'd be unapologetically myself" },
+      { text: "Conversations would feel effortless" },
+      { text: "I'd leave lasting impressions" },
+      { text: "I'd have deeper connections" },
+      { text: "I'd walk into any room with confidence" },
+      { text: "I'd be unapologetically myself" },
     ],
   },
   {
-    emoji: "⚡",
+    Icon: Clock,
     title: "How much time can you dedicate to improving?",
     desc: "Choose a daily commitment that fits your lifestyle",
     options: [
-      { icon: "⚡", text: "5 minutes a day" },
-      { icon: "📖", text: "15 minutes a day" },
-      { icon: "💪", text: "30 minutes a day" },
-      { icon: "🎯", text: "Flexible — whenever I can" },
+      { text: "5 minutes a day" },
+      { text: "15 minutes a day" },
+      { text: "30 minutes a day" },
+      { text: "Flexible — whenever I can" },
     ],
   },
   {
-    emoji: "🚀",
+    Icon: User,
     title: "What's your name?",
     desc: "Last step — we'll personalize everything for you",
     isNameInput: true,
   },
 ];
 
-const personalities = [
+const personalities: Array<{
+  title: string;
+  desc: string;
+  superpowerTitle: string;
+  superpowerDesc: string;
+  growthTitle: string;
+  growthDesc: string;
+  insight1: { Icon: LucideIcon; title: string; desc: string };
+  insight2: { Icon: LucideIcon; title: string; desc: string };
+}> = [
   {
     title: "The Thoughtful Observer",
     desc: "You process deeply before speaking, which is actually a superpower. You notice details others completely miss. Your growth edge is translating those sharp observations into confident action.",
@@ -464,8 +501,8 @@ const personalities = [
     superpowerDesc: "You sense what others feel. Use this to validate emotions before offering solutions or changing topics.",
     growthTitle: "Building Resilience",
     growthDesc: "Collect 'No's as badges of courage. Each rejection is proof you're putting yourself out there and mastering social confidence.",
-    insight1: { emoji: "🔋", title: "Energy-Conscious Socializer", desc: "You recharge alone. We will teach you high-impact conversation techniques that don't drain your social battery." },
-    insight2: { emoji: "👥", title: "Deep Diver", desc: "You excel in intimate one-on-one settings. We will help you bring that same depth into group environments." }
+    insight1: { Icon: BatteryCharging, title: "Energy-Conscious Socializer", desc: "You recharge alone. We will teach you high-impact conversation techniques that don't drain your social battery." },
+    insight2: { Icon: Users, title: "Deep Diver", desc: "You excel in intimate one-on-one settings. We will help you bring that same depth into group environments." }
   },
   {
     title: "The Charismatic Connector",
@@ -474,8 +511,8 @@ const personalities = [
     superpowerDesc: "You match the vibe of the room effortlessly. Use this to make people feel safe, respected, and heard.",
     growthTitle: "Active Listening",
     growthDesc: "Slow down the pace. Letting silences hang briefly creates a comfortable space for deeper connection.",
-    insight1: { emoji: "⚡", title: "High-Energy Initiator", desc: "You thrive on group interactions. We will help you optimize your energy for meaningful interactions." },
-    insight2: { emoji: "🌟", title: "Magnet Personality", desc: "People naturally gravitate to you. Learn how to convert simple magnetism into lasting relationships." }
+    insight1: { Icon: Zap, title: "High-Energy Initiator", desc: "You thrive on group interactions. We will help you optimize your energy for meaningful interactions." },
+    insight2: { Icon: Wand2, title: "Magnet Personality", desc: "People naturally gravitate to you. Learn how to convert simple magnetism into lasting relationships." }
   },
   {
     title: "The Witty Conversationalist",
@@ -484,8 +521,8 @@ const personalities = [
     superpowerDesc: "You see humorous connections instantly. Use this to defuse awkwardness and put others at ease.",
     growthTitle: "Expressing Authenticity",
     growthDesc: "Vulnerability is charisma. Sharing real, unpolished parts of yourself makes you immediately relatable.",
-    insight1: { emoji: "🧠", title: "Mental Agility", desc: "You think fast on your feet. Learn to align your verbal responses with emotional depth." },
-    insight2: { emoji: "😂", title: "Icebreaker Master", desc: "You lead with humor. Discover when to switch from comedy to sincere conversation." }
+    insight1: { Icon: Compass, title: "Mental Agility", desc: "You think fast on your feet. Learn to align your verbal responses with emotional depth." },
+    insight2: { Icon: MessageCircle, title: "Icebreaker Master", desc: "You lead with humor. Discover when to switch from comedy to sincere conversation." }
   },
   {
     title: "The Bold Initiator",
@@ -494,8 +531,8 @@ const personalities = [
     superpowerDesc: "You guide the path of interactions clearly. Use this to step in and support shy peers in groups.",
     growthTitle: "Conversational Balance",
     growthDesc: "Ask open questions and pass the mic. True confidence lies in building up those around you.",
-    insight1: { emoji: "🔥", title: "Action-Oriented Leader", desc: "You create opportunities instead of waiting. Let's direct that drive to target your perfect matches." },
-    insight2: { emoji: "🛡️", title: "Confidence Engine", desc: "You face social challenges head-on. Let's structure your approach to yield optimal results." }
+    insight1: { Icon: Flame, title: "Action-Oriented Leader", desc: "You create opportunities instead of waiting. Let's direct that drive to target your perfect matches." },
+    insight2: { Icon: Shield, title: "Confidence Engine", desc: "You face social challenges head-on. Let's structure your approach to yield optimal results." }
   }
 ];
 
@@ -508,7 +545,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const txt = ONBOARDING_TEXTS[language] || ONBOARDING_TEXTS.en;
 
   const [showCelebration, setShowCelebration] = useState(false);
-  const [insightsUnlocked, setInsightsUnlocked] = useState(false);
+  const [insightsRevealed, setInsightsRevealed] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -722,7 +759,9 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 boxShadow: "0 20px 40px rgba(0,0,0,0.5)",
               }}
             >
-              <div style={{ fontSize: 56, marginBottom: 16, animation: "float 3s ease-in-out infinite" }}>🎉</div>
+              <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 64, height: 64, borderRadius: 20, background: "rgba(196, 181, 253, 0.14)", margin: "0 auto 16px" }}>
+                <Award size={36} color="#c4b5fd" aria-hidden="true" />
+              </div>
               <h3
                 style={{
                   fontSize: 24,
@@ -762,8 +801,8 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           {/* Header Crystal Ball */}
           <div className="crystal-ball-wrapper" style={{ position: "relative", display: "inline-block", marginBottom: 24 }}>
             <div className="crystal-ball-glow" style={{ position: "absolute", inset: -20, background: "radial-gradient(circle, rgba(196, 181, 253, 0.25) 0%, transparent 70%)", borderRadius: "50%" }} />
-            <div className="crystal-ball" style={{ width: 90, height: 90, background: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, position: "relative", zIndex: 1 }}>
-              🔮
+            <div className="crystal-ball" style={{ width: 90, height: 90, background: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", zIndex: 1 }}>
+              <Compass size={38} color="#c4b5fd" aria-hidden="true" />
             </div>
           </div>
 
@@ -816,23 +855,23 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           <div className="insights-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, marginBottom: 16, textAlign: "left" }}>
             <div className="insight-card" style={{ background: "#141414", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 16, padding: 24 }}>
-              <span className="insight-emoji" style={{ fontSize: 28, marginBottom: 12, display: "block" }}>{profile.insight1.emoji}</span>
+              <profile.insight1.Icon size={26} color="#c4b5fd" style={{ marginBottom: 12, display: "block" }} aria-hidden="true" />
               <h3 className="insight-title" style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, color: "#ffffff" }}>{profile.insight1.title}</h3>
               <p className="insight-desc" style={{ fontSize: 13, color: "#999999", lineHeight: 1.5 }}>{profile.insight1.desc}</p>
             </div>
 
             <div className="insight-card" style={{ background: "#141414", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 16, padding: 24 }}>
-              <span className="insight-emoji" style={{ fontSize: 28, marginBottom: 12, display: "block" }}>{profile.insight2.emoji}</span>
+              <profile.insight2.Icon size={26} color="#e8b4f8" style={{ marginBottom: 12, display: "block" }} aria-hidden="true" />
               <h3 className="insight-title" style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, color: "#ffffff" }}>{profile.insight2.title}</h3>
               <p className="insight-desc" style={{ fontSize: 13, color: "#999999", lineHeight: 1.5 }}>{profile.insight2.desc}</p>
             </div>
 
-            {!insightsUnlocked ? (
+            {!insightsRevealed ? (
               <div
                 className="lock-card insight-card"
                 onClick={() => {
-                  setInsightsUnlocked(true);
-                  showToast(txt.toastInsightsUnlocked);
+                  setInsightsRevealed(true);
+                  showToast(txt.toastInsightsRevealed);
                 }}
                 style={{
                   background: "rgba(255, 255, 255, 0.01)",
@@ -843,19 +882,21 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   cursor: "pointer",
                 }}
               >
-                <div style={{ fontSize: 24, color: "#c4b5fd", marginBottom: 10 }}>🔒</div>
+                <div style={{ display: "inline-flex", justifyContent: "center", color: "#c4b5fd", marginBottom: 10 }}>
+                  <Lock size={24} aria-hidden="true" />
+                </div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: "#c4b5fd" }}>{txt.moreInsights}</div>
-                <div style={{ fontSize: 11, color: "#666666", marginTop: 4 }}>{txt.tapToUnlock}</div>
+                <div style={{ fontSize: 11, color: "#666666", marginTop: 4 }}>{txt.tapToOpen}</div>
               </div>
             ) : (
               <>
                 <div className="insight-card animate-fade-in-up" style={{ background: "#141414", border: "1px solid rgba(196, 181, 253, 0.3)", borderRadius: 16, padding: 24, textAlign: "left" }}>
-                  <span className="insight-emoji" style={{ fontSize: 28, marginBottom: 12, display: "block" }}>📈</span>
+                  <TrendingUp size={26} color="#c4b5fd" style={{ marginBottom: 12, display: "block" }} aria-hidden="true" />
                   <h3 className="insight-title" style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, color: "#ffffff" }}>{txt.rapidGrowthTitle}</h3>
                   <p className="insight-desc" style={{ fontSize: 13, color: "#999999", lineHeight: 1.5 }}>{txt.rapidGrowthDesc}</p>
                 </div>
                 <div className="insight-card animate-fade-in-up" style={{ background: "#141414", border: "1px solid rgba(196, 181, 253, 0.3)", borderRadius: 16, padding: 24, textAlign: "left" }}>
-                  <span className="insight-emoji" style={{ fontSize: 28, marginBottom: 12, display: "block" }}>🎯</span>
+                  <Target size={26} color="#e8b4f8" style={{ marginBottom: 12, display: "block" }} aria-hidden="true" />
                   <h3 className="insight-title" style={{ fontSize: 16, fontWeight: 700, marginBottom: 8, color: "#ffffff" }}>{txt.contextOptTitle}</h3>
                   <p className="insight-desc" style={{ fontSize: 13, color: "#999999", lineHeight: 1.5 }}>{txt.contextOptDesc}</p>
                 </div>
@@ -865,7 +906,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           {/* Superpower Card */}
           <div className="superpower-card" style={{ background: "#141414", border: "1.5px solid rgba(16, 185, 129, 0.2)", borderRadius: 16, padding: 24, display: "flex", alignItems: "flex-start", gap: 18, textAlign: "left", marginBottom: 16 }}>
-            <span style={{ fontSize: 36 }}>💖</span>
+            <Heart size={30} color="#10b981" style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
             <div>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#10b981", letterSpacing: 1, marginBottom: 4 }}>{txt.yourSuperpower}</div>
               <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{profile.superpowerTitle}</h3>
@@ -875,13 +916,13 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           {/* Growth Edge Card */}
           <div className="growth-card" style={{ background: "#141414", border: "1.5px solid rgba(239, 68, 68, 0.15)", borderRadius: 16, padding: 24, display: "flex", alignItems: "flex-start", gap: 18, textAlign: "left", marginBottom: 40 }}>
-            <span style={{ fontSize: 36, filter: "grayscale(1) sepia(1) hue-rotate(15deg) saturate(3)" }}>💪</span>
+            <Flame size={30} color="#ef4444" style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
             <div>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#ef4444", letterSpacing: 1, marginBottom: 4 }}>{txt.yourGrowthEdge}</div>
               <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{profile.growthTitle}</h3>
               <p style={{ fontSize: 13.5, color: "#999999", lineHeight: 1.5 }}>{profile.growthDesc}</p>
               <button
-                onClick={() => showToast(txt.toastGrowthUnlocked)}
+                onClick={() => showToast(txt.toastGrowthRevealed)}
                 style={{
                   background: "rgba(255, 255, 255, 0.03)",
                   border: "1px solid rgba(255, 255, 255, 0.1)",
@@ -897,7 +938,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   gap: 6,
                 }}
               >
-                {txt.btnUnlockGrowth}
+                {txt.btnOpenGrowth}
               </button>
             </div>
           </div>
@@ -909,31 +950,31 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           <div className="plan-includes-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginBottom: 40, textAlign: "left" }}>
             <div className="plan-include-card" style={{ background: "#141414", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 16, padding: 20, textAlign: "center" }}>
-              <span className="plan-include-emoji" style={{ fontSize: 32, marginBottom: 12, display: "block" }}>📱</span>
+              <Smartphone size={28} color="#c4b5fd" style={{ margin: "0 auto 12px", display: "block" }} aria-hidden="true" />
               <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.aiReplyTitle || "AI Reply Suggestions"}</h3>
               <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.aiReplyDesc || "Get 3 clever responses for any message, instantly."}</p>
-              <button className="unlock-mini-btn" onClick={handleFinishOnboarding}>{txt.btnUnlockFree}</button>
+              <button className="open-mini-btn" onClick={handleFinishOnboarding}>{txt.btnOpenFree}</button>
             </div>
 
             <div className="plan-include-card" style={{ background: "#141414", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 16, padding: 20, textAlign: "center" }}>
-              <span className="plan-include-emoji" style={{ fontSize: 32, marginBottom: 12, display: "block" }}>🎯</span>
+              <Target size={28} color="#c4b5fd" style={{ margin: "0 auto 12px", display: "block" }} aria-hidden="true" />
               <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.dailyExercisesTitle || "Daily Exercises"}</h3>
               <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.dailyExercisesDesc || "5-minute drills tailored to your profile type."}</p>
-              <button className="unlock-mini-btn" onClick={handleFinishOnboarding}>{txt.btnUnlockFree}</button>
+              <button className="open-mini-btn" onClick={handleFinishOnboarding}>{txt.btnOpenFree}</button>
             </div>
 
             <div className="plan-include-card" style={{ background: "#141414", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 16, padding: 20, textAlign: "center" }}>
-              <span className="plan-include-emoji" style={{ fontSize: 32, marginBottom: 12, display: "block" }}>💬</span>
+              <MessageCircle size={28} color="#c4b5fd" style={{ margin: "0 auto 12px", display: "block" }} aria-hidden="true" />
               <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.convoStartersTitle || "Conversation Starters"}</h3>
               <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.convoStartersDesc || "Never run out of things to say again."}</p>
-              <button className="unlock-mini-btn" onClick={handleFinishOnboarding}>{txt.btnUnlockFree}</button>
+              <button className="open-mini-btn" onClick={handleFinishOnboarding}>{txt.btnOpenFree}</button>
             </div>
 
             <div className="plan-include-card" style={{ background: "#141414", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 16, padding: 20, textAlign: "center" }}>
-              <span className="plan-include-emoji" style={{ fontSize: 32, marginBottom: 12, display: "block" }}>📊</span>
+              <BarChart3 size={28} color="#c4b5fd" style={{ margin: "0 auto 12px", display: "block" }} aria-hidden="true" />
               <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>{txt.progressTrackingTitle || "Progress Tracking"}</h3>
               <p style={{ fontSize: 12, color: "#999999", lineHeight: 1.5, marginBottom: 16 }}>{txt.progressTrackingDesc || "Watch your confidence score rise over time."}</p>
-              <button className="unlock-mini-btn" onClick={handleFinishOnboarding}>{txt.btnUnlockFree}</button>
+              <button className="open-mini-btn" onClick={handleFinishOnboarding}>{txt.btnOpenFree}</button>
             </div>
           </div>
 
@@ -1006,7 +1047,9 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         {/* Body */}
         <div className="quiz-body" style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "16px 20px", maxWidth: 540, margin: "0 auto", width: "100%" }}>
           <div className="quiz-question" style={{ textAlign: "center", marginBottom: 24 }}>
-            <span className="quiz-question-emoji" style={{ fontSize: 44, marginBottom: 12, display: "block" }}>🌐</span>
+            <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 56, height: 56, borderRadius: 16, background: "rgba(196, 181, 253, 0.12)", margin: "0 auto 14px" }}>
+              <Globe size={30} color="#c4b5fd" aria-hidden="true" />
+            </div>
             <h2 className="quiz-question-title" style={{ fontFamily: "DM Serif Display, serif", fontSize: "clamp(24px, 5vw, 32px)", fontWeight: 400, marginBottom: 8, color: "#ffffff" }}>
               {txt.chooseLangTitle}
             </h2>
@@ -1041,7 +1084,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 >
                   <CountryFlag
                     countryCode={langItem.countryCode}
-                    flagEmoji={langItem.flagEmoji}
                     size={24}
                   />
 
@@ -1106,7 +1148,9 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       {/* Body */}
       <div className="quiz-body" style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "16px 20px", maxWidth: 540, margin: "0 auto", width: "100%" }}>
         <div className="quiz-question" style={{ textAlign: "center", marginBottom: 28 }}>
-          <span className="quiz-question-emoji" style={{ fontSize: 44, marginBottom: 16, display: "block" }}>{q.emoji}</span>
+          <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 56, height: 56, borderRadius: 16, background: "rgba(196, 181, 253, 0.12)", margin: "0 auto 16px" }}>
+            <q.Icon size={28} color="#c4b5fd" aria-hidden="true" />
+          </div>
           <h2 className="quiz-question-title" style={{ fontFamily: "DM Serif Display, serif", fontSize: "clamp(24px, 5vw, 34px)", fontWeight: 400, marginBottom: 10, color: "#ffffff", lineHeight: 1.25 }}>
             {q.title}
           </h2>
@@ -1183,7 +1227,24 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                     transition: "all 0.2s ease",
                   }}
                 >
-                  <span style={{ fontSize: 22, display: "inline-block" }}>{opt.icon}</span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: 28,
+                      height: 28,
+                      borderRadius: 8,
+                      fontSize: 12,
+                      fontWeight: 700,
+                      background: isSelected ? "#c4b5fd" : "rgba(255, 255, 255, 0.08)",
+                      color: isSelected ? "#121217" : "#c4b5fd",
+                      flexShrink: 0,
+                    }}
+                    aria-hidden="true"
+                  >
+                    {OPTION_KEYS[i] ?? i + 1}
+                  </span>
                   <span style={{ flex: 1 }}>{opt.text}</span>
                   <div
                     style={{

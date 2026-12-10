@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Globe, Menu, Settings, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Globe, Menu, Settings, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { playClickSound } from "@/lib/sound";
 import styles from "./Navbar.module.css";
@@ -14,16 +14,24 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { href: "/upload-screenshot", label: "AI Wingman" },
-  { href: "/pickup-line", label: "Pickup Lines" },
+  { href: "/", label: "Home" },
   { href: "/looksmaxing", label: "Looksmaxing" },
   { href: "/lovetest", label: "Love Test" },
   { href: "/couple-games", label: "Couple Games" },
 ];
 
+const AI_TOOLS = [
+  { href: "/upload-screenshot", label: "AI Wingman" },
+  { href: "/pickup-line", label: "Pickup Lines" },
+  { href: "/roast-my-selfie", label: "Roast My Selfie" },
+  { href: "/rate-my-crush", label: "Rate My Crush" },
+  { href: "/hot-or-not", label: "Hot or Not" },
+];
+
 export function Navbar({ onOpenSettings }: NavbarProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { currentLanguageOption } = useLanguage();
 
@@ -79,7 +87,50 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
 
             {/* Center Frosted Pill Dock (Desktop) */}
             <nav aria-label="Primary navigation" className={styles.desktopDock}>
-              {NAV_LINKS.map((link) => {
+              <Link
+                href="/"
+                onClick={() => playClickSound()}
+                aria-current={pathname === "/" ? "page" : undefined}
+                className={`${styles.navItem} ${pathname === "/" ? styles.navItemActive : ""}`}
+              >
+                Home
+              </Link>
+              <div
+                className={styles.toolsMenu}
+                onMouseEnter={() => setToolsOpen(true)}
+                onMouseLeave={() => setToolsOpen(false)}
+              >
+                <button
+                  type="button"
+                  className={`${styles.navItem} ${AI_TOOLS.some((tool) => pathname === tool.href) ? styles.navItemActive : ""}`}
+                  aria-expanded={toolsOpen}
+                  aria-controls="ai-tools-menu"
+                  onClick={() => setToolsOpen((open) => !open)}
+                >
+                  AI Tools
+                  <ChevronDown size={14} aria-hidden="true" />
+                </button>
+                {toolsOpen && (
+                  <div id="ai-tools-menu" className={styles.toolsPanel} role="menu">
+                    {AI_TOOLS.map((tool) => (
+                      <Link
+                        key={tool.href}
+                        href={tool.href}
+                        role="menuitem"
+                        onClick={() => {
+                          playClickSound();
+                          setToolsOpen(false);
+                        }}
+                        className={styles.toolsLink}
+                        aria-current={pathname === tool.href ? "page" : undefined}
+                      >
+                        {tool.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {NAV_LINKS.filter((link) => link.href !== "/").map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <Link
@@ -182,7 +233,7 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
             </div>
 
             <nav aria-label="Mobile tools" className="flex flex-col gap-2 mb-5">
-              {NAV_LINKS.map((link) => {
+              {[...NAV_LINKS, ...AI_TOOLS].map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <Link

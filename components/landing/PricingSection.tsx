@@ -1,7 +1,5 @@
-"use client";
-
 import React from "react";
-import { Check, X, Sparkles, Shield, Zap, Heart, Brain, Image, Users, Crown, ArrowRight } from "lucide-react";
+import { Check, X, SlidersHorizontal, Shield, Zap, Heart, Crown, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -79,7 +77,7 @@ export function PricingSection() {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <Badge variant="secondary" className="mb-4">
-            <Sparkles className="w-3 h-3 mr-1.5" />
+            <SlidersHorizontal size={14} strokeWidth={1.75} className="shrink-0 mr-1.5" />
             Simple, transparent pricing
           </Badge>
           <h2 className="text-heading-lg lg:text-heading-xl font-extrabold text-foreground mb-4">
@@ -97,7 +95,7 @@ export function PricingSection() {
               key={plan.name}
               variant={plan.popular ? "elevated" : "outline"}
               padding="xl"
-              className={`relative flex flex-col h-full ${plan.popular ? "ring-2 ring-primary/50 shadow-primary/10" : ""}`}
+              className={`relative flex flex-col h-full ${plan.popular ? "ring-2 ring-primary/50" : ""}`}
             >
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
@@ -179,14 +177,14 @@ export function PricingSection() {
         <div className="grid md:grid-cols-3 gap-6 mt-16 max-w-4xl mx-auto">
           {[
             { icon: Shield, title: "Cancel anytime", desc: "No contracts. No hassle. One click to cancel or downgrade." },
-            { icon: Zap, title: "Instant activation", desc: "Pro features unlock immediately after payment. No waiting." },
+            { icon: Zap, title: "Instant activation", desc: "Pro features activate immediately after payment. No waiting." },
             { icon: Heart, title: "7-day refund", desc: "Not satisfied? Email us within 7 days for a full refund." },
-          ].map((item, index) => (
-            <Card key={item.title} variant="default" padding="lg" className="text-center">
-              <div className="w-12 h-12 rounded-xl bg-[var(--color-bg-background-alt)] flex items-center justify-center mx-auto mb-4">
-                <item.icon className="w-6 h-6 text-primary" />
-              </div>
-              <h4 className="text-label-lg font-semibold text-foreground mb-2">{item.title}</h4>
+          ].map((item) => (
+            <Card key={item.title} variant="default" padding="lg" className="text-center border-zinc-200 dark:border-zinc-800">
+              <h4 className="inline-flex items-center justify-center gap-2 text-label-lg font-semibold text-foreground mb-2">
+                <item.icon size={16} strokeWidth={1.75} className="shrink-0 text-primary" />
+                <span>{item.title}</span>
+              </h4>
               <p className="text-body-sm text-foreground-muted">{item.desc}</p>
             </Card>
           ))}

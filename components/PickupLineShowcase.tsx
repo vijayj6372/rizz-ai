@@ -4,7 +4,7 @@ import React, { useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import {
   MessageSquare,
-  Sparkles,
+  Wand2,
   ArrowRight,
   Copy,
   Check,
@@ -60,7 +60,7 @@ const STYLES: StyleDefinition[] = [
   {
     id: "creative",
     label: "Creative",
-    icon: <Sparkles className="w-4 h-4" aria-hidden="true" />,
+    icon: <Wand2 size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />,
     desc: "Unconventional openers",
     badgeVariant: "success",
   },

@@ -1,19 +1,17 @@
-"use client";
-
 import React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
-  "transition-all duration-normal ease-spring-gentle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+  "transition-colors duration-normal ease-spring-gentle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
   {
     variants: {
       variant: {
-        default: "bg-surface border border-border rounded-2xl shadow-sm hover:shadow-md hover:border-border-hover",
-        elevated: "bg-surface border border-border-subtle rounded-3xl shadow-lg hover:shadow-xl hover:-translate-y-1",
-        interactive: "bg-surface border border-border rounded-2xl shadow-sm hover:bg-surface-hover hover:border-primary hover:shadow-md hover:-translate-y-0.5 cursor-pointer",
-        outline: "bg-transparent border-2 border-border rounded-2xl hover:border-primary hover:bg-primary/5",
-        glass: "bg-background/80 backdrop-blur-xl border border-border/50 rounded-2xl shadow-lg",
+        default: "bg-surface border border-zinc-200 dark:border-zinc-800 rounded-2xl hover:border-zinc-400",
+        elevated: "bg-surface border border-zinc-200 dark:border-zinc-800 rounded-2xl",
+        interactive: "bg-surface border border-zinc-200 dark:border-zinc-800 rounded-2xl hover:bg-surface-hover hover:border-primary cursor-pointer",
+        outline: "bg-transparent border border-zinc-200 dark:border-zinc-800 rounded-2xl hover:border-primary hover:bg-primary/5",
+        glass: "bg-surface border border-zinc-200 dark:border-zinc-800 rounded-2xl",
       },
       padding: {
         none: "",

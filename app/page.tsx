@@ -62,7 +62,7 @@ export default function HomePage() {
         <main className="flex-1 w-full">
           <HeroSection />
           <SocialProofSection />
-          <section className="py-16 lg:py-24 bg-white/55 backdrop-blur-sm border-b border-[#D5DFF8]/70">
+          <section className="py-16 lg:py-24 bg-white border-b border-zinc-200 dark:border-zinc-800">
             <div className="container-default">
               <div className="max-w-4xl mx-auto">
                 <AssessmentQuizWidget />

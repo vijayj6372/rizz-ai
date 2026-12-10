@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
   ArrowRight,
   Eye,
   Award,
@@ -86,7 +85,7 @@ export function LooksmaxingShowcase() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-5xl mx-auto">
           {/* Left Column: Visual Scanner Mockup (7 cols) */}
           <div className="lg:col-span-7">
-            <div className="card-elevated p-6 sm:p-8 shadow-xl relative overflow-hidden">
+            <div className="bg-surface border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 relative overflow-hidden">
               {/* Card Header with tabs */}
               <div className="flex items-center justify-between pb-5 border-b border-border mb-6">
                 <div className="flex items-center gap-3">

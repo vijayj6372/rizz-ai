@@ -9,16 +9,26 @@ import {
   ChevronRight,
   Clipboard,
   ClipboardCheck,
+  Clock,
+  Coffee,
+  Compass,
   Dice5,
   Expand,
+  Flame,
   Heart,
   MessageCircle,
   Minimize,
+  Moon,
+  Music,
   Play,
   RotateCcw,
   Shuffle,
-  Sparkles,
+  SlidersHorizontal,
+  Target,
   Timer,
+  User,
+  Users,
+  X,
 } from "lucide-react";
 import type { GameModule } from "@/data/coupleGamesData";
 
@@ -50,28 +60,28 @@ const categoryMeta: Record<string, { color: string; bg: string; label: string }>
 };
 
 const DICE_ACTIONS = [
-  { emoji: "💋", label: "Kiss" },
-  { emoji: "🤗", label: "Long Hug" },
-  { emoji: "💆", label: "Massage" },
-  { emoji: "💬", label: "Sweet Compliment" },
-  { emoji: "💃", label: "Slow Dance" },
-  { emoji: "👀", label: "Eye Contact (30s)" },
+  { Icon: Heart, label: "Kiss" },
+  { Icon: Users, label: "Long Hug" },
+  { Icon: Heart, label: "Massage" },
+  { Icon: MessageCircle, label: "Sweet Compliment" },
+  { Icon: Music, label: "Slow Dance" },
+  { Icon: Compass, label: "Eye Contact (30s)" },
 ];
 const DICE_SPOTS = [
-  { emoji: "🛋️", label: "On the Couch" },
-  { emoji: "🍳", label: "In the Kitchen" },
-  { emoji: "🌙", label: "Under the Stars" },
-  { emoji: "🛏️", label: "In Bed" },
-  { emoji: "🎵", label: "While Music Plays" },
-  { emoji: "✨", label: "Anywhere Right Now" },
+  { Icon: Coffee, label: "On the Couch" },
+  { Icon: Flame, label: "In the Kitchen" },
+  { Icon: Moon, label: "Under the Stars" },
+  { Icon: Heart, label: "In Bed" },
+  { Icon: Music, label: "While Music Plays" },
+  { Icon: Compass, label: "Anywhere Right Now" },
 ];
 const DICE_DURATION = [
-  { emoji: "⏱️", label: "15 Seconds" },
-  { emoji: "⏳", label: "30 Seconds" },
-  { emoji: "🕐", label: "1 Minute" },
-  { emoji: "🔥", label: "2 Minutes" },
-  { emoji: "💫", label: "Until One Laughs" },
-  { emoji: "❤️", label: "No Rush" },
+  { Icon: Timer, label: "15 Seconds" },
+  { Icon: Timer, label: "30 Seconds" },
+  { Icon: Clock, label: "1 Minute" },
+  { Icon: Flame, label: "2 Minutes" },
+  { Icon: Users, label: "Until One Laughs" },
+  { Icon: Heart, label: "No Rush" },
 ];
 
 export default function CoupleGamePlayer({ game }: { game: GameModule }) {
@@ -132,7 +142,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
     if (!timerRunning) return;
     if (timerLeft <= 0) {
       setTimerRunning(false);
-      showToast("⏱️ Time's up!");
+      showToast("Time's up!");
       return;
     }
     const id = window.setTimeout(() => setTimerLeft((t) => t - 1), 1000);
@@ -164,12 +174,12 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
   function shuffle() {
     const r = Math.floor(Math.random() * questions.length);
     advance(r);
-    showToast("🔀 Shuffled!");
+    showToast("Shuffled!");
   }
 
   function restart() {
     advance(0);
-    showToast("🔄 Restarted from the top");
+    showToast("Restarted from the top");
   }
 
   function spinWheel() {
@@ -180,7 +190,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
     setTimeout(() => {
       setWheelSpinning(false);
       advance(targetIdx);
-      showToast("🎡 Landed on a new challenge!");
+      showToast("Landed on a new challenge!");
     }, 900);
   }
 
@@ -203,7 +213,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
       : [...favorites, question.id];
     saveFavorites(game.slug, nextFavs);
     setFavorites(nextFavs);
-    showToast(isFavorite ? "Removed from saved" : "💾 Saved to favourites");
+    showToast(isFavorite ? "Removed from saved" : "Saved to favourites");
   }
 
   const activeText = useMemo(() => {
@@ -326,7 +336,15 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                 onClick={() => setMode(m)}
                 data-mode={m}
               >
-                {m === "truth" ? "🫦 Truth" : "🎯 Dare"}
+                {m === "truth" ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Flame size={14} aria-hidden="true" /> Truth
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Target size={14} aria-hidden="true" /> Dare
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -344,7 +362,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
               className="lp-eyebrow"
               style={{ color: isTod ? "rgba(255,255,255,0.85)" : meta.color }}
             >
-              <Sparkles size={13} />
+              <SlidersHorizontal size={14} strokeWidth={1.75} className="shrink-0" />
               {questionLabel}
             </span>
           </div>
@@ -367,7 +385,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b5f57]">
                       {d.title}
                     </span>
-                    <span className="text-3xl">{d.item.emoji}</span>
+                    <d.item.Icon size={24} className="text-[#f66668]" aria-hidden="true" />
                     <span className="text-sm font-bold text-[#1a1414]">{d.item.label}</span>
                   </div>
                 ))}
@@ -385,10 +403,10 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
             /* ── SPECIAL MECHANIC: WHEEL ── */
             <div className="w-full flex flex-col items-center gap-4">
               <div
-                className="w-28 h-28 rounded-full border-4 border-[#f66668] bg-[#fff0f2] flex items-center justify-center text-5xl shadow-md transition-transform duration-700 ease-out"
+                className="w-28 h-28 rounded-full border-4 border-[#f66668] bg-[#fff0f2] flex items-center justify-center text-[#f66668] shadow-md transition-transform duration-700 ease-out"
                 style={{ transform: `rotate(${wheelRotation}deg)` }}
               >
-                {question.emoji || "🎡"}
+                <Compass size={44} aria-hidden="true" />
               </div>
               <p className="lp-prompt">{activeText}</p>
               <button
@@ -396,7 +414,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                 className="lp-toolbar-btn lp-toolbar-btn--primary"
                 disabled={wheelSpinning}
               >
-                <Sparkles size={15} />
+                <RotateCcw size={16} strokeWidth={1.75} className="shrink-0" />
                 {wheelSpinning ? "Spinning..." : "Spin the Wheel"}
               </button>
             </div>
@@ -430,7 +448,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                     onClick={() => setMadLibDone(true)}
                     className="lp-toolbar-btn lp-toolbar-btn--primary justify-center mt-2"
                   >
-                    Reveal Our Love Story 💘
+                    <Heart size={15} aria-hidden="true" /> Reveal Our Love Story
                   </button>
                 </>
               ) : (
@@ -523,7 +541,15 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                   </div>
                   {tfGuess !== null && question.explanation && (
                     <p className="text-sm text-[#4f453f] bg-[#f7f2eb] rounded-xl p-3 border border-[#e3d8c9]">
-                      {tfGuess === question.answer ? "✅ Correct! " : "❌ Not quite! "}
+                      {tfGuess === question.answer ? (
+                        <span className="inline-flex items-center gap-1 font-bold text-emerald-700 mr-1">
+                          <Check size={14} aria-hidden="true" /> Correct!
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 font-bold text-rose-700 mr-1">
+                          <X size={14} aria-hidden="true" /> Not quite!
+                        </span>
+                      )}
                       {question.explanation}
                     </p>
                   )}
@@ -535,8 +561,8 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                 <div className="lp-choices">
                   {(
                     [
-                      { id: "p1", label: "🙋 Partner 1" },
-                      { id: "p2", label: "🙋‍♀️ Partner 2" },
+                      { id: "p1", label: "Partner 1" },
+                      { id: "p2", label: "Partner 2" },
                     ] as const
                   ).map((p) => (
                     <button
@@ -549,7 +575,10 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                           : undefined
                       }
                     >
-                      <span>{p.label}</span>
+                      <span className="inline-flex items-center gap-2">
+                        <User size={15} aria-hidden="true" />
+                        {p.label}
+                      </span>
                       {partnerPick === p.id && <Check size={16} className="lp-choice-check" />}
                     </button>
                   ))}

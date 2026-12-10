@@ -2,18 +2,14 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Flame, Sparkles } from "lucide-react";
+import { ArrowRight, Flame } from "lucide-react";
 import { playClickSound } from "@/lib/sound";
 
 export function FinalCTASection() {
   return (
     <section className="py-20 lg:py-28 bg-background-alt border-t border-border">
       <div className="container-default">
-        <div className="relative max-w-4xl mx-auto rounded-3xl p-8 sm:p-14 text-center overflow-hidden bg-gradient-to-br from-[#070B2B] via-[#10164A] to-[#1A1F63] text-white shadow-2xl border border-white/15">
-          {/* Subtle background glow */}
-          <div className="absolute -top-32 -left-32 w-80 h-80 bg-[#F66668]/25 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-[#0A84FF]/25 rounded-full blur-3xl pointer-events-none" />
-
+        <div className="relative max-w-4xl mx-auto rounded-3xl p-8 sm:p-14 text-center overflow-hidden bg-zinc-950 text-white border border-zinc-800">
           <div className="relative z-10 flex flex-col items-center">
             {/* Top pill */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold uppercase tracking-widest text-warning mb-6">
@@ -40,7 +36,7 @@ export function FinalCTASection() {
               <Link
                 href="/upload-screenshot"
                 onClick={() => playClickSound()}
-                className="btn-primary w-full sm:w-auto text-[16px] !py-3.5 !px-8 shadow-lg shadow-primary/30"
+                className="btn-primary w-full sm:w-auto text-[16px] !py-3.5 !px-8"
               >
                 <span>Try AI Wingman Free</span>
                 <ArrowRight className="w-5 h-5 ml-1" />

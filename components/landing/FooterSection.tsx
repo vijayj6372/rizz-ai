@@ -12,7 +12,7 @@ import {
   Heart,
   MessageSquare,
   Shield,
-  Sparkles,
+  SlidersHorizontal,
   Users,
   Zap,
 } from "lucide-react";
@@ -24,43 +24,31 @@ const AI_TOOL_LINKS = [
     href: "/upload-screenshot",
     label: "AI Chat Wingman",
     icon: MessageSquare,
-    iconBg: "#FFF0F2",
-    iconColor: "#E03F52",
   },
   {
     href: "/pickup-line",
     label: "Pickup Line Generator",
     icon: Flame,
-    iconBg: "#FFF4E6",
-    iconColor: "#E8590C",
   },
   {
     href: "/looksmaxing",
     label: "Looksmaxing AI",
-    icon: Sparkles,
-    iconBg: "#EEF2FF",
-    iconColor: "#4F46E5",
+    icon: SlidersHorizontal,
   },
   {
     href: "/looksmaxing/tips",
     label: "200+ Looksmaxing Tips",
     icon: Camera,
-    iconBg: "#ECFDF5",
-    iconColor: "#059669",
   },
   {
     href: "/rate-my-crush",
     label: "Rate My Crush",
     icon: Heart,
-    iconBg: "#FDF2F8",
-    iconColor: "#DB2777",
   },
   {
     href: "/roast-my-selfie",
     label: "Roast My Selfie",
     icon: Zap,
-    iconBg: "#FEF3C7",
-    iconColor: "#D97706",
   },
 ];
 
@@ -150,13 +138,7 @@ export function FooterSection() {
                       onClick={() => playClickSound()}
                       className={styles.footerLink}
                     >
-                      <span
-                        className={styles.toolBadge}
-                        style={{ backgroundColor: tool.iconBg, color: tool.iconColor }}
-                        aria-hidden="true"
-                      >
-                        <Icon size={15} />
-                      </span>
+                      <Icon size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                       <span>{tool.label}</span>
                     </Link>
                   </li>

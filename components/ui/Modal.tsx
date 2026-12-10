@@ -81,7 +81,7 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/50 animate-in fade-in duration-200"
         onClick={closeOnOverlayClick ? onClose : undefined}
         aria-hidden="true"
       />
@@ -89,7 +89,7 @@ export function Modal({
         ref={modalRef}
         tabIndex={-1}
         className={cn(
-          "relative w-full bg-surface rounded-2xl shadow-2xl border border-border animate-in slide-in-from-bottom-4 fade-in duration-200",
+          "relative w-full bg-surface rounded-2xl border border-zinc-200 dark:border-zinc-800 animate-in slide-in-from-bottom-4 fade-in duration-200",
           sizeClasses[size]
         )}
         role="dialog"

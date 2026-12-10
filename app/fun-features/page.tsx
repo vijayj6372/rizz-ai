@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   Camera,
   Heart,
-  Sparkles,
+  Wand2,
   Flame,
   Users,
   Compass,
@@ -14,7 +14,8 @@ import {
   Award,
   MessageSquare,
   ShieldCheck,
-  Star
+  Star,
+  Zap,
 } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 
@@ -39,7 +40,7 @@ const ALL_TOOLS: ToolItem[] = [
     desc: "Upload a chat screenshot or paste text from Tinder, Hinge, or Bumble for context-aware charismatic replies.",
     badge: "Flagship",
     badgeColor: "#FF5B72",
-    icon: <MessageSquare size={26} className="text-[#FF5B72]" />,
+    icon: <MessageSquare size={20} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" />,
     href: "/upload-screenshot",
   },
   {
@@ -50,7 +51,7 @@ const ALL_TOOLS: ToolItem[] = [
     desc: "1,000+ smooth, funny, flirty, and cheesy conversation starters tailored for modern dating apps.",
     badge: "Popular",
     badgeColor: "#F59E0B",
-    icon: <Sparkles size={26} className="text-[#F59E0B]" />,
+    icon: <Wand2 size={20} strokeWidth={1.75} className="shrink-0 text-[#F59E0B]" />,
     href: "/pickup-line",
   },
   {
@@ -59,9 +60,9 @@ const ALL_TOOLS: ToolItem[] = [
     title: "Roast My Selfie",
     subtitle: "SAVAGE MODE · NO MERCY",
     desc: "Upload a photo and get brutally honest or hilarious AI feedback on your styling and selfie angle.",
-    badge: "Viral 🔥",
+    badge: "Viral",
     badgeColor: "#FF5B72",
-    icon: <Camera size={26} className="text-[#FF5B72]" />,
+    icon: <Camera size={20} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" />,
     href: "/roast-my-selfie",
   },
   {
@@ -70,9 +71,9 @@ const ALL_TOOLS: ToolItem[] = [
     title: "Rate My Crush",
     subtitle: "HONEST RATING · 1–10",
     desc: "Find out how attractive they are according to AI keypoints and get tailored flirting advice.",
-    badge: "💕 Hot",
+    badge: "Hot",
     badgeColor: "#EC4899",
-    icon: <Heart size={26} className="text-[#EC4899]" />,
+    icon: <Heart size={20} strokeWidth={1.75} className="shrink-0 text-[#EC4899]" />,
     href: "/rate-my-crush",
   },
   {
@@ -81,9 +82,9 @@ const ALL_TOOLS: ToolItem[] = [
     title: "Hot or Not Head-to-Head",
     subtitle: "COMPARE 2 PICS · WHO WINS?",
     desc: "Battle two photos side-by-side across facial symmetry, jawline, eye shape, and vibe metrics.",
-    badge: "⭐⭐",
+    badge: "Top Pick",
     badgeColor: "#F59E0B",
-    icon: <Users size={26} className="text-[#F59E0B]" />,
+    icon: <Users size={20} strokeWidth={1.75} className="shrink-0 text-[#F59E0B]" />,
     href: "/hot-or-not",
   },
   {
@@ -94,7 +95,7 @@ const ALL_TOOLS: ToolItem[] = [
     desc: "Scan facial geometry, canthal tilt, and jaw angles with personalized daily glow-up roadmaps.",
     badge: "Science",
     badgeColor: "#2E9B71",
-    icon: <Award size={26} className="text-[#2E9B71]" />,
+    icon: <Award size={20} strokeWidth={1.75} className="shrink-0 text-[#2E9B71]" />,
     href: "/looksmaxing",
   },
   {
@@ -105,7 +106,7 @@ const ALL_TOOLS: ToolItem[] = [
     desc: "Science-backed library of grooming, skincare, haircut, posture, and style optimizations.",
     badge: "Guide",
     badgeColor: "#3B82F6",
-    icon: <Sparkles size={26} className="text-[#3B82F6]" />,
+    icon: <Zap size={20} strokeWidth={1.75} className="shrink-0 text-[#3B82F6]" />,
     href: "/looksmaxing/tips",
   },
   {
@@ -116,7 +117,7 @@ const ALL_TOOLS: ToolItem[] = [
     desc: "Deterministic compatibility test calculating romantic vibes, astrology signs, and date ideas.",
     badge: "Romance",
     badgeColor: "#FF5B72",
-    icon: <Heart size={26} className="text-[#FF5B72]" />,
+    icon: <Heart size={20} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" />,
     href: "/lovetest",
   },
   {
@@ -125,9 +126,9 @@ const ALL_TOOLS: ToolItem[] = [
     title: "FireFun AI Analyzer",
     subtitle: "RELATIONSHIP RADAR & SOULMATES",
     desc: "Marriage odds, who falls first, who loves more, relationship dynamics, and funny ex roasts.",
-    badge: "🔥 Deep",
+    badge: "Deep",
     badgeColor: "#F59E0B",
-    icon: <Flame size={26} className="text-[#F59E0B]" />,
+    icon: <Flame size={20} strokeWidth={1.75} className="shrink-0 text-[#F59E0B]" />,
     href: "/firefun",
   },
   {
@@ -136,9 +137,9 @@ const ALL_TOOLS: ToolItem[] = [
     title: "LoveLife Predictor",
     subtitle: "MARRIAGE & CHILDREN FORECAST",
     desc: "Predict your exact wedding timeline, soulmate meeting, and future children forecast.",
-    badge: "💒 Future",
+    badge: "Future",
     badgeColor: "#EC4899",
-    icon: <Heart size={26} className="text-[#EC4899]" />,
+    icon: <Heart size={20} strokeWidth={1.75} className="shrink-0 text-[#EC4899]" />,
     href: "/lovelife",
   },
 ];
@@ -193,27 +194,24 @@ export default function FunFeaturesPage() {
           <Link
             key={tool.id}
             href={tool.href}
-            className="group flex flex-col justify-between p-6 rounded-3xl bg-white border border-[var(--border)] hover:border-[#FF5B72]/40 shadow-xs hover:shadow-[0_12px_32px_rgba(25,24,29,0.08)] hover:-translate-y-1 transition-all duration-200 text-decoration-none"
+            className="group flex flex-col justify-between p-6 rounded-2xl bg-white border border-zinc-200 hover:border-zinc-400 transition-colors duration-200 text-decoration-none"
           >
             <div>
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--background)] group-hover:bg-[#FFF0F2] flex items-center justify-center transition-colors">
-                  {tool.icon}
-                </div>
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <span className="text-[10.5px] font-extrabold text-[var(--muted)] uppercase tracking-wider">
+                  {tool.subtitle}
+                </span>
                 <span
-                  className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full text-white"
+                  className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full text-white shrink-0"
                   style={{ backgroundColor: tool.badgeColor }}
                 >
                   {tool.badge}
                 </span>
               </div>
 
-              <span className="text-[10.5px] font-extrabold text-[var(--muted)] uppercase tracking-wider block mb-1">
-                {tool.subtitle}
-              </span>
-
-              <h2 className="text-[19px] font-extrabold text-[var(--foreground)] group-hover:text-[#FF5B72] transition-colors mb-2">
-                {tool.title}
+              <h2 className="inline-flex items-center gap-2 text-[19px] font-extrabold text-[var(--foreground)] group-hover:text-[#FF5B72] transition-colors mb-2 tracking-tight">
+                {tool.icon}
+                <span>{tool.title}</span>
               </h2>
 
               <p className="text-[13.5px] text-[var(--foreground-secondary)] leading-relaxed m-0">
@@ -221,13 +219,11 @@ export default function FunFeaturesPage() {
               </p>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[var(--border)] flex items-center justify-between">
-              <span className="text-[13px] font-bold text-[#FF5B72] group-hover:translate-x-0.5 transition-transform">
+            <div className="mt-6 pt-4 border-t border-zinc-200 flex items-center justify-between">
+              <span className="text-[13px] font-bold text-[#FF5B72]">
                 Open Experience
               </span>
-              <div className="w-8 h-8 rounded-full bg-[var(--background)] group-hover:bg-[#FF5B72] group-hover:text-white flex items-center justify-center text-[var(--muted)] transition-colors">
-                <ArrowRight size={14} />
-              </div>
+              <ArrowRight size={16} strokeWidth={1.75} className="shrink-0 text-zinc-500 group-hover:text-[#FF5B72] group-hover:translate-x-0.5 transition-all" />
             </div>
           </Link>
         ))}

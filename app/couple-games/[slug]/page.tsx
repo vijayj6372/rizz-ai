@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Clock3, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, Clock3, MessageCircle, ShieldCheck, Wand2 } from "lucide-react";
 import CoupleGamePlayer from "./CoupleGamePlayer";
 import styles from "./CoupleGameDetails.module.css";
 import { catalogSlugs, coupleGames, gameBySlug, gameCategoryLabels } from "@/data/coupleGamesData";
@@ -90,7 +90,7 @@ export default async function CoupleGamePage({
               </div>
               <div className={styles.fact}>
                 <dt>
-                  <Sparkles size={16} aria-hidden="true" />
+                  <ShieldCheck size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                   Sign-up
                 </dt>
                 <dd>Not required</dd>
@@ -118,7 +118,7 @@ export default async function CoupleGamePage({
                     style={{ borderLeftColor: accent }}
                   >
                     <span className={styles.relatedIcon} aria-hidden="true">
-                      <Sparkles size={17} />
+                      <Wand2 size={16} strokeWidth={1.75} className="shrink-0" />
                     </span>
                     <span className={styles.relatedCopy}>
                       <span className={styles.relatedTitle}>{item.title}</span>

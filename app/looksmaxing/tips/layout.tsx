@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "How to Glow Up & Glow Up Tips — Complete Looksmaxing Guide",
   description:
-    "Discover actionable glow up tips on how to have a glow up, improve facial symmetry, haircut, jawline, skincare, and elevate your PSL scale score.",
+    "Discover actionable glow up tips on how to have a glow up, improve facial symmetry, haircut, jawline, skincare, and improve your PSL scale score.",
   keywords: [
     "how to glow up",
     "glow up tips",

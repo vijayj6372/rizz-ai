@@ -1,7 +1,5 @@
-"use client";
-
 import React from "react";
-import { Sparkles, ArrowRight, Shield, Zap, Heart, CheckCircle, Users } from "lucide-react";
+import { Compass, MessageSquare, ArrowRight, Shield, Zap, Heart, CheckCircle, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -11,18 +9,12 @@ export function CTASection() {
   return (
     <section className="py-20 lg:py-28 bg-background-alt border-y border-border">
       <div className="container-default">
-        <Card variant="elevated" padding="xl" className="relative overflow-hidden max-w-5xl mx-auto">
-          {/* Background Decoration */}
-          <div className="absolute inset-0" aria-hidden="true">
-            <div className="absolute top-0 right-0 w-[300px] h-[300px] rounded-full bg-primary/5 blur-3xl" />
-            <div className="absolute bottom-0 left-0 w-[200px] h-[200px] rounded-full bg-accent/5 blur-3xl" />
-          </div>
-
+        <div className="relative overflow-hidden max-w-5xl mx-auto rounded-2xl bg-surface border border-zinc-200 dark:border-zinc-800 p-8 sm:p-12">
           <div className="relative grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left: Content */}
             <div className="lg:col-span-7 text-center lg:text-left">
-              <Badge variant="primary" className="mb-6 inline-flex">
-                <Sparkles className="w-3 h-3 mr-1.5" />
+              <Badge variant="primary" className="mb-6 inline-flex items-center gap-1.5">
+                <Compass size={14} strokeWidth={1.75} className="shrink-0" />
                 <span>Join 50,000+ people leveling up their dating game</span>
               </Badge>
 
@@ -64,7 +56,7 @@ export function CTASection() {
                 <Button
                   variant="outline"
                   size="xl"
-                  rightIcon={<Sparkles className="w-5 h-5" />}
+                  rightIcon={<Compass size={18} strokeWidth={1.75} className="shrink-0" />}
                   asChild
                 >
                   <Link href="/looksmaxing">Rate Your Face</Link>
@@ -84,7 +76,7 @@ export function CTASection() {
                   <PreviewCard
                     title="Smart Reply"
                     preview='"Main character? I thought I was the NPC..."'
-                    icon={Sparkles}
+                    icon={MessageSquare}
                     color="primary"
                     style={{ top: "10%", left: "5%", transform: "rotate(-3deg)" }}
                   />
@@ -97,7 +89,7 @@ export function CTASection() {
                   />
                   <PreviewCard
                     title="Couple Game"
-                    preview="This or That: Coffee ☕ vs Tea 🍵 → You both chose Coffee!"
+                    preview="This or That: Coffee vs Tea -> You both chose Coffee."
                     icon={Users}
                     color="secondary"
                     style={{ bottom: "25%", left: "10%", transform: "rotate(-1deg)" }}
@@ -112,15 +104,15 @@ export function CTASection() {
                 </div>
 
                 {/* Center Main Card */}
-                <Card variant="elevated" padding="lg" className="relative z-10 max-w-md mx-auto shadow-2xl">
+                <Card variant="outline" padding="lg" className="relative z-10 max-w-md mx-auto bg-surface">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex gap-1.5">
                       <div className="w-3 h-3 rounded-full bg-rose-500" />
                       <div className="w-3 h-3 rounded-full bg-amber-500" />
                       <div className="w-3 h-3 rounded-full bg-emerald-500" />
                     </div>
-                    <Badge variant="outline" size="sm">
-                      <Sparkles className="w-3 h-3 mr-1" />
+                    <Badge variant="outline" size="sm" className="gap-1">
+                      <Zap size={12} strokeWidth={1.75} className="shrink-0" />
                       Live Demo
                     </Badge>
                   </div>
@@ -132,7 +124,7 @@ export function CTASection() {
                     </div>
                     <div className="flex justify-start">
                       <div className="bg-surface border border-border rounded-2xl rounded-tl-md px-4 py-2 max-w-[80%] ml-8">
-                        "Main character? I thought I was the NPC you're supposed to talk to 😎"
+                        "Main character? I thought I was the NPC you&apos;re supposed to talk to."
                       </div>
                     </div>
                   </div>
@@ -143,7 +135,7 @@ export function CTASection() {
               </div>
             </div>
           </div>
-        </Card>
+        </div>
       </div>
     </section>
   );
@@ -162,24 +154,15 @@ function PreviewCard({
   color: string;
   style: React.CSSProperties;
 }) {
-  const colors = {
-    primary: "bg-primary/10 text-primary border-primary/20",
-    accent: "bg-accent/10 text-accent border-accent/20",
-    secondary: "bg-secondary/10 text-secondary border-secondary/20",
-    success: "bg-success/10 text-success border-success/20",
-  };
-
   return (
     <Card
-      variant="default"
+      variant="outline"
       padding="md"
-      className="absolute w-64 shadow-xl border-border/50"
+      className="absolute w-64 bg-surface border-zinc-200 dark:border-zinc-800"
       style={style}
     >
       <div className="flex items-center gap-2 mb-2">
-        <div className="w-8 h-8 rounded-xl bg-[var(--color-bg-background-alt)] flex items-center justify-center">
-          <Icon className={`w-4 h-4 text-${color}`} />
-        </div>
+        <Icon size={16} strokeWidth={1.75} className={`shrink-0 text-${color}`} />
         <span className="text-label-sm font-semibold text-foreground">{title}</span>
       </div>
       <p className="text-caption text-foreground-muted">{preview}</p>

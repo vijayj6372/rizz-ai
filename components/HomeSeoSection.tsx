@@ -1,24 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import {
-  Sparkles,
-  MessageSquare,
-  Flame,
-  Zap,
-  ChevronDown,
-  ShieldCheck,
-  Smartphone,
-  Star,
+  Wand2,
   Compass,
-  Heart,
+  ChevronDown,
   Lock,
-  ArrowRight,
   HelpCircle
 } from "lucide-react";
-import { useLanguage } from "@/context/LanguageContext";
 
 interface FAQItem {
   q: string;
@@ -66,7 +56,6 @@ const FAQS: FAQItem[] = [
 
 export function HomeSeoSection() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const { language } = useLanguage();
 
   const toggleFaq = (idx: number) => {
     setOpenFaq(openFaq === idx ? null : idx);
@@ -75,11 +64,11 @@ export function HomeSeoSection() {
   return (
     <section aria-label="Rizz AI Deep Dive & FAQ" className="w-full flex flex-col gap-10">
       {/* ── Why Rizz AI Card ── */}
-      <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[var(--border)] shadow-[0_4px_24px_rgba(25,24,29,0.04)]">
+      <div className="bg-white rounded-2xl p-6 sm:p-10 border border-zinc-200">
         <div className="flex flex-col md:flex-row items-center gap-8 lg:gap-12">
           <div className="flex-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF0F2] text-[#FF5B72] text-[12px] font-bold uppercase tracking-wider mb-4 border border-[#FFE0E5]">
-              <Sparkles size={14} />
+            <div className="inline-flex items-center gap-2 text-[#FF5B72] text-[12px] font-bold uppercase tracking-wider mb-3">
+              <Compass size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
               <span>Built for Confidence</span>
             </div>
 
@@ -91,25 +80,21 @@ export function HomeSeoSection() {
               Modern dating moves at lightspeed. Whether you're navigating Tinder, Hinge, Bumble, or Instagram DMs, the opening impression determines whether you get a response or get left on read. RizzAI gives you context-tailored charm that sounds genuinely like you — just dialed up to your best self.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
-                <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-[#FF5B72] shadow-sm mb-2">
-                  <Sparkles size={18} />
-                </div>
-                <h3 className="text-[14px] font-bold text-[var(--foreground)] mb-1">
-                  Effortless Impression
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-zinc-200">
+              <div>
+                <h3 className="inline-flex items-center gap-2 text-[14px] font-bold text-[var(--foreground)] mb-1">
+                  <Wand2 size={16} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" aria-hidden="true" />
+                  <span>Effortless Impression</span>
                 </h3>
                 <p className="text-[12.5px] text-[var(--muted)] leading-relaxed m-0">
                   Trained on proven conversation dynamics to break deadlocks and ignite genuine banter.
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
-                <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-[#2E9B71] shadow-sm mb-2">
-                  <Lock size={18} />
-                </div>
-                <h3 className="text-[14px] font-bold text-[var(--foreground)] mb-1">
-                  Total Privacy
+              <div>
+                <h3 className="inline-flex items-center gap-2 text-[14px] font-bold text-[var(--foreground)] mb-1">
+                  <Lock size={16} strokeWidth={1.75} className="shrink-0 text-[#2E9B71]" aria-hidden="true" />
+                  <span>Total Privacy</span>
                 </h3>
                 <p className="text-[12.5px] text-[var(--muted)] leading-relaxed m-0">
                   Zero permanent screenshot logging or data selling. Everything runs locally in memory.
@@ -119,7 +104,7 @@ export function HomeSeoSection() {
           </div>
 
           <div className="w-full md:w-[380px] shrink-0">
-            <div className="relative rounded-2xl overflow-hidden shadow-lg border border-[var(--border)] bg-[#FAF9F7]">
+            <div className="relative rounded-2xl overflow-hidden border border-zinc-200 bg-[#FAF9F7]">
               <Image
                 src="/images/Couple1.png"
                 alt="Couple enjoying authentic conversation powered by Rizz AI wingman"
@@ -138,7 +123,7 @@ export function HomeSeoSection() {
       </div>
 
       {/* ── Interactive FAQ Accordion ── */}
-      <div id="faq" className="bg-white rounded-3xl p-6 sm:p-10 border border-[var(--border)] shadow-[0_4px_24px_rgba(25,24,29,0.04)]">
+      <div id="faq" className="bg-white rounded-2xl p-6 sm:p-10 border border-zinc-200">
         <div className="text-center max-w-[640px] mx-auto mb-8 sm:mb-10">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF9F7] text-[var(--foreground)] text-[12px] font-bold uppercase tracking-wider mb-2 border border-[var(--border)]">
             <HelpCircle size={14} className="text-[#FF5B72]" />

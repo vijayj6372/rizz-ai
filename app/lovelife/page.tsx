@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
+  Wand2,
   RotateCcw,
   Share2,
   Clock,
@@ -18,6 +18,9 @@ import {
   ChevronDown,
   ChevronUp,
   BarChart2,
+  Compass,
+  Flame,
+  MessageCircle,
   User,
   Check,
 } from "lucide-react";
@@ -116,9 +119,9 @@ export default function LoveLifePage() {
   // Copy Summary
   const handleCopySummary = () => {
     if (!result) return;
-    const summaryText = `💋 LoveLife Marriage & Children Prediction 💋\n${result.name1} & ${result.name2}\nOverall Match: ${result.score}%\n\n💒 Wedding: ${result.marriageText}\n🍼 Children: ${result.childrenText}\n\nCalculated on LoveLife Calculator!`;
+    const summaryText = `LoveLife Marriage & Children Prediction\n${result.name1} & ${result.name2}\nOverall Match: ${result.score}%\n\nWedding: ${result.marriageText}\nChildren: ${result.childrenText}\n\nCalculated on LoveLife Calculator!`;
     navigator.clipboard.writeText(summaryText);
-    setToastMsg("Prediction copied to clipboard! 📋");
+    setToastMsg("Prediction copied to clipboard!");
     setToastVisible(true);
   };
 
@@ -127,7 +130,7 @@ export default function LoveLifePage() {
       showBack={true}
       backHref="/"
       variant="dark"
-      header={<HeaderTitle title="LoveLife Calculator 💋" />}
+      header={<HeaderTitle title="LoveLife Calculator" />}
       rightAction={
         <button
           onClick={() => setHistoryOpen(true)}
@@ -166,13 +169,13 @@ export default function LoveLifePage() {
         </div>
 
         {/* INPUT CARD */}
-        <div className="bg-slate-900/70 border border-white/15 rounded-3xl p-5 md:p-6 backdrop-blur-xl shadow-2xl space-y-5">
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 md:p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">💖</span>
+            <div className="flex items-center gap-2.5">
+              <Heart size={20} className="text-rose-400 shrink-0" aria-hidden="true" />
               <div>
                 <h2 className="text-sm md:text-base font-bold text-white">Couple Compatibility</h2>
-                <p className="text-xs text-rose-300">Enter names to calculate marriage & family</p>
+                <p className="text-xs text-rose-300">Enter names to calculate marriage &amp; family</p>
               </div>
             </div>
           </div>
@@ -239,7 +242,7 @@ export default function LoveLifePage() {
           <button
             onClick={handleCalculate}
             disabled={isCalculating}
-            className="w-full bg-gradient-to-r from-rose-500 via-pink-500 to-indigo-600 hover:from-rose-600 hover:to-indigo-700 text-white font-extrabold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-rose-500/25 disabled:opacity-50 transition-all hover:scale-[1.01]"
+            className="w-full bg-[#FF5B72] hover:bg-[#e84b62] text-white font-extrabold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
           >
             {isCalculating ? (
               <>
@@ -248,7 +251,7 @@ export default function LoveLifePage() {
               </>
             ) : (
               <>
-                <Sparkles size={18} />
+                <Wand2 size={18} strokeWidth={1.75} className="shrink-0" />
                 Calculate Love & Marriage Prediction
               </>
             )}
@@ -259,8 +262,7 @@ export default function LoveLifePage() {
         {result && (
           <div className="space-y-6 pt-2 animate-fadeIn">
             {/* HERO SCORE & MATCH DISPLAY */}
-            <div className="relative bg-gradient-to-b from-slate-900/90 via-slate-900/80 to-purple-950/90 border border-rose-500/30 rounded-3xl p-6 backdrop-blur-2xl shadow-2xl text-center space-y-4 overflow-hidden">
-              <div className="absolute top-0 right-0 p-8 bg-rose-500/10 rounded-full blur-3xl w-48 h-48 pointer-events-none" />
+            <div className="relative bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center space-y-4 overflow-hidden">
 
               {/* Couple Badge */}
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-sm font-semibold text-rose-200">
@@ -332,7 +334,8 @@ export default function LoveLifePage() {
                     : "text-slate-400 hover:text-white"
                 }`}
               >
-                💒 Wedding Forecast
+                <Calendar size={14} className="shrink-0" aria-hidden="true" />
+                Wedding Forecast
               </button>
               <button
                 onClick={() => setActiveStepTab("children")}
@@ -342,7 +345,8 @@ export default function LoveLifePage() {
                     : "text-slate-400 hover:text-white"
                 }`}
               >
-                🍼 Children Forecast
+                <Baby size={14} className="shrink-0" aria-hidden="true" />
+                Children Forecast
               </button>
               <button
                 onClick={() => setActiveStepTab("metrics")}
@@ -352,24 +356,25 @@ export default function LoveLifePage() {
                     : "text-slate-400 hover:text-white"
                 }`}
               >
-                📊 Chemistry Stats
+                <BarChart2 size={14} className="shrink-0" aria-hidden="true" />
+                Chemistry Stats
               </button>
             </div>
 
             {/* TAB CONTENT CARDS */}
-            <div className="bg-slate-900/70 border border-white/15 rounded-3xl p-5 backdrop-blur-xl shadow-xl space-y-4">
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
               {/* 1) MARRIAGE DATE PREDICTION */}
               {(activeStepTab === "marriage" || activeStepTab === "score") && (
                 <div className="space-y-3 animate-fadeIn">
-                  <div className="flex items-center gap-2.5 pb-2.5 border-b border-white/10">
-                    <span className="text-2xl">💒</span>
+                  <div className="flex items-center gap-2.5 pb-2.5 border-b border-zinc-800">
+                    <Calendar size={20} className="text-rose-400 shrink-0" aria-hidden="true" />
                     <div>
                       <h3 className="text-sm font-bold text-white">Wedding Date Prediction</h3>
                       <p className="text-xs text-rose-300">Destiny Marriage Timeline</p>
                     </div>
                   </div>
 
-                  <div className="bg-gradient-to-r from-rose-950/60 to-purple-950/60 border border-rose-500/30 rounded-2xl p-4 space-y-2">
+                  <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-rose-300 flex items-center gap-1.5">
                         <Calendar size={15} /> Expected Ceremony Date
@@ -388,15 +393,15 @@ export default function LoveLifePage() {
               {/* 2) CHILDREN PREDICTION */}
               {(activeStepTab === "children" || activeStepTab === "score") && (
                 <div className="space-y-3 animate-fadeIn pt-1">
-                  <div className="flex items-center gap-2.5 pb-2.5 border-b border-white/10">
-                    <span className="text-2xl">🍼</span>
+                  <div className="flex items-center gap-2.5 pb-2.5 border-b border-zinc-800">
+                    <Baby size={20} className="text-pink-400 shrink-0" aria-hidden="true" />
                     <div>
                       <h3 className="text-sm font-bold text-white">Future Children Forecast</h3>
-                      <p className="text-xs text-pink-300">Family Growth & Baby Timeline</p>
+                      <p className="text-xs text-pink-300">Family Growth &amp; Baby Timeline</p>
                     </div>
                   </div>
 
-                  <div className="bg-gradient-to-r from-pink-950/60 to-indigo-950/60 border border-pink-500/30 rounded-2xl p-4 space-y-2">
+                  <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-pink-300 flex items-center gap-1.5">
                         <Baby size={15} /> Total Expected Children
@@ -433,7 +438,10 @@ export default function LoveLifePage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>🌹 Romance Level</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Heart size={13} className="text-rose-400 shrink-0" aria-hidden="true" />
+                            Romance Level
+                          </span>
                           <span className="font-bold text-white">{result.metrics.romance}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -443,7 +451,10 @@ export default function LoveLifePage() {
 
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>💬 Communication Match</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <MessageCircle size={13} className="text-pink-400 shrink-0" aria-hidden="true" />
+                            Communication Match
+                          </span>
                           <span className="font-bold text-white">{result.metrics.communication}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -453,7 +464,10 @@ export default function LoveLifePage() {
 
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>🔥 Passion Spark</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Flame size={13} className="text-orange-400 shrink-0" aria-hidden="true" />
+                            Passion Spark
+                          </span>
                           <span className="font-bold text-white">{result.metrics.passion}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -463,7 +477,10 @@ export default function LoveLifePage() {
 
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span>🧘 Harmony Score</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Compass size={13} className="text-indigo-400 shrink-0" aria-hidden="true" />
+                            Harmony Score
+                          </span>
                           <span className="font-bold text-white">{result.metrics.harmony}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -491,8 +508,8 @@ export default function LoveLifePage() {
 
       {/* HISTORY MODAL */}
       {historyOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-white/20 rounded-3xl max-w-lg w-full max-h-[80vh] flex flex-col p-6 text-white shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full max-h-[80vh] flex flex-col p-6 text-white relative">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Clock size={16} className="text-rose-400" /> Saved LoveLife Calculations ({history.length})

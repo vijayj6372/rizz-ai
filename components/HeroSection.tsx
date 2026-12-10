@@ -3,7 +3,8 @@
 import React, { useState, useCallback } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
+  Compass,
+  SlidersHorizontal,
   ArrowRight,
   Copy,
   Check,
@@ -41,9 +42,9 @@ interface ChatScenario {
 const DEMO_SCENARIOS: ChatScenario[] = [
   {
     sender: "Elena",
-    avatar: "👩‍🦰",
+    avatar: "E",
     appBadge: "Hinge Match",
-    incomingText: "I bet you say that to all the girls on here 🙄",
+    incomingText: "I bet you say that to all the girls on here",
     time: "Just now",
     replies: [
       {
@@ -65,7 +66,7 @@ const DEMO_SCENARIOS: ChatScenario[] = [
       {
         id: "r3",
         style: "Flirty",
-        text: "Just the cute ones who look like trouble. So... you're definitely not in the clear 😉",
+        text: "Just the cute ones who look like trouble. So... you're definitely not in the clear.",
         vibe: "Bold & confident",
         confidence: "96% Match Rate",
         badgeType: "accent",
@@ -74,7 +75,7 @@ const DEMO_SCENARIOS: ChatScenario[] = [
   },
   {
     sender: "Maya",
-    avatar: "✨",
+    avatar: "M",
     appBadge: "Tinder Match",
     incomingText: "So what's someone like you doing on a dating app on a Friday night?",
     time: "2m ago",
@@ -107,9 +108,9 @@ const DEMO_SCENARIOS: ChatScenario[] = [
   },
   {
     sender: "Chloe",
-    avatar: "🌸",
+    avatar: "C",
     appBadge: "Bumble Match",
-    incomingText: "Your dog is ridiculously cute. Tell me everything about him 🐶",
+    incomingText: "Your dog is ridiculously cute. Tell me everything about him",
     time: "5m ago",
     replies: [
       {
@@ -263,29 +264,25 @@ export function HeroSection() {
         {/* ── Product Preview Visual ── */}
         <div className="relative max-w-3xl mx-auto">
           {/* Decorative floating stats cards */}
-          <Card variant="elevated" padding="md" className="hidden md:flex absolute -left-12 top-16 items-center gap-3 z-20 animate-fade-in">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-              <Sparkles className="w-5 h-5" aria-hidden="true" />
-            </div>
+          <Card variant="outline" padding="md" className="hidden md:flex absolute -left-12 top-16 items-center gap-3 z-20 bg-white animate-fade-in">
+            <Compass size={20} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
             <div className="text-left">
               <div className="text-xs font-bold text-foreground-subtle uppercase tracking-wider">
                 Match Conversion
               </div>
-              <div className="text-lg font-extrabold text-foreground">
+              <div className="text-lg font-extrabold text-foreground tabular-nums">
                 +3.8x More Dates
               </div>
             </div>
           </Card>
 
-          <Card variant="elevated" padding="md" className="hidden md:flex absolute -right-12 bottom-16 items-center gap-3 z-20 animate-fade-in" style={{ animationDelay: "200ms" }}>
-            <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
-              <Flame className="w-5 h-5 fill-current" aria-hidden="true" />
-            </div>
+          <Card variant="outline" padding="md" className="hidden md:flex absolute -right-12 bottom-16 items-center gap-3 z-20 bg-white animate-fade-in" style={{ animationDelay: "200ms" }}>
+            <Flame size={20} strokeWidth={1.75} className="shrink-0 text-accent" aria-hidden="true" />
             <div className="text-left">
               <div className="text-xs font-bold text-foreground-subtle uppercase tracking-wider">
                 AI Wingman Active
               </div>
-              <div className="text-lg font-extrabold text-foreground">
+              <div className="text-lg font-extrabold text-foreground tabular-nums">
                 98.6% Response Rate
               </div>
             </div>
@@ -350,7 +347,7 @@ export function HeroSection() {
             <div className="text-left mb-3">
               <div className="flex items-center justify-between mb-2.5">
                 <div className="flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-primary" aria-hidden="true" />
+                  <SlidersHorizontal size={16} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
                   <span className="text-xs font-extrabold uppercase tracking-wider text-foreground">
                     AI Wingman Suggestions
                   </span>

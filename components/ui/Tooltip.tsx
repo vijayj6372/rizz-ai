@@ -73,7 +73,7 @@ export function Tooltip({
       {isVisible && (
         <div
           className={cn(
-            "absolute z-tooltip px-3 py-2 text-caption font-medium text-surface bg-foreground rounded-lg shadow-xl whitespace-nowrap animate-in fade-in-0 zoom-in-95 duration-fast",
+            "absolute z-tooltip px-3 py-2 text-caption font-medium text-surface bg-foreground rounded-lg border border-zinc-200 dark:border-zinc-800 whitespace-nowrap animate-in fade-in-0 zoom-in-95 duration-fast",
             positionClasses[position]
           )}
           role="tooltip"

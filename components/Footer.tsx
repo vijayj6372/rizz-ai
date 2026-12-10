@@ -11,9 +11,10 @@ interface FooterProps {
   currentPath?: string;
   variant?: "light" | "dark";
   showInlineNav?: boolean;
+  darkBackground?: string;
 }
 
-export function Footer({ variant = "light" }: FooterProps) {
+export function Footer({ variant = "light", darkBackground }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   const toolColumns = [
@@ -63,8 +64,9 @@ export function Footer({ variant = "light" }: FooterProps) {
       className={`w-full border-t mt-auto ${
         isDark
           ? "bg-[#060726] border-white/10 text-white"
-          : "bg-white/75 backdrop-blur-md border-[#D5DFF8]"
+          : "bg-white border-zinc-200"
       }`}
+      style={isDark && darkBackground ? { background: darkBackground } : undefined}
     >
       <div className="container-default py-16 lg:py-20">
         {/* Main Footer Grid */}
@@ -146,7 +148,9 @@ export function Footer({ variant = "light" }: FooterProps) {
               <Copyright className="w-4 h-4" />
               <span>{currentYear} RizzAI. All rights reserved.</span>
               <span className="hidden sm:inline">•</span>
-              <span className="hidden sm:inline">Made with ❤️ for better connections</span>
+              <span className="hidden sm:inline-flex items-center gap-1.5">
+                Made with <Heart size={13} className="text-[#F66668] fill-[#F66668] shrink-0" aria-hidden="true" /> for better connections
+              </span>
             </div>
 
             {/* Links & Back to Top */}

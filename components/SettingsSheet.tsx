@@ -4,7 +4,7 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useLanguage, LANGUAGES, LanguageCode } from "@/context/LanguageContext";
 import { TRANSLATIONS } from "@/data/translations";
-import { Globe, ChevronRight, Check, X, Search, Sparkles, Shield, Heart } from "lucide-react";
+import { Globe, ChevronRight, Check, X, Search, SlidersHorizontal, Shield, Heart } from "lucide-react";
 import { CountryFlag } from "./CountryFlag";
 
 export interface SettingsSheetProps {
@@ -51,7 +51,7 @@ export function SettingsSheet({
           handleClose();
         }}
         aria-hidden="true"
-        className={`fixed inset-0 bg-black/40 z-[998] transition-opacity duration-300 backdrop-blur-sm ${
+        className={`fixed inset-0 bg-black/40 z-[998] transition-opacity duration-300 ${
           isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       />
@@ -61,18 +61,16 @@ export function SettingsSheet({
         role="dialog"
         aria-modal="true"
         aria-label={t.settings || "Settings"}
-        className={`fixed bottom-0 sm:bottom-auto sm:top-1/2 left-1/2 -translate-x-1/2 z-[999] w-full sm:w-[480px] max-w-[100vw] sm:max-w-[480px] bg-white border border-[var(--border)] rounded-t-3xl sm:rounded-3xl shadow-[0_20px_60px_rgba(25,24,29,0.18)] transition-all duration-300 overflow-hidden ${
+        className={`fixed bottom-0 sm:bottom-auto sm:top-1/2 left-1/2 -translate-x-1/2 z-[999] w-full sm:w-[480px] max-w-[100vw] sm:max-w-[480px] bg-white border border-zinc-200 rounded-t-3xl sm:rounded-2xl transition-all duration-300 overflow-hidden ${
           isOpen
             ? "translate-y-0 sm:-translate-y-1/2 opacity-100 scale-100"
             : "translate-y-full sm:translate-y-[-40%] opacity-0 sm:scale-95 pointer-events-none"
         }`}
       >
         {/* Header */}
-        <div className="px-6 pt-6 pb-4 border-b border-[var(--border)] flex items-center justify-between">
+        <div className="px-6 pt-6 pb-4 border-b border-zinc-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#FFF0F2] flex items-center justify-center text-[#FF5B72]">
-              <Sparkles size={18} />
-            </div>
+            <SlidersHorizontal size={20} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" aria-hidden="true" />
             <div>
               <h3 className="text-[17px] font-extrabold text-[var(--foreground)] m-0">
                 {t.settings || "Preferences & Settings"}
@@ -186,7 +184,7 @@ export function SettingsSheet({
       {/* Modern Language Picker Sub-Modal */}
       {langPickerOpen && (
         <div
-          className="fixed inset-0 z-[1001] bg-black/50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-0 z-[1001] bg-black/50 flex items-center justify-center p-4 animate-in fade-in duration-150"
           onClick={() => {
             setLangPickerOpen(false);
             setSearchQuery("");
@@ -194,14 +192,12 @@ export function SettingsSheet({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[420px] max-h-[85vh] bg-white rounded-3xl p-5 flex flex-col shadow-[0_24px_60px_rgba(0,0,0,0.25)] border border-[var(--border)] overflow-hidden"
+            className="w-full max-w-[420px] max-h-[85vh] bg-white rounded-2xl p-5 flex flex-col border border-zinc-200 overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--border)] mb-3">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 mb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#FFF0F2] flex items-center justify-center text-[#FF5B72]">
-                  <Globe size={18} />
-                </div>
+                <Globe size={20} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" aria-hidden="true" />
                 <div>
                   <h4 className="text-[16px] font-extrabold text-[var(--foreground)] m-0">
                     {t.selectLanguageTitle || "Select Language"}

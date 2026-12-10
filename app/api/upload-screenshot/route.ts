@@ -195,7 +195,7 @@ function normalizeReplies(
       emoji:
         typeof item.emoji === "string" && item.emoji.trim()
           ? item.emoji.trim()
-          : "✨",
+          : tier,
       text: typeof item.text === "string" ? item.text.trim() : "",
     }))
     .filter((item) => item.text.length > 0)

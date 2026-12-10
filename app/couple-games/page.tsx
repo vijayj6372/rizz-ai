@@ -11,7 +11,7 @@ import {
   Rocket,
   Search,
   Skull,
-  Sparkles,
+  SlidersHorizontal,
   Star,
   Wand2,
   Zap,
@@ -202,7 +202,7 @@ export default function CoupleGamesPage() {
         <section className={styles.hero} aria-labelledby="couple-games-title">
           <div className={styles.heroCopy}>
             <p className={styles.heroEyebrow}>
-              <Sparkles size={15} aria-hidden="true" />
+              <SlidersHorizontal size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
               Made for your next date night
             </p>
             <h1 id="couple-games-title" className={styles.heroTitle}>
@@ -228,7 +228,7 @@ export default function CoupleGamesPage() {
           <div className={styles.heroArt} aria-hidden="true">
             <div className={styles.deckCardBack}>
               <span className={styles.cardIndex}>02</span>
-              <Sparkles size={30} />
+              <Wand2 size={28} strokeWidth={1.75} className="shrink-0" />
               <span>Questions<br />for two</span>
             </div>
             <div className={styles.deckCardMiddle}>
@@ -382,12 +382,9 @@ export default function CoupleGamesPage() {
                     style={{ borderTopColor: colors.accent }}
                   >
                     <div className={styles.gameCardTop}>
-                      <span
-                        className={styles.gameIcon}
-                        style={{ backgroundColor: colors.pill, color: colors.text }}
-                        aria-hidden="true"
-                      >
-                        <Icon size={20} />
+                      <span className={styles.gameCategory} style={{ color: colors.text, display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                        <Icon size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                        <span>{game.categoryName}</span>
                       </span>
                       <span
                         className={styles.questionCount}
@@ -396,9 +393,6 @@ export default function CoupleGamesPage() {
                         {game.questionCount} questions
                       </span>
                     </div>
-                    <span className={styles.gameCategory} style={{ color: colors.text }}>
-                      {game.categoryName}
-                    </span>
                     <h3 className={styles.gameTitle}>{game.title}</h3>
                     <p className={styles.gameDescription}>{game.description}</p>
                     <div className={styles.gameCardFooter}>
@@ -437,13 +431,7 @@ export default function CoupleGamesPage() {
                       : undefined
                   }
                 >
-                  <span
-                    className={styles.toolIcon}
-                    style={{ backgroundColor: tool.iconBg, color: tool.iconColor }}
-                    aria-hidden="true"
-                  >
-                    <Icon size={21} />
-                  </span>
+                  <Icon size={18} strokeWidth={1.75} className="shrink-0" style={{ color: tool.iconColor }} aria-hidden="true" />
                   <span className={styles.toolCopy}>
                     <span className={styles.toolTitle}>{tool.label}</span>
                     <span className={styles.toolDescription}>{tool.desc}</span>

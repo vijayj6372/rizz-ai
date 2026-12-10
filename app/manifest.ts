@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "RIZZ AI - Free AI Dating Assistant & Pickup Lines",
     short_name: "Rizz AI",
     description:
-      "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!💕",
+      "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!",
     start_url: "/",
     display: "standalone",
     background_color: "#BCCFFA",

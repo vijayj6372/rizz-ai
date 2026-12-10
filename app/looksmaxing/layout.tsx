@@ -1,51 +1,72 @@
 import type { Metadata } from "next";
+import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-lm-serif",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-lm-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-lm-mono",
+  display: "swap",
+});
+
+const title = "Free Looksmaxing AI Face Analyzer";
+const description =
+  "Get a free face score, feature notes, and practical looksmaxing tips. No account and no payment. Your photo is read in the browser and is not uploaded to be scored.";
 
 export const metadata: Metadata = {
-  title: "Looksmaxing AI & PSL Scale Face Rating App — Free Glow Up Test",
-  description:
-    "AI face rating & attractiveness face test based on the PSL scale. Learn how to looksmax, how to glow up with personalized glow up tips, and test face attractiveness instantly.",
+  title,
+  description,
   keywords: [
-    "looksmaxing rating",
-    "looksmax",
-    "looksmaxing ai",
-    "looksmaxing meaning",
-    "look max",
-    "how to looksmax",
-    "looksmaxing scale app",
-    "looksmaxing scale",
-    "how to glow up",
-    "glow up tips",
-    "how to have a glow up",
-    "how to get a glow up",
-    "tips for glow up",
-    "looksmax ai",
-    "face rating",
+    "free looksmaxing ai",
+    "free face analyzer",
+    "looksmaxing calculator",
+    "ai face rating",
+    "facial symmetry test",
     "face attractiveness test",
-    "attractiveness face test",
-    "looksmaxxed",
+    "facial aesthetics analyzer",
     "looksmaxing",
-    "looksmaxxing",
-    "looksmaxxed app",
-    "looksmaxing app",
-    "looksmaxxing app",
-    "free looksmaxxed app",
-    "free looksmaxing app",
-    "free looksmaxxing app",
-    "umax",
+    "looksmaxing scale",
+    "how to looksmax",
+    "glow up tips",
+    "face rating",
     "psl scale",
-    "ai face rater",
-    "psl scale test",
-    "psl rating test",
-    "psl rating scale",
   ],
   alternates: {
     canonical: "https://www.rizzai.space/looksmaxing",
   },
   openGraph: {
-    title: "Looksmaxing AI & PSL Scale Face Rating App | Rizz AI",
-    description:
-      "Rate facial attractiveness, discover your PSL scale score, and get instant glow up tips with free Looksmaxing AI.",
+    title: "Free Looksmaxing AI Face Analyzer | Rizz AI",
+    description,
     url: "https://www.rizzai.space/looksmaxing",
+    siteName: "Rizz AI",
+    type: "website",
+    images: [
+      {
+        url: "/images/looksmax-hero.jpg",
+        width: 1024,
+        height: 1024,
+        alt: "Rizz AI looksmaxing face analyzer",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free Looksmaxing AI Face Analyzer | Rizz AI",
+    description,
+    images: ["/images/looksmax-hero.jpg"],
   },
 };
 
@@ -54,5 +75,12 @@ export default function LooksmaxingLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <div
+      className={`${cormorant.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
+      style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif" }}
+    >
+      {children}
+    </div>
+  );
 }

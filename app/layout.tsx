@@ -565,7 +565,7 @@ export const metadata: Metadata = {
     template: "%s | Rizz AI (www.rizzai.space)",
   },
   description:
-    "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!💕",
+    "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!",
   keywords: seoKeywords,
   authors: [{ name: "Rizz AI Team", url: "https://www.rizzai.space" }],
   creator: "Rizz AI",
@@ -592,7 +592,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "RIZZ AI - Free AI Dating Assistant & Pickup Lines",
     description:
-      "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!💕",
+      "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!",
     url: "https://www.rizzai.space",
     siteName: "Rizz AI",
     locale: "en_US",
@@ -610,7 +610,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "RIZZ AI - Free AI Dating Assistant & Pickup Lines",
     description:
-      "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!💕",
+      "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!",
     creator: "@Vijay_Jadav_7",
     images: ["/icon.png"],
   },
@@ -631,6 +631,7 @@ export const metadata: Metadata = {
   },
   other: {
     "google-site-verification": "Dc3uCozuXOMGTsKUWOyzpX2VokIgnkfoSKsfRmg9I1U",
+    "business-profile-verification": "N8bc8LF4xJGszVsFThrPBSGogsul57yemAEfhtH9iFg",
     "apple-mobile-web-app-capable": "yes",
     "apple-mobile-web-app-status-bar-style": "default",
     "apple-mobile-web-app-title": "Rizz AI",
@@ -666,7 +667,7 @@ const websiteSchema = {
   ],
   url: "https://www.rizzai.space",
   description:
-    "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!💕",
+    "Generate the best pickup lines with Rizz AI — your free AI-powered flirting tool for Tinder, Bumble, and more. Rizz AI delivers smooth, flirty lines that work!",
 };
 
 const softwareAppSchema = {

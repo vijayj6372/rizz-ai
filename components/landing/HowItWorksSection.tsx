@@ -1,10 +1,6 @@
-"use client";
-
 import React from "react";
-import { ArrowRight, Sparkles, Shield, Zap, CheckCircle } from "lucide-react";
+import { ArrowRight, Compass, SlidersHorizontal, Shield, Zap, CheckCircle, Wand2 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
 import Link from "next/link";
 
 const steps = [
@@ -12,9 +8,10 @@ const steps = [
     number: "01",
     title: "Pick your tool",
     description: "Choose from Chat Assistant, Looksmaxing AI, Couple Games, or 10+ free tools — all on one platform.",
-    icon: Sparkles,
+    icon: Compass,
     href: "/upload-screenshot",
-    color: "primary",
+    action: "Try AI Wingman",
+    iconColor: "text-[#e55053]",
   },
   {
     number: "02",
@@ -22,7 +19,8 @@ const steps = [
     description: "Upload a screenshot, paste a conversation, share a bio, or snap a selfie. No typing required.",
     icon: Zap,
     href: "/looksmaxing",
-    color: "accent",
+    action: "Try Looksmaxing",
+    iconColor: "text-[#0874de]",
   },
   {
     number: "03",
@@ -30,7 +28,8 @@ const steps = [
     description: "AI generates personalized replies, facial analysis, or game content in under a second — fully in-browser.",
     icon: CheckCircle,
     href: "/couple-games",
-    color: "success",
+    action: "Play Couple Games",
+    iconColor: "text-[#24855e]",
   },
   {
     number: "04",
@@ -38,7 +37,8 @@ const steps = [
     description: "Use the reply immediately, play a game with your partner, or save insights for later. Zero friction.",
     icon: ArrowRight,
     href: "/fun-features",
-    color: "secondary",
+    action: "Explore free tools",
+    iconColor: "text-zinc-700",
   },
 ];
 
@@ -47,105 +47,101 @@ const principles = [
     icon: Shield,
     title: "100% Private",
     description: "Everything runs in your browser. No servers see your chats, photos, or data. Ever.",
-    color: "primary",
+    iconColor: "text-[#e55053]",
   },
   {
     icon: Zap,
     title: "Instant & Free",
     description: "No waiting, no paywalls, no login. Open the tool and start getting results immediately.",
-    color: "accent",
+    iconColor: "text-[#0874de]",
   },
   {
-    icon: Sparkles,
+    icon: Wand2,
     title: "Always Improving",
     description: "New tools monthly. Better models weekly. Your feedback shapes what we build next.",
-    color: "success",
+    iconColor: "text-[#24855e]",
   },
 ];
 
 export function HowItWorksSection() {
   return (
-    <section className="py-20 lg:py-28 bg-white/55 backdrop-blur-sm border-y border-[#D5DFF8]/70">
-      <div className="container-default">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-heading-lg lg:text-heading-xl font-extrabold text-foreground mb-4">
+    <section
+      aria-labelledby="how-it-works-title"
+      className="relative overflow-hidden border-y border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 py-20 sm:py-24 lg:py-28"
+    >
+      <div className="container-default relative z-10">
+        <div className="mx-auto mb-12 max-w-2xl text-center sm:mb-14">
+          <span className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#c92f43]">
+            <SlidersHorizontal size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+            How it works
+          </span>
+          <h2
+            id="how-it-works-title"
+            className="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]"
+          >
             Four steps to better dating
           </h2>
-          <p className="text-body-lg text-foreground-muted leading-relaxed">
+          <p className="text-base leading-relaxed text-foreground-muted sm:text-lg">
             No complex setup. No learning curve. Just open, input, and go.
           </p>
         </div>
 
-        {/* Steps Timeline */}
-        <div className="relative max-w-4xl mx-auto mb-20">
-          {/* Connecting Line */}
-          <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-accent to-success -translate-x-1/2" aria-hidden="true" />
-
-          <div className="space-y-12">
-            {steps.map((step, index) => (
-              <div
-                key={step.number}
-                className={`relative flex items-start gap-8 ${index % 2 === 0 ? "lg:flex-row" : "lg:flex-row-reverse"}`}
-              >
-                {/* Step Card */}
-                <Card
-                  variant="interactive"
-                  padding="lg"
-                  className={`lg:w-1/2 relative z-10 group ${index % 2 === 0 ? "lg:pr-12" : "lg:pl-12"}`}
-                >
-                  <div className="flex items-start gap-4">
-                    {/* Number & Icon */}
-                    <div className="flex-shrink-0">
-                      <div className="relative">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-accent)] flex items-center justify-center text-primary-foreground font-bold text-xl">
-                          {step.number}
-                        </div>
-                        <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-[var(--color-bg-background)] flex items-center justify-center border border-border">
-                          <step.icon className={`w-5 h-5 text-${step.color}`} aria-hidden="true" />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div>
-                      <h3 className="text-heading-md font-extrabold text-foreground mb-2">{step.title}</h3>
-                      <p className="text-body-md text-foreground-muted leading-relaxed mb-4">{step.description}</p>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        rightIcon={<ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />}
-                        asChild
-                      >
-                        <Link href={step.href}>Try {step.title.split(" ")[1]} →</Link>
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-
-                {/* Connector Dot (mobile) */}
-                <div className="hidden lg:block absolute left-1/2 top-10 w-4 h-4 rounded-full bg-primary border-4 border-background -translate-x-1/2 z-20" aria-hidden="true" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {steps.map((step) => (
+            <Card
+              key={step.number}
+              padding="none"
+              className="group flex h-full flex-col rounded-2xl border-zinc-200 dark:border-zinc-800 bg-white p-5 transition-colors duration-200 hover:border-zinc-400 sm:p-6"
+            >
+              <div className="mb-5 flex items-center justify-between">
+                <span className="text-xs font-extrabold tracking-[0.12em] tabular-nums text-zinc-500">
+                  STEP {step.number}
+                </span>
+                <step.icon size={20} strokeWidth={1.75} className={`shrink-0 ${step.iconColor}`} aria-hidden="true" />
               </div>
-            ))}
-          </div>
+              <h3 className="mb-2 text-lg font-extrabold tracking-tight text-foreground">
+                {step.title}
+              </h3>
+              <p className="text-sm leading-6 text-foreground-muted">
+                {step.description}
+              </p>
+              <Link
+                href={step.href}
+                className="group/link mt-auto inline-flex min-h-11 w-fit items-center gap-2 pt-5 text-sm font-bold text-[#d94450] transition-colors hover:text-[#b92f3b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f66668] focus-visible:ring-offset-4"
+              >
+                {step.action}
+                <ArrowRight
+                  size={16}
+                  strokeWidth={1.75}
+                  className="shrink-0 transition-transform duration-200 group-hover/link:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </Card>
+          ))}
         </div>
 
-        {/* Core Principles */}
-        <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <div className="mt-14 border-t border-zinc-200 dark:border-zinc-800 pt-10 sm:mt-16 sm:pt-12">
+          <p className="mb-6 text-center text-xs font-bold uppercase tracking-[0.16em] text-zinc-500">
+            Built for less friction
+          </p>
+          <div className="grid gap-4 md:grid-cols-3">
           {principles.map((principle) => (
             <Card
               key={principle.title}
-              variant="default"
-              padding="lg"
-              className="text-center group"
+              padding="none"
+              className="flex flex-col gap-1.5 rounded-2xl border-zinc-200 dark:border-zinc-800 bg-white p-5 transition-colors duration-200 hover:border-zinc-400 sm:p-6"
             >
-              <div className="w-14 h-14 rounded-2xl bg-[var(--color-bg-background-alt)] flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform duration-normal">
-                <principle.icon className={`w-7 h-7 text-${principle.color}`} aria-hidden="true" />
-              </div>
-              <h3 className="text-heading-sm font-extrabold text-foreground mb-2">{principle.title}</h3>
-              <p className="text-body-md text-foreground-muted leading-relaxed">{principle.description}</p>
+              <h3 className="inline-flex items-center gap-2 text-base font-extrabold text-foreground tracking-tight">
+                <principle.icon size={18} strokeWidth={1.75} className={`shrink-0 ${principle.iconColor}`} aria-hidden="true" />
+                <span>{principle.title}</span>
+              </h3>
+              <p className="text-sm leading-6 text-foreground-muted">
+                {principle.description}
+              </p>
             </Card>
           ))}
+          </div>
         </div>
       </div>
     </section>

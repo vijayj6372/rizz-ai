@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, Copy, Check, Send, Flame, Zap, Shield, Heart, ArrowRight } from "lucide-react";
+import { Cpu, SlidersHorizontal, Copy, Check, Send, Flame, Zap, Shield, ArrowRight } from "lucide-react";
 import { playClickSound } from "@/lib/sound";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -11,7 +11,6 @@ interface ReplyOption {
   id: string;
   tone: string;
   badge: string;
-  emoji: string;
   text: string;
   color: string;
   badgeVariant: "primary" | "secondary" | "accent" | "success" | "warning" | "destructive" | "outline";
@@ -22,7 +21,6 @@ const REPLIES: ReplyOption[] = [
     id: "smooth",
     tone: "Smooth & Charming",
     badge: "Most Popular",
-    emoji: "🍸",
     text: "Let's put it this way: I make a mean homemade pasta, but you have to promise to bring the wine.",
     color: "primary",
     badgeVariant: "primary",
@@ -31,7 +29,6 @@ const REPLIES: ReplyOption[] = [
     id: "witty",
     tone: "Playful & Witty",
     badge: "High Tease",
-    emoji: "😏",
     text: "I only burn things when I'm distracted by someone cute. So tonight's dinner might be in danger.",
     color: "secondary",
     badgeVariant: "secondary",
@@ -40,7 +37,6 @@ const REPLIES: ReplyOption[] = [
     id: "bold",
     tone: "Bold & Flirty",
     badge: "Direct Spark",
-    emoji: "🔥",
     text: "Come over and test me. Worst case, we burn the food and order takeout with a great story.",
     color: "accent",
     badgeVariant: "accent",
@@ -78,7 +74,7 @@ export function HeroChatPreview() {
       <div className="bg-background-alt px-4 py-3 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-primary-foreground font-bold text-[15px] shadow-sm">
+            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-[15px]">
               C
             </div>
             <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success border-2 border-surface" aria-label="Online" />
@@ -97,7 +93,7 @@ export function HeroChatPreview() {
         </div>
 
         <Badge variant="primary" className="gap-1.5">
-          <Sparkles className="w-3 h-3" />
+          <Cpu size={14} strokeWidth={1.75} className="shrink-0" />
           <span className="text-xs font-bold">AI Active</span>
         </Badge>
       </div>
@@ -106,12 +102,12 @@ export function HeroChatPreview() {
       <div className="p-4 sm:p-5 bg-background/50 flex flex-col gap-3 min-h-[170px]">
         {/* Match Message */}
         <div className="flex items-start gap-2.5 max-w-[85%]">
-          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[12px] font-bold shrink-0 mt-0.5">
+          <div className="w-7 h-7 rounded-full bg-zinc-100 border border-zinc-200 text-foreground flex items-center justify-center text-[12px] font-bold shrink-0 mt-0.5">
             C
           </div>
           <Card variant="default" padding="sm" className="flex-1">
             <p className="text-[13.5px] text-foreground m-0 leading-relaxed font-medium">
-              Honestly, your bio made me laugh out loud 😂 but do you actually cook or is that just for the profile photos?
+              Honestly, your bio made me laugh out loud, but do you actually cook or is that just for the profile photos?
             </p>
             <span className="text-[10px] text-foreground-muted block mt-1 text-right">2:14 PM</span>
           </Card>
@@ -120,7 +116,7 @@ export function HeroChatPreview() {
         {/* Sent message if user clicked insert */}
         {sentMessage && (
           <div className="flex items-end justify-end gap-2 max-w-[90%] ml-auto animate-in fade-in slide-in-from-bottom-2 duration-200">
-            <Card variant="default" padding="sm" className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground">
+            <Card variant="default" padding="sm" className="bg-primary text-primary-foreground">
               <p className="text-[13.5px] m-0 leading-relaxed font-medium">
                 {sentMessage}
               </p>
@@ -131,8 +127,8 @@ export function HeroChatPreview() {
 
         {/* AI Analyzing Status Indicator */}
         {!sentMessage && (
-          <Card variant="default" padding="xs" className="bg-primary/5 border-primary/20 text-primary self-start animate-pulse flex items-center gap-2">
-            <Sparkles className="w-4 h-4" />
+          <Card variant="default" padding="xs" className="bg-surface border-zinc-200 text-primary self-start flex items-center gap-2">
+            <SlidersHorizontal size={16} strokeWidth={1.75} className="shrink-0" />
             <span className="text-[11px] font-semibold">RizzAI identified opening • 3 high-impact replies ready</span>
           </Card>
         )}
@@ -174,7 +170,6 @@ export function HeroChatPreview() {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[14px]">{reply.emoji}</span>
                     <span className="text-[12px] font-bold text-foreground">
                       {reply.tone}
                     </span>

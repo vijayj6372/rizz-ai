@@ -1,8 +1,6 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Award, Eye, ShieldCheck, TrendingUp, CheckCircle2 } from "lucide-react";
+import { Compass, Scissors, ArrowRight, TrendingUp, CheckCircle2 } from "lucide-react";
 
 export function HomeLooksmaxingSection() {
   const metrics = [
@@ -13,12 +11,12 @@ export function HomeLooksmaxingSection() {
   ];
 
   return (
-    <section className="w-full bg-white rounded-3xl p-6 sm:p-10 border border-[var(--border)] shadow-[0_4px_24px_rgba(25,24,29,0.04)]">
+    <section className="w-full bg-white rounded-2xl p-6 sm:p-10 border border-zinc-200">
       <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
         {/* Left Column */}
         <div className="flex-1 max-w-[500px]">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4F0FF] text-[#A18BFF] text-[12px] font-bold uppercase tracking-wider mb-4 border border-[#E9E3FF]">
-            <Sparkles size={14} />
+          <div className="inline-flex items-center gap-2 text-[#FF5B72] text-[12px] font-bold uppercase tracking-wider mb-3">
+            <Compass size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             <span>Science-Backed Aesthetics</span>
           </div>
 
@@ -48,7 +46,7 @@ export function HomeLooksmaxingSection() {
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/looksmaxing"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#FF5B72] to-[#FF4565] text-white text-[14px] font-bold shadow-md shadow-[#FF5B72]/30 hover:shadow-lg transition-all text-decoration-none"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FF5B72] hover:bg-[#e84b62] text-white text-[14px] font-bold transition-colors text-decoration-none"
             >
               <span>Scan Face Free</span>
               <ArrowRight size={15} />
@@ -66,7 +64,7 @@ export function HomeLooksmaxingSection() {
 
         {/* Right Column: Visual Dashboard Card */}
         <div className="w-full lg:w-[480px]">
-          <div className="bg-[var(--background)] rounded-2xl p-6 sm:p-7 border border-[var(--border)] shadow-sm">
+          <div className="bg-[var(--background)] rounded-2xl p-6 sm:p-7 border border-zinc-200">
             {/* Header with Score */}
             <div className="flex items-center justify-between pb-4 border-b border-[var(--border)] mb-5">
               <div>
@@ -107,9 +105,9 @@ export function HomeLooksmaxingSection() {
             </div>
 
             {/* Grooming Priority Banner */}
-            <div className="p-3.5 rounded-xl bg-white border border-[var(--border)] flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-white border border-zinc-200 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <span className="text-[16px]">✂️</span>
+                <Scissors size={16} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" aria-hidden="true" />
                 <div>
                   <span className="text-[11px] font-extrabold text-[#FF5B72] uppercase tracking-wider block">
                     Priority #1 Recommendation

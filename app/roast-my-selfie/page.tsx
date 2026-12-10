@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import Image from "next/image";
-import { Camera, Upload, RefreshCw, Copy, MessageSquare, Flame } from "lucide-react";
+import { Camera, RefreshCw, Copy, MessageSquare, Flame, Users } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { CopiedToast } from "@/components/CopiedToast";
 import { HeaderTitle } from "@/components/HeaderTitle";
@@ -25,7 +25,7 @@ const GLOW_UP_TIPS = [
 
 const MODES = [
   { id: "mild" as RoastMode, label: "Mild", color: "#F59E0B", shadow: "#D97706" },
-  { id: "savage" as RoastMode, label: "🔥 Savage", color: "#FF5A36", shadow: "#C83C1C" },
+  { id: "savage" as RoastMode, label: "Savage", color: "#FF5A36", shadow: "#C83C1C" },
   { id: "brutal" as RoastMode, label: "Brutal", color: "#8B5CF6", shadow: "#6D28D9" }
 ];
 
@@ -371,8 +371,9 @@ export default function RoastMySelfiePage() {
                   We will not hold back.
                 </span>
               </div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(255, 255, 255, 0.3)" }}>
-                👥 256 unique roasts ready
+              <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(255, 255, 255, 0.3)", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <Users size={12} className="shrink-0" aria-hidden="true" />
+                256 unique roasts ready
               </span>
             </div>
           </div>
@@ -402,8 +403,9 @@ export default function RoastMySelfiePage() {
                   <Flame size={11} fill={activeModeDetails.color} stroke={activeModeDetails.color} />
                   {selectedMode.toUpperCase()} MODE
                 </div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.3)" }}>
-                  👥 1,935 roasted today
+                <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.3)", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <Users size={12} className="shrink-0" aria-hidden="true" />
+                  1,935 roasted today
                 </span>
               </div>
 

@@ -1,7 +1,5 @@
-"use client";
-
 import React from "react";
-import { Star, Users, MessageSquare, Heart, Shield, Zap, Award, TrendingUp } from "lucide-react";
+import { Star, Users, MessageSquare, Heart, TrendingUp, Award } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 
@@ -70,15 +68,15 @@ export function SocialProofSection() {
           {stats.map((stat, index) => (
             <Card
               key={stat.label}
-              variant="interactive"
+              variant="outline"
               padding="lg"
-              className="text-center group"
+              className="text-center border-zinc-200 dark:border-zinc-800"
               role="listitem"
             >
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[var(--color-bg-background-alt)] mb-4 group-hover:scale-105 transition-transform duration-normal">
-                <stat.icon className={`w-7 h-7 text-${stat.color}`} aria-hidden="true" />
+              <div className="inline-flex items-center justify-center gap-2 mb-1">
+                <stat.icon size={20} strokeWidth={1.75} className={`shrink-0 text-${stat.color}`} aria-hidden="true" />
+                <span className="text-display-md font-extrabold text-foreground tabular-nums">{stat.value}</span>
               </div>
-              <div className="text-display-md font-extrabold text-foreground mb-1">{stat.value}</div>
               <div className="text-body-sm text-foreground-muted font-medium">{stat.label}</div>
             </Card>
           ))}
@@ -113,7 +111,7 @@ export function SocialProofSection() {
 
                 {/* Author */}
                 <div className="flex items-center gap-3 pt-4 border-t border-border">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold text-sm flex-shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm flex-shrink-0">
                     {testimonial.avatar}
                   </div>
                   <div className="min-w-0">

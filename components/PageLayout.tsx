@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -28,6 +26,10 @@ interface PageLayoutProps {
   narrow?: boolean;
   /** Variant for compatibility */
   variant?: "light" | "dark";
+  /** Light pages can use the brand gradient, warm paper, or plain white */
+  surface?: "brand" | "paper" | "plain";
+  /** Optional page-specific background for dark tools */
+  darkBackground?: string;
 }
 
 export function PageLayout({
@@ -43,6 +45,8 @@ export function PageLayout({
   fullWidth = false,
   narrow = false,
   variant = "light",
+  surface = "brand",
+  darkBackground,
 }: PageLayoutProps) {
   const isDark = variant === "dark";
   const containerClass = fullWidth
@@ -54,14 +58,22 @@ export function PageLayout({
   return (
     <div
       className={`min-h-screen flex flex-col antialiased ${
-        isDark ? "text-white" : "plug-gradient-bg text-[var(--foreground)]"
+        isDark
+          ? "text-white"
+          : surface === "paper"
+            ? "bg-[#f6f5f2] text-zinc-900"
+            : surface === "plain"
+              ? "bg-white text-zinc-950"
+              : "plug-gradient-bg text-[var(--foreground)]"
       }`}
       style={
         isDark
-          ? {
+          ? ({
+              "--color-foreground": "#FAFAFA",
               background:
+                darkBackground ??
                 "linear-gradient(180deg, #060726 0%, #0E133D 52%, #181C58 100%)",
-            }
+            } as React.CSSProperties)
           : undefined
       }
     >
@@ -129,7 +141,7 @@ export function PageLayout({
       </main>
 
       {/* Universal Footer */}
-      <Footer variant={variant} />
+      <Footer variant={variant} darkBackground={darkBackground} />
     </div>
   );
 }

@@ -18,7 +18,6 @@ import {
   RefreshCw,
   Share2,
   ShieldCheck,
-  Sparkles,
   Star,
   Sun,
   User,
@@ -533,7 +532,7 @@ export default function LoveTestPage() {
 
               <div className={styles.composerActions}>
                 <button type="submit" className={styles.primaryBtn}>
-                  <Sparkles size={18} aria-hidden="true" />
+                  <Compass size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                   Reveal Compatibility Dossier
                 </button>
 
@@ -899,7 +898,7 @@ export default function LoveTestPage() {
 
                   <div className={styles.sparkItem}>
                     <div className={styles.sparkMeta}>
-                      <Sparkles size={14} aria-hidden="true" />
+                      <Flame size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                       First Spark Setting
                     </div>
                     <h4 className={styles.sparkTitle}>{resultData.firstMeeting.title}</h4>

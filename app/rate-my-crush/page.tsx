@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useEffect } from "react";
-import { Heart, RefreshCw, Copy, Sparkles, MessageSquare, Download, Share2, AlertCircle } from "lucide-react";
+import React, { useState, useRef } from "react";
+import Image from "next/image";
+import { Heart, RefreshCw, Copy, SlidersHorizontal, Cpu, MessageSquare, Download, Share2, Lock, RotateCcw, ShieldCheck, Users, Zap } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { CopiedToast } from "@/components/CopiedToast";
-import { HeaderTitle } from "@/components/HeaderTitle";
 import { useLanguage } from "@/context/LanguageContext";
 import { TRANSLATIONS } from "@/data/translations";
 import { CRUSH_COMMENTS } from "@/data/crushAnalysisData";
@@ -14,12 +14,12 @@ function getRandomItem<T>(arr: T[]): T {
 }
 
 const BADGES = [
-  "Solid 5 Energy 🐝",
-  "Top Tier Rizz 👑",
-  "Wife Material 💍",
-  "Husband Material 🥂",
-  "Dangerous Vibe ⚡",
-  "Pure Gold ✨"
+  "Solid 5 Energy",
+  "Top Tier Rizz",
+  "Wife Material",
+  "Husband Material",
+  "Dangerous Vibe",
+  "Pure Gold"
 ];
 
 const RECOMMENDATIONS = [
@@ -55,7 +55,7 @@ export default function RateMyCrushPage() {
 
   // Result parameters
   const [score, setScore] = useState<number>(7.7);
-  const [badge, setBadge] = useState<string>("Wife Material 💍");
+  const [badge, setBadge] = useState<string>("Wife Material");
   const [datingPotential, setDatingPotential] = useState<number>(70);
   const [verdict, setVerdict] = useState<string>("GO FOR IT");
   const [verdictDesc, setVerdictDesc] = useState<string>("High potential. They are definitely interested.");
@@ -128,9 +128,9 @@ export default function RateMyCrushPage() {
     const textToCopy = `Rizz AI Crush Rating: ${score}/10 | Potential: ${datingPotential}%\nRecommendation: ${verdict} - ${verdictDesc}\n"${comment}"`;
     try {
       navigator.clipboard.writeText(textToCopy);
-      showToast("✅ Scorecard verdict copied!");
+      showToast("Scorecard verdict copied!");
     } catch {
-      showToast("❌ Failed to copy to clipboard.");
+      showToast("Failed to copy to clipboard.");
     }
   };
 
@@ -151,7 +151,7 @@ export default function RateMyCrushPage() {
   const downloadCardImage = async () => {
     if (!cardRef.current) return;
     try {
-      showToast("⏳ Generating scorecard...");
+      showToast("Generating scorecard...");
       const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
@@ -164,10 +164,10 @@ export default function RateMyCrushPage() {
       link.download = `rizz-ai-crush-card.png`;
       link.href = dataUrl;
       link.click();
-      showToast("✅ Card saved successfully!");
+      showToast("Card saved successfully!");
     } catch (err) {
       console.error("Export error:", err);
-      showToast("❌ Failed to save scorecard image.");
+      showToast("Failed to save scorecard image.");
     }
   };
 
@@ -445,9 +445,12 @@ export default function RateMyCrushPage() {
             >
               {imagePreview ? (
                 <>
-                  <img
+                  <Image
                     src={imagePreview}
                     alt="Crush photo preview"
+                    width={400}
+                    height={400}
+                    unoptimized
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                   <div
@@ -516,10 +519,16 @@ export default function RateMyCrushPage() {
             </button>
 
             {/* Safety metrics footer */}
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "0 8px", marginTop: "auto", opacity: 0.35 }}>
-              <span style={{ fontSize: 10, fontWeight: 800, color: "#fff", letterSpacing: 0.5 }}>🔒 PRIVATE PROCESSING</span>
-              <span style={{ fontSize: 10, fontWeight: 800, color: "#fff", letterSpacing: 0.5 }}>⚡ INSTANT RUN</span>
-              <span style={{ fontSize: 10, fontWeight: 800, color: "#fff", letterSpacing: 0.5 }}>✨ SECURE SSL</span>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "0 8px", marginTop: "auto", opacity: 0.45 }}>
+              <span style={{ fontSize: 10, fontWeight: 800, color: "#fff", letterSpacing: 0.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <Lock size={11} aria-hidden="true" /> PRIVATE PROCESSING
+              </span>
+              <span style={{ fontSize: 10, fontWeight: 800, color: "#fff", letterSpacing: 0.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <Zap size={11} aria-hidden="true" /> INSTANT RUN
+              </span>
+              <span style={{ fontSize: 10, fontWeight: 800, color: "#fff", letterSpacing: 0.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <ShieldCheck size={11} aria-hidden="true" /> SECURE SSL
+              </span>
             </div>
           </div>
         ) : (
@@ -549,7 +558,7 @@ export default function RateMyCrushPage() {
                     RIZZAI.SPACE
                   </span>
                   <span style={{ fontSize: 9, fontWeight: 900, color: "#D946EF", display: "flex", alignItems: "center", gap: 4 }}>
-                    <Sparkles size={10} /> CRUSH RATER
+                    <Cpu size={10} strokeWidth={1.75} className="shrink-0" /> CRUSH RATER
                   </span>
                 </div>
 
@@ -566,10 +575,13 @@ export default function RateMyCrushPage() {
                   }}
                 >
                   {imagePreview && (
-                    <img
+                    <Image
                       src={imagePreview}
                       alt="Crush profile display"
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                      fill
+                      unoptimized
+                      sizes="400px"
+                      style={{ objectFit: "cover" }}
                     />
                   )}
 
@@ -686,11 +698,16 @@ export default function RateMyCrushPage() {
                     cursor: "pointer",
                     boxShadow: "0 6px 20px rgba(217, 70, 239, 0.25)",
                     transition: "transform 0.15s, opacity 0.15s",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
                   onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                 >
-                  🔁 Rate Another Crush
+                  <RotateCcw size={15} aria-hidden="true" />
+                  Rate Another Crush
                 </button>
 
                 <div style={{ display: "flex", flexDirection: "row", gap: 10 }}>
@@ -806,7 +823,7 @@ export default function RateMyCrushPage() {
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8, borderBottom: "1px solid rgba(255,255,255,0.05)", paddingBottom: 10 }}>
-                  <Sparkles size={15} color="#D946EF" />
+                  <SlidersHorizontal size={15} strokeWidth={1.75} className="shrink-0" color="#D946EF" />
                   <h4 style={{ fontSize: 14, fontWeight: 900, color: "#FFFFFF", margin: 0, letterSpacing: 0.8, textTransform: "uppercase" }}>
                     CRUSH ATTRACTIVENESS breakdown
                   </h4>
@@ -870,7 +887,7 @@ export default function RateMyCrushPage() {
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(comment);
-                      showToast("✅ Critique copied!");
+                      showToast("Critique copied!");
                     }}
                     style={{
                       border: "1.5px solid rgba(255,255,255,0.1)",
@@ -901,7 +918,7 @@ export default function RateMyCrushPage() {
 
               {/* Rating counter details */}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, opacity: 0.35, marginTop: 4 }}>
-                <span style={{ fontSize: 12 }}>👥</span>
+                <Users size={12} color="#fff" aria-hidden="true" />
                 <span style={{ fontSize: 10.5, fontWeight: 800, color: "#fff", letterSpacing: 0.5 }}>
                   3,124 PEOPLE RATED THEIR CRUSHES TODAY
                 </span>

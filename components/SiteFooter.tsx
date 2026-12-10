@@ -2,13 +2,12 @@
 
 import React from "react";
 import Link from "next/link";
-import { Flame, Heart, Globe, ArrowUp, Sparkles, Zap, Shield, MessageSquare, Users, Gamepad2 } from "lucide-react";
+import { Flame, Heart, Globe, ArrowUp, Award, Shield, Zap, MessageSquare, Users, Gamepad2 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { TRANSLATIONS } from "@/data/translations";
 import { playClickSound } from "@/lib/sound";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
 
 interface SiteFooterProps {
   onOpenSettings?: () => void;
@@ -25,7 +24,7 @@ export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
 
   const tools = [
     { icon: MessageSquare, label: "Chat Assistant", href: "/upload-screenshot", color: "primary" },
-    { icon: Sparkles, label: "Looksmaxing", href: "/looksmaxing", color: "accent" },
+    { icon: Award, label: "Looksmaxing", href: "/looksmaxing", color: "accent" },
     { icon: Users, label: "Couple Games", href: "/couple-games", color: "secondary" },
     { icon: Heart, label: "Pickup Lines", href: "/pickup-line", color: "destructive" },
     { icon: Flame, label: "Love Test", href: "/lovetest", color: "secondary" },
@@ -62,10 +61,8 @@ export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
         <div className="grid grid-cols-2 lg:grid-cols-6 gap-8 lg:gap-12 mb-16">
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-6">
-            <Link href="/" className="flex items-center gap-3" aria-label="RizzAI Home">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                <Sparkles className="w-6 h-6 text-primary-foreground" />
-              </div>
+            <Link href="/" className="inline-flex items-center gap-2" aria-label="RizzAI Home">
+              <Flame size={22} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
               <span className="text-heading-lg font-extrabold text-foreground">RizzAI</span>
             </Link>
 
@@ -209,7 +206,7 @@ export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
         {/* Bottom Bar: Copyright & Back to Top */}
         <div className="border-t border-border pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-body-sm text-foreground-muted">
           <div>
-            © {new Date().getFullYear()} RizzAI (rizzai.space). All rights reserved.
+            &copy; {new Date().getFullYear()} RizzAI (rizzai.space). All rights reserved.
           </div>
 
           <div className="flex items-center gap-4">
