@@ -631,7 +631,7 @@ export const metadata: Metadata = {
   },
   other: {
     "google-site-verification": "Dc3uCozuXOMGTsKUWOyzpX2VokIgnkfoSKsfRmg9I1U",
-    "business-profile-verification": "N8bc8LF4xJGszVsFThrPBSGogsul57yemAEfhtH9iFg",
+    "business-profile-verification": "kg1W5Nq1DbEyzUfbvUHqw238ux_5z_h8AQpJMkWQJuo",
     "apple-mobile-web-app-capable": "yes",
     "apple-mobile-web-app-status-bar-style": "default",
     "apple-mobile-web-app-title": "Rizz AI",
