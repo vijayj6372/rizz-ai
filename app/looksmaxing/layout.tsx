@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/looksmax-hero.jpg",
+        url: "/images/rizz-looksmax-hero.png",
         width: 1024,
         height: 1024,
         alt: "Rizz AI looksmaxing face analyzer",
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Free Looksmaxing AI Face Analyzer | Rizz AI",
     description,
-    images: ["/images/looksmax-hero.jpg"],
+    images: ["/images/rizz-looksmax-hero.png"],
   },
 };
 

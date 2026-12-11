@@ -17,7 +17,8 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { BackIconButton } from "@/components/BackIconButton";
+import { Navbar } from "@/components/Navbar";
+import { SettingsSheet } from "@/components/SettingsSheet";
 import {
   coupleGames,
   gameCategoryLabels,
@@ -138,6 +139,7 @@ export default function CoupleGamesPage() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<"all" | "favs" | GameCategory>("all");
   const [favSlugs, setFavSlugs] = useState<string[]>([]);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -177,26 +179,9 @@ export default function CoupleGamesPage() {
   }, [activeCategory, favSlugs, search]);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <div className={styles.brandGroup}>
-            <BackIconButton fallbackHref="/" variant="light" />
-            <Link href="/" className={styles.brand}>
-              <span className={styles.brandMark} aria-hidden="true">
-                <Zap size={19} fill="currentColor" />
-              </span>
-              <span>
-                Rizz<span className={styles.brandAccent}>AI</span> Games
-              </span>
-            </Link>
-          </div>
-          <div className={styles.headerStats} aria-label="Game collection size">
-            <span>{coupleGames.length} games</span>
-            <span>{totalQuestions.toLocaleString()} questions</span>
-          </div>
-        </div>
-      </header>
+    <>
+      <div className={styles.page}>
+        <Navbar onOpenSettings={() => setSheetOpen(true)} />
 
       <main className={styles.main}>
         <section className={styles.hero} aria-labelledby="couple-games-title">
@@ -467,6 +452,9 @@ export default function CoupleGamesPage() {
         </div>
       </footer>
 
-    </div>
+      </div>
+
+      <SettingsSheet isOpen={sheetOpen} onCloseAction={() => setSheetOpen(false)} />
+    </>
   );
 }

@@ -14,6 +14,7 @@ export interface FaceData {
   eyeShape: string;
   eyeType: string;
   faceShape: string;
+  maxillaDevelopment: string;
   jawWidth: string;
   noseShape: string;
 }
@@ -40,11 +41,12 @@ export interface LookProfile {
 }
 
 const CANTHAL = ["Positive", "Neutral", "Slightly Positive", "Negative"];
-const EYE_SHAPE = ["Hunter", "Almond", "Round", "Hooded", "Upturned"];
-const EYE_TYPE = ["Deep-set", "Prey Eyes", "Neutral"];
-const FACE_SHAPE = ["Diamond", "Oval", "Heart", "Square", "Oblong", "Triangle"];
+const EYE_SHAPE = ["Almond Eyes", "Hunter", "Round", "Hooded", "Upturned"];
+const EYE_TYPE = ["Hunter", "Deep-set", "Neutral"];
+const FACE_SHAPE = ["Heart", "Diamond", "Oval", "Square", "Oblong", "Triangle"];
+const MAXILLA = ["Neutral", "Forward-grown", "Balanced"];
 const JAW = ["Wide & Angular", "Medium", "Narrow", "Strong"];
-const NOSE = ["Roman", "Aquiline", "Snub", "Hawk", "Greek"];
+const NOSE = ["Roman or Aquiline", "Roman", "Aquiline", "Snub", "Greek"];
 
 export const GLOW_TIPS: GlowTip[] = [
   { id: "beard", title: "Facial Hair Care", detail: "Shape beard lines so the jaw reads cleaner in photos." },
@@ -124,6 +126,7 @@ export function buildLookProfile(): LookProfile {
       eyeShape: pick(EYE_SHAPE),
       eyeType: pick(EYE_TYPE),
       faceShape: pick(FACE_SHAPE),
+      maxillaDevelopment: pick(MAXILLA),
       jawWidth: pick(JAW),
       noseShape: pick(NOSE),
     },

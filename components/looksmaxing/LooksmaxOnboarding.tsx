@@ -16,7 +16,7 @@ export interface LooksmaxOnboardingState {
 }
 
 const PRIMARY_PILL_CLASS =
-  `inline-flex min-h-16 w-full cursor-pointer items-center justify-center gap-2 px-6 text-base ${LOOKSMAX_VIOLET_PILL_STYLE}`;
+  `inline-flex min-h-[54px] sm:min-h-16 w-full cursor-pointer items-center justify-center gap-2 px-6 text-base ${LOOKSMAX_VIOLET_PILL_STYLE}`;
 
 export function LooksmaxOnboarding() {
   const router = useRouter();
@@ -28,10 +28,6 @@ export function LooksmaxOnboarding() {
 
   const selectGender = (choice: Gender) => {
     setGender(choice);
-    setStep(2);
-  };
-
-  const skipGender = () => {
     setStep(2);
   };
 
@@ -61,11 +57,11 @@ export function LooksmaxOnboarding() {
 
   return (
     <div
-      className="min-h-dvh w-full bg-[#0A0A0B] text-zinc-100 flex flex-col"
+      className="flex min-h-dvh w-full flex-col overflow-x-clip bg-[#0A0A0B] text-zinc-100 pb-[env(safe-area-inset-bottom)]"
       style={{ "--color-foreground": "#FAFAFA" } as React.CSSProperties}
     >
       {/* Top Progress Header */}
-      <header className="mx-auto w-full max-w-md px-5 pt-6 sm:pt-10">
+      <header className="mx-auto w-full max-w-[480px] px-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6 sm:pt-10">
         <div className="flex items-center justify-between gap-4">
           {step === 1 ? (
             <Link
@@ -114,19 +110,19 @@ export function LooksmaxOnboarding() {
       </header>
 
       {/* Active Onboarding Question */}
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-between px-5 pt-8 pb-10 sm:py-12">
+      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-between px-4 pt-6 pb-8 sm:px-6 sm:py-12">
         {step === 1 ? (
           <>
             <div>
               <h1
-                className="text-3xl font-semibold tracking-tight text-zinc-50 sm:text-4xl"
+                className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl md:text-4xl"
                 style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FAFAFA" }}
               >
                 Choose gender
               </h1>
             </div>
 
-            <div className="my-auto flex w-full flex-col gap-5 py-10" role="group" aria-label="Choose gender">
+            <div className="my-auto flex w-full flex-col gap-4 py-6 sm:gap-5 sm:py-10" role="group" aria-label="Choose gender">
               {(["male", "female"] as const).map((option) => {
                 const isSelected = gender === option;
                 const label = option === "male" ? "Male" : "Female";
@@ -149,28 +145,20 @@ export function LooksmaxOnboarding() {
               })}
             </div>
 
-            <div className="flex flex-col items-center pt-4">
-              <button
-                type="button"
-                onClick={skipGender}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-6 text-sm font-medium text-zinc-400 transition-colors hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                skip
-              </button>
-            </div>
+            <div className="h-11" aria-hidden="true" />
           </>
         ) : (
           <form onSubmit={handleReferralSubmit} className="flex flex-1 flex-col justify-between">
             <div>
               <h1
-                className="text-3xl font-semibold tracking-tight text-zinc-50 sm:text-4xl"
+                className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl md:text-4xl"
                 style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FAFAFA" }}
               >
                 Do you have a referral code?
               </h1>
             </div>
 
-            <div className="my-auto w-full py-10">
+            <div className="my-auto w-full py-6 sm:py-10">
               <label htmlFor={referralInputId} className="sr-only">
                 Referral code (optional)
               </label>

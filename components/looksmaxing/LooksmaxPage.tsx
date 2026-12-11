@@ -43,11 +43,11 @@ export function LooksmaxPage() {
     >
       {/* ─── EDITORIAL HERO (Obsidian + Geometry Telemetry Inspiration) ─── */}
       <header className="w-full border-b border-zinc-800/80 bg-[#0A0A0B]">
-        <div className="mx-auto grid max-w-[1140px] items-center gap-10 px-1 pt-2 pb-10 sm:px-2 lg:grid-cols-[minmax(0,1.08fr)_minmax(300px,460px)] lg:gap-12 lg:pt-4 lg:pb-12">
+        <div className="mx-auto grid max-w-[1140px] items-center gap-8 px-1 pt-2 pb-10 sm:gap-10 sm:px-2 lg:grid-cols-[minmax(0,1.08fr)_minmax(300px,460px)] lg:gap-12 lg:pt-4 lg:pb-12">
           {/* Left Editorial Column */}
           <div>
             <h1
-              className="max-w-[13ch] text-[3rem] font-medium leading-[0.95] tracking-[-0.025em] text-zinc-50 sm:text-[4rem] lg:text-[4.65rem]"
+              className="max-w-[13ch] text-[2.35rem] font-medium leading-[0.98] tracking-[-0.025em] text-zinc-50 sm:text-[3.5rem] md:text-[4rem] lg:text-[4.65rem]"
               style={{ fontFamily: "var(--font-lm-serif), Georgia, serif", color: "#FAFAFA" }}
             >
               Get Glow-Up
@@ -55,15 +55,15 @@ export function LooksmaxPage() {
               Become Hot
             </h1>
 
-            <p className="mt-5 max-w-[33rem] text-[16px] leading-7 text-zinc-300 sm:text-[17px]">
+            <p className="mt-4 max-w-[33rem] text-[15px] leading-7 text-zinc-300 sm:mt-5 sm:text-[17px]">
               Evaluate facial balance cues, symmetry alignment, jawline notes, and tailored grooming steps locally in your browser — completely free forever with zero paywalls.
             </p>
 
             {/* Twin Pill CTAs — Both 100% Free */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 flex flex-col items-stretch gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
               <Link
                 href="/looksmaxing/onboarding"
-                className={`inline-flex min-h-12 items-center gap-2 px-6 text-sm ${LOOKSMAX_VIOLET_PILL_STYLE}`}
+                className={`inline-flex min-h-12 items-center justify-center gap-2 px-6 text-sm ${LOOKSMAX_VIOLET_PILL_STYLE}`}
               >
                 <span>Analyze a photo — Free</span>
                 <ArrowRight size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
@@ -71,7 +71,7 @@ export function LooksmaxPage() {
 
               <Link
                 href="/looksmaxing/tips"
-                className={`inline-flex min-h-12 items-center gap-2 px-6 text-sm ${LOOKSMAX_VIOLET_PILL_STYLE}`}
+                className={`inline-flex min-h-12 items-center justify-center gap-2 px-6 text-sm ${LOOKSMAX_VIOLET_PILL_STYLE}`}
               >
                 <span>200+ Free Tips</span>
               </Link>
@@ -79,7 +79,7 @@ export function LooksmaxPage() {
           </div>
 
           {/* Right Hero Preview Image */}
-          <figure className="relative mx-auto w-full max-w-[460px]">
+          <figure className="relative mx-auto w-full max-w-[320px] sm:max-w-[400px] lg:max-w-[460px]">
             <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#0A0A0B]">
               <Image
                 src="/images/rizz-looksmax-hero.png"
