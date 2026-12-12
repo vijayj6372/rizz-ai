@@ -1,39 +1,62 @@
-import type { Metadata } from "next";
+import {
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  serializeJsonLd,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "AI Screenshot Analyzer & Rizz Reply Assistant — Free Rizz AI Chat",
-  description:
-    "Upload chat screenshots from Tinder, Hinge, Bumble or Instagram to get perfect Rizz AI responses, chat replies, and dating wingman suggestions.",
+const title = "AI Chat Screenshot Reply Generator";
+const description =
+  "Upload chat screenshots from Tinder, Hinge, Bumble, or Instagram to get instant Rizz AI replies, clever openers, and dating wingman suggestions.";
+
+export const metadata = buildPageMetadata({
+  title,
+  description,
+  path: "/upload-screenshot",
   keywords: [
     "Rizz AI screenshot",
-    "Plug AI Rizz app",
-    "RIZZ AI chat",
-    "Rizz AI response",
-    "Rizz AI dating assistant",
-    "Smooth Rizz AI",
-    "rizz reply app",
-    "ai wingman app",
-    "free dating assistant",
-    "rizz generator",
-    "tinder",
-    "hinge",
-    "bumble",
+    "AI wingman",
+    "Tinder reply generator",
+    "Hinge reply assistant",
+    "Bumble chat replies",
+    "dating chat coach",
   ],
-  alternates: {
-    canonical: "https://www.rizzai.space/upload-screenshot",
-  },
-  openGraph: {
-    title: "AI Screenshot Analyzer & Rizz Reply Assistant | Rizz AI",
-    description:
-      "Upload chat screenshots to generate instant smooth rizz replies and chat suggestions.",
-    url: "https://www.rizzai.space/upload-screenshot",
-  },
+  ogTitle: "AI Wingman: Chat Screenshot Reply Generator | Rizz AI",
+});
+
+const appSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Rizz AI Screenshot Reply Generator",
+  url: `${SITE_URL}/upload-screenshot`,
+  applicationCategory: "LifestyleApplication",
+  operatingSystem: "Web",
+  isAccessibleForFree: true,
+  description,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
+
+const breadcrumbSchema = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "AI Wingman", path: "/upload-screenshot" },
+]);
 
 export default function UploadScreenshotLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(appSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
+      {children}
+    </>
+  );
 }

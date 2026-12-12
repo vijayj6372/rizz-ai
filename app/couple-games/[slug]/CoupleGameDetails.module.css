@@ -108,6 +108,46 @@
   text-align: right;
 }
 
+.sampleSection {
+  padding: 28px 0;
+  border-bottom: 1px solid #dfe5f4;
+}
+
+.sampleHeading {
+  margin: 0;
+  color: #20223d;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.sampleIntro {
+  margin: 6px 0 14px;
+  color: #646a84;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.sampleList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sampleItem {
+  padding: 14px 16px;
+  border: 1px solid #dfe5f4;
+  border-radius: 14px;
+  background: #fff;
+  color: #252741;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
 .related {
   padding-top: 30px;
 }
@@ -291,7 +331,8 @@
     font-size: 12px;
   }
 
-  .relatedGrid {
+  .relatedGrid,
+  .sampleList {
     grid-template-columns: 1fr;
   }
 }

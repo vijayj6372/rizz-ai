@@ -102,6 +102,14 @@ function estimateTime(count: number, mechanic: GameMechanic): string {
   return "15–40 min";
 }
 
+function decodeHtmlEntities(value?: string): string {
+  if (!value) return "";
+  return value
+    .replace(/&#x27;|&#39;/gi, "'")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"');
+}
+
 function normalizeQuestion(
   slug: string,
   item: RawQuestion,
@@ -112,36 +120,36 @@ function normalizeQuestion(
   if (mechanic === "truth-or-dare") {
     return {
       id,
-      text: item.truth || item.dare || item.text || "",
-      truth: item.truth,
-      dare: item.dare,
+      text: decodeHtmlEntities(item.truth || item.dare || item.text || ""),
+      truth: item.truth ? decodeHtmlEntities(item.truth) : undefined,
+      dare: item.dare ? decodeHtmlEntities(item.dare) : undefined,
       type: "truth",
     };
   }
   if (mechanic === "two-choice") {
     return {
       id,
-      text: item.prompt || item.text || "",
-      optionA: item.optionA,
-      optionB: item.optionB,
+      text: decodeHtmlEntities(item.prompt || item.text || ""),
+      optionA: item.optionA ? decodeHtmlEntities(item.optionA) : undefined,
+      optionB: item.optionB ? decodeHtmlEntities(item.optionB) : undefined,
       type: "choice",
     };
   }
   if (mechanic === "dice") {
     return {
       id,
-      text: item.label ? `${item.emoji || "🎲"} ${item.label}` : item.text || "",
+      text: decodeHtmlEntities(item.label ? `${item.emoji || "🎲"} ${item.label}` : item.text || ""),
       emoji: item.emoji,
       die: item.die,
-      label: item.label,
+      label: item.label ? decodeHtmlEntities(item.label) : undefined,
       type: "prompt",
     };
   }
   return {
     id,
-    text: item.text || item.prompt || "",
+    text: decodeHtmlEntities(item.text || item.prompt || ""),
     answer: item.answer,
-    explanation: item.explanation,
+    explanation: item.explanation ? decodeHtmlEntities(item.explanation) : undefined,
     emoji: item.emoji,
     type: "prompt",
   };
@@ -155,15 +163,18 @@ export const coupleGames: GameModule[] = parsedGames.map((raw) => {
   const questions = (raw.questions || []).map((item, idx) =>
     normalizeQuestion(raw.slug, item, idx, mechanic)
   );
+  const cleanTitle = decodeHtmlEntities(raw.title);
+  const cleanHeading = raw.heading ? decodeHtmlEntities(raw.heading) : undefined;
+  const cleanDescription = decodeHtmlEntities(raw.heading || raw.description || `${cleanTitle} for couples`);
   return {
     slug: raw.slug,
-    title: raw.title,
+    title: cleanTitle,
     emoji: raw.emoji,
     category,
     categoryName: raw.category,
     mechanic,
-    description: raw.heading || raw.description || `${raw.title} for couples`,
-    heading: raw.heading,
+    description: cleanDescription,
+    heading: cleanHeading,
     questionCount: questions.length,
     estimatedTime: estimateTime(questions.length, mechanic),
     bestFor: BEST_FOR_MAP[category],

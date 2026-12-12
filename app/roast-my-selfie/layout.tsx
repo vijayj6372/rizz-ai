@@ -1,32 +1,61 @@
-import type { Metadata } from "next";
+import {
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  serializeJsonLd,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "AI Roast My Selfie & Roast My Ex Generator — Rizz AI",
-  description:
-    "Upload a picture and get hilarious, savage AI roasts for your selfie or ex. Instant laugh guaranteed with AI Roast Generator.",
+const title = "AI Roast My Selfie & Ex Generator";
+const description =
+  "Upload a selfie for instant, hilarious, or savage AI roasts and glow-up banter. Choose your roast intensity — 100% free with no sign-up.";
+
+export const metadata = buildPageMetadata({
+  title,
+  description,
+  path: "/roast-my-selfie",
   keywords: [
     "roast my selfie",
     "roast my ex",
     "roast me",
-    "funny roasts",
-    "rizzbot roast",
+    "funny AI roasts",
     "ai photo roast",
   ],
-  alternates: {
-    canonical: "https://www.rizzai.space/roast-my-selfie",
-  },
-  openGraph: {
-    title: "AI Roast My Selfie & Roast My Ex | Rizz AI",
-    description:
-      "Get savage, funny AI roasts for your selfies and photos instantly.",
-    url: "https://www.rizzai.space/roast-my-selfie",
-  },
+  ogTitle: "AI Roast My Selfie & Roast My Ex | Rizz AI",
+});
+
+const appSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "AI Roast My Selfie Generator",
+  url: `${SITE_URL}/roast-my-selfie`,
+  applicationCategory: "EntertainmentApplication",
+  operatingSystem: "Web",
+  isAccessibleForFree: true,
+  description,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
+
+const breadcrumbSchema = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Roast My Selfie", path: "/roast-my-selfie" },
+]);
 
 export default function RoastMySelfieLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(appSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
+      {children}
+    </>
+  );
 }

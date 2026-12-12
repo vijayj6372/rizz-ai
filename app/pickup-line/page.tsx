@@ -4,14 +4,14 @@ import React, { useState, useCallback, useEffect } from "react";
 import { PageLayout } from "@/components/PageLayout";
 import { CopiedToast } from "@/components/CopiedToast";
 import { useLanguage } from "@/context/LanguageContext";
-import { getRandomPickupLines } from "@/data/pickupLines";
+import { getRandomPickupLines, localizedPickupLines, poeticLines } from "@/data/pickupLines";
 import { playClickSound } from "@/lib/sound";
 import styles from "./PickupLine.module.css";
 
 export default function PickupLinePage() {
   const { language } = useLanguage();
 
-  const [lines, setLines] = useState<string[]>([]);
+  const [lines, setLines] = useState<string[]>(() => [poeticLines[0]]);
   const [sliderValue, setSliderValue] = useState(0.5);
   const [toastVisible, setToastVisible] = useState(false);
   const [copiedLine, setCopiedLine] = useState("");
@@ -24,8 +24,11 @@ export default function PickupLinePage() {
   }, [language]);
 
   useEffect(() => {
-    setLines(generateNewLines(0.5));
-  }, [generateNewLines]);
+    if (language !== "en" && localizedPickupLines[language]) {
+      const loc = localizedPickupLines[language];
+      setLines([loc.poetic[0] ?? poeticLines[0]]);
+    }
+  }, [language]);
 
   const handleCopy = useCallback(async (line: string) => {
     try {

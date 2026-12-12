@@ -1,83 +1,59 @@
-"use client";
+import type { Metadata } from "next";
+import { HomePageClient } from "@/components/landing/HomePageClient";
+import { SITE_NAME, SITE_URL, buildPageMetadata, serializeJsonLd } from "@/lib/seo";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { Navbar } from "@/components/Navbar";
-import { HeroSection } from "@/components/landing/HeroSection";
-import { SocialProofSection } from "@/components/landing/SocialProofSection";
-import { AssessmentQuizWidget } from "@/components/landing/AssessmentQuizWidget";
-import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
-import { FaqAccordionSection } from "@/components/FaqAccordionSection";
-import { FinalCTASection } from "@/components/FinalCTASection";
-import { FooterSection } from "@/components/landing/FooterSection";
-import { SettingsSheet } from "@/components/SettingsSheet";
-import SplashScreen from "@/components/SplashScreen";
-import OnboardingFlow from "@/components/OnboardingFlow";
+export const metadata: Metadata = buildPageMetadata({
+  title: "Rizz AI — AI Dating Wingman, Pickup Lines & Couple Games",
+  description:
+    "Generate smooth pickup lines, get chat screenshot replies, and play 93 free couple games with Rizz AI — private, instant, and no sign-up required.",
+  path: "/",
+  absoluteTitle: true,
+  omitDefaultOgImages: true,
+});
 
-let globalSplashDone = false;
+const softwareAppSchema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: `${SITE_NAME} — Free AI Dating Assistant & Wingman`,
+  operatingSystem: "Web, iOS, Android",
+  applicationCategory: "LifestyleApplication",
+  isAccessibleForFree: true,
+  url: SITE_URL,
+  description:
+    "Free browser-based AI dating wingman, pickup line generator, looksmaxing guide, and 93 interactive couple games.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+};
+
+const webPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": `${SITE_URL}/#webpage`,
+  url: `${SITE_URL}/`,
+  name: "Rizz AI — AI Dating Wingman, Pickup Lines & Couple Games",
+  isPartOf: { "@id": `${SITE_URL}/#website` },
+  about: { "@id": `${SITE_URL}/#organization` },
+  speakable: {
+    "@type": "SpeakableSpecification",
+    cssSelector: ["main h1", "main p"],
+  },
+};
 
 export default function HomePage() {
-  const [splashDone, setSplashDone] = useState(true);
-  const [showOnboarding, setShowOnboarding] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
-
-  useEffect(() => {
-    try {
-      const hasSeen = sessionStorage.getItem("rizz_splash_seen");
-      if (!hasSeen && !globalSplashDone) {
-        setSplashDone(false);
-      }
-    } catch {
-      setSplashDone(true);
-    }
-  }, []);
-
-  const handleSplashFinish = useCallback(() => {
-    globalSplashDone = true;
-    setSplashDone(true);
-    try {
-      sessionStorage.setItem("rizz_splash_seen", "true");
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("onboarding") === "true") {
-        setShowOnboarding(true);
-      }
-    } catch {}
-  }, []);
-
-  if (showOnboarding) {
-    return <OnboardingFlow onComplete={() => setShowOnboarding(false)} />;
-  }
-
   return (
     <>
-      {!splashDone && <SplashScreen onFinish={handleSplashFinish} />}
-
-      <div className="min-h-screen plug-gradient-bg text-foreground flex flex-col">
-        <Navbar onOpenSettings={() => setSheetOpen(true)} />
-
-        <main className="flex-1 w-full">
-          <HeroSection />
-          <SocialProofSection />
-          <section className="py-16 lg:py-24 bg-white border-b border-zinc-200 dark:border-zinc-800">
-            <div className="container-default">
-              <div className="max-w-4xl mx-auto">
-                <AssessmentQuizWidget />
-              </div>
-            </div>
-          </section>
-          <HowItWorksSection />
-          <FaqAccordionSection />
-          <FinalCTASection />
-        </main>
-
-        <FooterSection />
-      </div>
-
-      <SettingsSheet isOpen={sheetOpen} onCloseAction={() => setSheetOpen(false)} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(softwareAppSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageSchema) }}
+      />
+      <HomePageClient />
     </>
   );
 }

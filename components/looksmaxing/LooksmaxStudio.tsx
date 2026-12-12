@@ -1659,16 +1659,11 @@ function RatingsCarousel({
       onTouchEnd={(event) => onTouchEnd(event.changedTouches[0].clientX)}
     >
       <h1
-        className="text-center text-2xl font-bold tracking-tight text-white lg:hidden"
+        className="text-center text-2xl font-bold tracking-tight text-white lg:text-3xl"
         style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
       >
-        {isAnalysisHeading ? "your analysis" : "Ratings"}
-      </h1>
-      <h1
-        className="hidden text-center text-3xl font-bold tracking-tight text-white lg:block"
-        style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
-      >
-        Ratings &amp; Analysis
+        <span className="lg:hidden">{isAnalysisHeading ? "your analysis" : "Ratings"}</span>
+        <span className="hidden lg:inline">Ratings &amp; Analysis</span>
       </h1>
 
       {/* Exportable Rating Cards (1-up carousel on mobile/tablet, side-by-side 2-column showcase on desktop) */}

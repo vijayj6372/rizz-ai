@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { buildPageMetadata } from "@/lib/seo";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -22,13 +22,11 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const title = "Free Looksmaxing AI Face Analyzer";
-const description =
-  "Get a free face score, feature notes, and practical looksmaxing tips. No account and no payment. Your photo is read in the browser and is not uploaded to be scored.";
-
-export const metadata: Metadata = {
-  title,
-  description,
+export const metadata = buildPageMetadata({
+  title: "Free Looksmaxing AI Face Analyzer",
+  description:
+    "Get a free face score, feature notes, and practical looksmaxing tips. No account or paywall — your photo is processed locally in your browser.",
+  path: "/looksmaxing",
   keywords: [
     "free looksmaxing ai",
     "free face analyzer",
@@ -36,39 +34,19 @@ export const metadata: Metadata = {
     "ai face rating",
     "facial symmetry test",
     "face attractiveness test",
-    "facial aesthetics analyzer",
-    "looksmaxing",
-    "looksmaxing scale",
     "how to looksmax",
     "glow up tips",
-    "face rating",
     "psl scale",
   ],
-  alternates: {
-    canonical: "https://www.rizzai.space/looksmaxing",
+  ogTitle: "Free Looksmaxing AI Face Analyzer | Rizz AI",
+  ogImage: {
+    url: "/images/rizz-looksmax-hero.png",
+    width: 1024,
+    height: 1024,
+    alt: "Rizz AI looksmaxing face analyzer",
   },
-  openGraph: {
-    title: "Free Looksmaxing AI Face Analyzer | Rizz AI",
-    description,
-    url: "https://www.rizzai.space/looksmaxing",
-    siteName: "Rizz AI",
-    type: "website",
-    images: [
-      {
-        url: "/images/rizz-looksmax-hero.png",
-        width: 1024,
-        height: 1024,
-        alt: "Rizz AI looksmaxing face analyzer",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Free Looksmaxing AI Face Analyzer | Rizz AI",
-    description,
-    images: ["/images/rizz-looksmax-hero.png"],
-  },
-};
+  preserveTitleTemplate: true,
+});
 
 export default function LooksmaxingLayout({
   children,

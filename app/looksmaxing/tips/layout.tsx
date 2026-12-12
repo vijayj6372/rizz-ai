@@ -1,35 +1,77 @@
-import type { Metadata } from "next";
+import {
+  SITE_NAME,
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  serializeJsonLd,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "How to Glow Up & Glow Up Tips — Complete Looksmaxing Guide",
-  description:
-    "Discover actionable glow up tips on how to have a glow up, improve facial symmetry, haircut, jawline, skincare, and improve your PSL scale score.",
+const title = "How to Glow Up & Looksmaxing Tips";
+const description =
+  "Browse 200+ practical glow-up tips for skincare, haircuts, grooming, jawline framing, posture, and style — free looksmaxing guide.";
+
+export const metadata = buildPageMetadata({
+  title,
+  description,
+  path: "/looksmaxing/tips",
   keywords: [
     "how to glow up",
     "glow up tips",
-    "how to have a glow up",
-    "how to get a glow up",
-    "tips for glow up",
-    "how to looksmax",
-    "looksmaxing meaning",
+    "looksmaxing guide",
+    "skincare routine",
+    "haircut tips",
     "psl scale",
-    "looksmaxing scale",
   ],
-  alternates: {
-    canonical: "https://www.rizzai.space/looksmaxing/tips",
+  ogTitle: "How to Glow Up & 200+ Looksmaxing Tips | Rizz AI",
+  ogImage: {
+    url: "/images/rizz-looksmax-hero.png",
+    width: 1024,
+    height: 1024,
+    alt: "Rizz AI Looksmaxing and Glow-Up Tips Guide",
   },
-  openGraph: {
-    title: "Glow Up Tips & How to Glow Up Guide | Rizz AI",
-    description:
-      "Expert tips for a massive glow up. Learn how to looksmax your facial features and style.",
-    url: "https://www.rizzai.space/looksmaxing/tips",
+});
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: "How to Glow Up & Looksmaxing Tips — Complete Guide",
+  description,
+  url: `${SITE_URL}/looksmaxing/tips`,
+  image: `${SITE_URL}/images/rizz-looksmax-hero.png`,
+  datePublished: "2026-11-01",
+  dateModified: "2026-12-12",
+  author: {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: SITE_NAME,
+  },
+  publisher: {
+    "@id": `${SITE_URL}/#organization`,
   },
 };
+
+const breadcrumbSchema = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Looksmaxing", path: "/looksmaxing" },
+  { name: "200+ Tips", path: "/looksmaxing/tips" },
+]);
 
 export default function LooksmaxingTipsLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
+      {children}
+    </>
+  );
 }

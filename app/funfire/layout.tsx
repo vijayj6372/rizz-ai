@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "FunFire - Couple Games and Conversation Starters | Rizz AI",
+export const metadata = buildPageMetadata({
+  title: "FunFire — Couple Games & Questions",
   description:
-    "Try FunFire for playful couple games, conversation starters, and fun relationship challenges.",
-  alternates: {
-    canonical: "https://www.rizzai.space/firefun",
-  },
-};
+    "Try FireFun for playful couple games, conversation starters, marriage odds, and fun relationship challenges on Rizz AI.",
+  path: "/firefun",
+  noIndex: true,
+});
 
 export default function FunFireLayout({
   children,

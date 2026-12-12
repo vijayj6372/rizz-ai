@@ -1,36 +1,30 @@
-import type { Metadata } from "next";
+import { buildBreadcrumbJsonLd, buildPageMetadata, serializeJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of Service - Rizz AI Free Dating Assistant Platform",
+export const metadata = buildPageMetadata({
+  title: "Terms of Service",
   description:
-    "Read the Terms of Service for Rizz AI - your free AI dating assistant platform. Learn about our fair usage policy, intellectual property rights, and user agreement terms.",
-  keywords: [
-    "terms of service",
-    "terms and conditions",
-    "user agreement",
-    "rizz ai terms",
-    "dating app terms",
-    "ai assistant terms",
-    "privacy terms",
-    "usage policy",
-    "fair usage",
-    "intellectual property",
-  ],
-  alternates: {
-    canonical: "https://www.rizzai.space/terms",
-  },
-  openGraph: {
-    title: "Terms of Service - Rizz AI Free Dating Assistant",
-    description:
-      "Read the Terms of Service for Rizz AI - your free AI dating assistant platform. Learn about our fair usage policy and user agreement terms.",
-    url: "https://www.rizzai.space/terms",
-  },
-};
+    "Read the Terms of Service for Rizz AI — fair usage guidelines, intellectual property rights, and user terms for our free AI dating assistant.",
+  path: "/terms",
+  keywords: ["terms of service", "rizz ai terms", "user agreement", "fair usage policy"],
+});
+
+const breadcrumbSchema = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Terms of Service", path: "/terms" },
+]);
 
 export default function TermsLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
+      {children}
+    </>
+  );
 }

@@ -1,53 +1,64 @@
 import type { MetadataRoute } from "next";
+import { coupleGames } from "@/data/coupleGamesData";
+import { SITE_URL } from "@/lib/seo";
+
+const LAST_MODIFIED = new Date("2026-12-12T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://www.rizzai.space";
-
-  const routes = [
-    "",
+  const primaryToolRoutes = [
     "/pickup-line",
     "/looksmaxing",
     "/looksmaxing/tips",
     "/hot-or-not",
-    "/roast-my-selfie",
-    "/rate-my-crush",
     "/lovetest",
-    "/lovelife",
-    "/upload-screenshot",
     "/couple-games",
-    "/firefun",
-    "/fun-features",
-    "/about",
-    "/contact",
-    "/privacy",
-    "/terms",
-    "/cookies",
+    "/rate-my-crush",
+    "/upload-screenshot",
   ];
 
-  return routes.map((route) => {
-    let priority = 0.8;
-    let changeFreq: "daily" | "weekly" | "monthly" = "weekly";
+  const secondaryRoutes = [
+    "/roast-my-selfie",
+    "/lovelife",
+    "/firefun",
+    "/fun-features",
+    "/looksmaxing/app",
+  ];
 
-    if (route === "") {
-      priority = 1.0;
-      changeFreq = "daily";
-    } else if (
-      route === "/pickup-line" ||
-      route === "/looksmaxing" ||
-      route === "/hot-or-not" ||
-      route === "/lovetest" ||
-      route === "/couple-games" ||
-      route === "/rate-my-crush" ||
-      route === "/upload-screenshot"
-    ) {
-      priority = 0.95;
-      changeFreq = "daily";
-    }
+  const infoRoutes = ["/about", "/contact", "/privacy", "/terms", "/cookies"];
 
-    return {
-      url: `${baseUrl}${route}`,
-      changeFrequency: changeFreq,
-      priority,
-    };
-  });
+  const coreEntries: MetadataRoute.Sitemap = [
+    {
+      url: SITE_URL,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "daily",
+      priority: 1.0,
+    },
+    ...primaryToolRoutes.map((route) => ({
+      url: `${SITE_URL}${route}`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "daily" as const,
+      priority: 0.9,
+    })),
+    ...secondaryRoutes.map((route) => ({
+      url: `${SITE_URL}${route}`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    ...infoRoutes.map((route) => ({
+      url: `${SITE_URL}${route}`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
+  ];
+
+  const coupleGameEntries: MetadataRoute.Sitemap = coupleGames.map((game) => ({
+    url: `${SITE_URL}/couple-games/${game.slug}`,
+    lastModified: LAST_MODIFIED,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
+  return [...coreEntries, ...coupleGameEntries];
 }

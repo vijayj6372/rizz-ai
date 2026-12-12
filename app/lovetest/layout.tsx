@@ -1,9 +1,18 @@
-import type { Metadata } from "next";
+import {
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  serializeJsonLd,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Love Test by Name & Love Match Compatibility Quiz | Rizz AI",
-  description:
-    "Take the free love test name calculator! Calculate love match test compatibility, name compatibility quiz score, and test love meter percentage.",
+const title = "Love Test by Name & Compatibility Quiz";
+const description =
+  "Take the free love test by name! Calculate love match compatibility, emotional chemistry dimensions, and date ideas in seconds.";
+
+export const metadata = buildPageMetadata({
+  title,
+  description,
+  path: "/lovetest",
   keywords: [
     "love test name",
     "love match test",
@@ -11,21 +20,42 @@ export const metadata: Metadata = {
     "love meter",
     "love calculator names",
   ],
-  alternates: {
-    canonical: "https://www.rizzai.space/lovetest",
-  },
-  openGraph: {
-    title: "Love Test by Name & Love Match Calculator | Rizz AI",
-    description:
-      "Test name compatibility percentage with AI love meter & match quiz.",
-    url: "https://www.rizzai.space/lovetest",
-  },
+  ogTitle: "Love Test by Name & Love Match Calculator | Rizz AI",
+});
+
+const appSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Love Test by Name Compatibility Calculator",
+  url: `${SITE_URL}/lovetest`,
+  applicationCategory: "EntertainmentApplication",
+  operatingSystem: "Web",
+  isAccessibleForFree: true,
+  description,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
+
+const breadcrumbSchema = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Love Test", path: "/lovetest" },
+]);
 
 export default function LoveTestLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(appSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
+      {children}
+    </>
+  );
 }

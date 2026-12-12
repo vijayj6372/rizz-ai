@@ -4,7 +4,19 @@ import Link from "next/link";
 import { ArrowRight, Clock3, MessageCircle, ShieldCheck, Wand2 } from "lucide-react";
 import CoupleGamePlayer from "./CoupleGamePlayer";
 import styles from "./CoupleGameDetails.module.css";
-import { catalogSlugs, coupleGames, gameBySlug, gameCategoryLabels } from "@/data/coupleGamesData";
+import {
+  catalogSlugs,
+  coupleGames,
+  gameBySlug,
+  gameCategoryLabels,
+  type GameModule,
+} from "@/data/coupleGamesData";
+import {
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 const CATEGORY_ACCENTS = {
   classics: "#C82D42",
@@ -13,6 +25,29 @@ const CATEGORY_ACCENTS = {
   romance: "#BE185D",
   lifestyle: "#047857",
 } as const;
+
+function buildGameSeoTitle(gameTitle: string): string {
+  return /couple|partner|husband|wife|boyfriend|girlfriend|marriage|fiance|fiancé/i.test(gameTitle)
+    ? gameTitle
+    : `${gameTitle} for Couples`;
+}
+
+function buildGameSeoDescription(game: GameModule): string {
+  const full = `Play ${game.title} online free with ${game.questionCount} interactive prompts for couples. Estimated ${game.estimatedTime} — ${game.bestFor.toLowerCase()}, no sign-up.`;
+  return full.length <= 160 ? full : `${full.slice(0, 157).trimEnd()}...`;
+}
+
+function formatSamplePrompt(game: GameModule, idx: number): string | null {
+  const item = game.questions[idx];
+  if (!item) return null;
+  if (game.mechanic === "two-choice" && item.optionA && item.optionB) {
+    return `${item.optionA} — or — ${item.optionB}`;
+  }
+  if (game.mechanic === "truth-or-dare" && (item.truth || item.dare)) {
+    return item.truth ? `Truth: ${item.truth}` : `Dare: ${item.dare}`;
+  }
+  return item.text || null;
+}
 
 export function generateStaticParams() {
   return Array.from(new Set([...coupleGames.map((game) => game.slug), ...catalogSlugs])).map((slug) => ({ slug }));
@@ -27,17 +62,16 @@ export async function generateMetadata({
   const game = gameBySlug(slug);
   if (!game) return {};
 
-  return {
-    title: `${game.title} for Couples - Free Online Game | Rizz AI`,
-    description: `${game.description} Play this free ${game.title.toLowerCase()} game online with ${game.questionCount} couple prompts.`,
-    alternates: { canonical: `https://www.rizzai.space/couple-games/${game.slug}` },
-    openGraph: {
-      title: `${game.title} for Couples | Rizz AI`,
-      description: game.description,
-      url: `https://www.rizzai.space/couple-games/${game.slug}`,
-      type: "website",
-    },
-  };
+  const seoTitle = buildGameSeoTitle(game.title);
+  const seoDescription = buildGameSeoDescription(game);
+
+  return buildPageMetadata({
+    title: seoTitle,
+    description: seoDescription,
+    path: `/couple-games/${game.slug}`,
+    ogTitle: `${seoTitle} | Rizz AI`,
+    noIndex: slug !== game.slug,
+  });
 }
 
 export default async function CoupleGamePage({
@@ -53,9 +87,38 @@ export default async function CoupleGamePage({
     .filter((item) => item.category === game.category && item.slug !== game.slug)
     .slice(0, 3);
   const accent = CATEGORY_ACCENTS[game.category];
+  const samplePrompts = [0, 1, 2]
+    .map((idx) => formatSamplePrompt(game, idx))
+    .filter((text): text is string => Boolean(text));
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Couple Games", path: "/couple-games" },
+    { name: game.title, path: `/couple-games/${game.slug}` },
+  ]);
+
+  const gameSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: buildGameSeoTitle(game.title),
+    url: `${SITE_URL}/couple-games/${game.slug}`,
+    applicationCategory: "GameApplication",
+    operatingSystem: "Web",
+    isAccessibleForFree: true,
+    description: buildGameSeoDescription(game),
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(gameSchema) }}
+      />
       <CoupleGamePlayer game={game} />
       <section className={styles.details} aria-labelledby="game-details-title">
         <div className={styles.detailsInner}>
@@ -69,7 +132,7 @@ export default async function CoupleGamePage({
                 {game.title} <span>for couples</span>
               </h1>
               <p className={styles.description}>
-                A free, no-sign-up game for {game.bestFor.toLowerCase()}.
+                A free, no-sign-up game for {game.bestFor.toLowerCase()}. {game.description}
               </p>
             </div>
 
@@ -97,6 +160,24 @@ export default async function CoupleGamePage({
               </div>
             </dl>
           </div>
+
+          {samplePrompts.length > 0 && (
+            <div className={styles.sampleSection} aria-labelledby="sample-prompts-title">
+              <h2 id="sample-prompts-title" className={styles.sampleHeading}>
+                Sample {game.title} prompts
+              </h2>
+              <p className={styles.sampleIntro}>
+                Take turns answering each prompt above or save your favorites as you play through all {game.questionCount} cards.
+              </p>
+              <ul className={styles.sampleList}>
+                {samplePrompts.map((prompt, index) => (
+                  <li key={`${game.slug}-sample-${index}`} className={styles.sampleItem}>
+                    {prompt}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {related.length > 0 && (
             <div className={styles.related}>

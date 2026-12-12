@@ -1,0 +1,25 @@
+# Rizz AI
+
+> Rizz AI (https://www.rizzai.space) is a free, privacy-focused AI dating assistant, pickup line generator, facial aesthetics guide, and interactive couple games web app. All tools run in the browser without requiring an account or login.
+
+## Core Tools
+- [Rizz AI Home](https://www.rizzai.space/): Overview of AI Wingman, pickup lines, couple games, and compatibility tools.
+- [AI Wingman Screenshot Analyzer](https://www.rizzai.space/upload-screenshot): Upload dating app chat screenshots or paste messages from Tinder, Hinge, and Bumble to get tailored reply suggestions across spice levels.
+- [Pickup Line Generator](https://www.rizzai.space/pickup-line): Generate smooth, funny, and bold conversation openers in 50+ languages.
+- [Couple Games Library](https://www.rizzai.space/couple-games): 93 interactive browser-based couple games and 4,869 questions across classics, conversation, romance, fun, and lifestyle categories.
+- [Looksmaxing AI](https://www.rizzai.space/looksmaxing): Free, browser-local facial balance preview and practical grooming tips; photos are read locally and not uploaded for scoring.
+- [Looksmaxing & Glow-Up Guide](https://www.rizzai.space/looksmaxing/tips): 200+ practical tips covering skincare, hair, grooming, fitness, clothing, and photography.
+- [Love Test Compatibility](https://www.rizzai.space/lovetest): Symmetric name compatibility calculator, emotional dimensions, and date ideas.
+- [LoveLife Predictor](https://www.rizzai.space/lovelife): Playful couple compatibility, marriage timeline, and family forecast.
+- [FireFun Chemistry Analyzer](https://www.rizzai.space/firefun): Interactive dating questions, compatibility modes, and entertainment roasts.
+- [Rate My Crush](https://www.rizzai.space/rate-my-crush): Playful crush rating and conversation starter suggestions.
+- [Hot or Not Photo Battle](https://www.rizzai.space/hot-or-not): Head-to-head photo comparison game.
+- [Roast My Selfie](https://www.rizzai.space/roast-my-selfie): Playful AI-style selfie roast generator.
+- [All Features Hub](https://www.rizzai.space/fun-features): Filterable directory of all Rizz AI dating and relationship tools.
+
+## Company & Trust
+- [About Rizz AI](https://www.rizzai.space/about): Mission, features overview, and privacy-by-design approach.
+- [Contact & Support](https://www.rizzai.space/contact): Support and partnership contact information.
+- [Privacy Policy](https://www.rizzai.space/privacy): Data handling and local browser storage details.
+- [Terms of Service](https://www.rizzai.space/terms): Usage guidelines and intellectual property terms.
+- [Cookie Policy](https://www.rizzai.space/cookies): Essential browser storage and preference details.

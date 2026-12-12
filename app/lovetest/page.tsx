@@ -437,10 +437,10 @@ export default function LoveTestPage() {
         {!loading && !showResult && (
           <section aria-labelledby="lovetest-composer-title" className={styles.composerSection}>
             <header className={styles.composerHeader}>
-              <h2 id="lovetest-composer-title" className={styles.composerHeadline}>
+              <h1 id="lovetest-composer-title" className={styles.composerHeadline}>
                 Measure your{" "}
                 <span className={styles.composerHeadlineAccent}>written chemistry</span>
-              </h2>
+              </h1>
               <p className={styles.composerLead}>
                 Enter two names to read your symmetric compatibility dossier, emotional
                 dimensions, lucky almanac, and shared horizon timeline.
@@ -568,7 +568,7 @@ export default function LoveTestPage() {
               <div className={styles.loadingSpinnerRing} aria-hidden="true" />
               <Heart size={26} aria-hidden="true" />
             </div>
-            <h2 className={styles.loadingTitle}>Synthesizing your match</h2>
+            <h1 className={styles.loadingTitle}>Synthesizing your match</h1>
             <p className={styles.loadingStatus}>{LOADING_STEPS[loadingStepIndex]}</p>
             <div className={styles.loadingStepsList} aria-hidden="true">
               {LOADING_STEPS.map((step, index) => (
@@ -595,14 +595,14 @@ export default function LoveTestPage() {
                     <span>{submittedPair.p2}</span>
                   </div>
 
-                  <h2
+                  <h1
                     id="lovetest-result-heading"
                     ref={resultHeadingRef}
                     tabIndex={-1}
                     className={styles.keepsakeTitle}
                   >
                     {resultData.ratingText}
-                  </h2>
+                  </h1>
 
                   <div
                     className={styles.keepsakeStarsRow}

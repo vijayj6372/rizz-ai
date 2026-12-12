@@ -1065,7 +1065,7 @@ export default function HotOrNotPage() {
           </div>
           
           <p style={{ fontSize: 13, lineHeight: 1.5, color: "rgba(255, 255, 255, 0.7)", marginBottom: 16 }}>
-            Welcome to the premium **hot or not website** online. Challenge friends, compare couples, or evaluate selfies to see who earns the ultimate AI attractiveness rating. Access real-time metric scoreboards for facial symmetry, skin texture, jaw definition, and aesthetic vibes.
+            Welcome to the interactive <strong>hot or not website</strong> online. Challenge friends, compare couples, or evaluate selfies to see who earns an instant AI attractiveness rating across facial symmetry, skin texture, jaw definition, and aesthetic vibes.
           </p>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
