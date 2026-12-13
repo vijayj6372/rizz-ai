@@ -1,22 +1,32 @@
-import { buildBreadcrumbJsonLd, buildPageMetadata, serializeJsonLd } from "@/lib/seo";
+import type { Metadata } from "next";
+import {
+  buildBreadcrumbJsonLd,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
+  serializeJsonLd,
+} from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-export const metadata = buildPageMetadata({
-  title: "Cookie Policy",
-  description:
-    "Learn how Rizz AI uses essential browser local storage and preferences to keep our free dating and couple tools fast without tracking.",
-  path: "/cookies",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("cookies", "/cookies");
+}
 
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "Cookie Policy", path: "/cookies" },
-]);
-
-export default function CookiesLayout({
+export default async function CookiesLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.pages.cookies.title, path: "/cookies" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

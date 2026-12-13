@@ -30,9 +30,13 @@ import {
   Users,
   X,
 } from "lucide-react";
-import type { GameModule } from "@/data/coupleGamesData";
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatMessage } from "@/lib/i18n";
+import { localizeGameModule, type GameModule, type QuestionItem } from "@/data/coupleGamesData";
 
 const STORAGE_KEY = "rizz-couple-game-favorites";
+const deckTranslationCache = new Map<string, QuestionItem[]>();
 
 function readFavorites(slug: string): string[] {
   try {
@@ -51,40 +55,28 @@ function saveFavorites(slug: string, ids: string[]) {
   } catch {}
 }
 
-const categoryMeta: Record<string, { color: string; bg: string; label: string }> = {
-  classics:     { color: "#f66668", bg: "#fff0f2", label: "Classic Party Games" },
-  conversation: { color: "#4f6df5", bg: "#eef2ff", label: "Conversation & Connection" },
-  fun:          { color: "#f59e0b", bg: "#fffbeb", label: "Fun & Lighthearted" },
-  romance:      { color: "#e8455c", bg: "#fff0f3", label: "Romance & Intimacy" },
-  lifestyle:    { color: "#10b981", bg: "#ecfdf5", label: "Lifestyle & Growth" },
+const categoryStyle: Record<string, { color: string; bg: string }> = {
+  classics:     { color: "#f66668", bg: "#fff0f2" },
+  conversation: { color: "#4f6df5", bg: "#eef2ff" },
+  fun:          { color: "#f59e0b", bg: "#fffbeb" },
+  romance:      { color: "#e8455c", bg: "#fff0f3" },
+  lifestyle:    { color: "#10b981", bg: "#ecfdf5" },
 };
 
-const DICE_ACTIONS = [
-  { Icon: Heart, label: "Kiss" },
-  { Icon: Users, label: "Long Hug" },
-  { Icon: Heart, label: "Massage" },
-  { Icon: MessageCircle, label: "Sweet Compliment" },
-  { Icon: Music, label: "Slow Dance" },
-  { Icon: Compass, label: "Eye Contact (30s)" },
-];
-const DICE_SPOTS = [
-  { Icon: Coffee, label: "On the Couch" },
-  { Icon: Flame, label: "In the Kitchen" },
-  { Icon: Moon, label: "Under the Stars" },
-  { Icon: Heart, label: "In Bed" },
-  { Icon: Music, label: "While Music Plays" },
-  { Icon: Compass, label: "Anywhere Right Now" },
-];
-const DICE_DURATION = [
-  { Icon: Timer, label: "15 Seconds" },
-  { Icon: Timer, label: "30 Seconds" },
-  { Icon: Clock, label: "1 Minute" },
-  { Icon: Flame, label: "2 Minutes" },
-  { Icon: Users, label: "Until One Laughs" },
-  { Icon: Heart, label: "No Rush" },
-];
+const DICE_ACTION_ICONS = [Heart, Music, MessageCircle, Users, Compass, Heart] as const;
+const DICE_SPOT_ICONS = [Coffee, Flame, Compass, Heart, Moon, Music] as const;
+const DICE_DURATION_ICONS = [Timer, Timer, Clock, Flame, Users, Heart] as const;
 
 export default function CoupleGamePlayer({ game }: { game: GameModule }) {
+  const { language, messages, localizeHref } = useLanguage();
+  const cg = messages.coupleGames;
+  const p = cg.player;
+  const c = messages.common;
+  const localizedGame = useMemo(
+    () => localizeGameModule(game, language, messages),
+    [game, language, messages]
+  );
+
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<"a" | "b" | null>(null);
   const [mode, setMode] = useState<"truth" | "dare">("truth");
@@ -109,13 +101,131 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
   const [copied, setCopied] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [animKey, setAnimKey] = useState(0);
+  const [translatedQuestions, setTranslatedQuestions] = useState<QuestionItem[] | null>(null);
   const startX = useRef<number | null>(null);
 
-  const questions = game.questions;
+  useEffect(() => {
+    if (language === "en") {
+      setTranslatedQuestions(null);
+      return;
+    }
+
+    const cacheKey = `rizz_tr_deck_v1:${language}:${game.slug}`;
+    const memCached = deckTranslationCache.get(cacheKey);
+    if (memCached && memCached.length === game.questions.length) {
+      setTranslatedQuestions(memCached);
+      return;
+    }
+
+    try {
+      const stored = window.localStorage.getItem(cacheKey);
+      if (stored) {
+        const parsed = JSON.parse(stored) as QuestionItem[];
+        if (Array.isArray(parsed) && parsed.length === game.questions.length) {
+          deckTranslationCache.set(cacheKey, parsed);
+          setTranslatedQuestions(parsed);
+          return;
+        }
+      }
+    } catch {
+      // Ignore invalid localStorage cache
+    }
+
+    let cancelled = false;
+    setTranslatedQuestions(null);
+
+    const translateDeck = async () => {
+      // Flatten translatable fields for a window around the current card first
+      const working = game.questions.map((q) => ({ ...q }));
+      const total = working.length;
+      const order: number[] = [];
+      for (let offset = 0; offset < total; offset++) {
+        order.push((index + offset) % total);
+      }
+
+      const CHUNK = 15;
+      for (let start = 0; start < order.length; start += CHUNK) {
+        if (cancelled) break;
+        const sliceIndices = order.slice(start, start + CHUNK);
+        const slots: Array<{ qIdx: number; field: "text" | "truth" | "dare" | "optionA" | "optionB" | "explanation" }> = [];
+        const rawStrings: string[] = [];
+
+        for (const qIdx of sliceIndices) {
+          const q = working[qIdx];
+          if (q.text) {
+            slots.push({ qIdx, field: "text" });
+            rawStrings.push(q.text);
+          }
+          if (q.truth) {
+            slots.push({ qIdx, field: "truth" });
+            rawStrings.push(q.truth);
+          }
+          if (q.dare) {
+            slots.push({ qIdx, field: "dare" });
+            rawStrings.push(q.dare);
+          }
+          if (q.optionA) {
+            slots.push({ qIdx, field: "optionA" });
+            rawStrings.push(q.optionA);
+          }
+          if (q.optionB) {
+            slots.push({ qIdx, field: "optionB" });
+            rawStrings.push(q.optionB);
+          }
+          if (q.explanation) {
+            slots.push({ qIdx, field: "explanation" });
+            rawStrings.push(q.explanation);
+          }
+        }
+
+        if (rawStrings.length === 0) continue;
+
+        try {
+          const res = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ targetLanguage: language, items: rawStrings.slice(0, 80) }),
+          });
+          if (!res.ok || cancelled) break;
+          const data = (await res.json()) as { translations?: string[] };
+          const translations = data.translations ?? [];
+          translations.forEach((tr, pos) => {
+            const slot = slots[pos];
+            if (slot && tr) {
+              working[slot.qIdx][slot.field] = tr;
+            }
+          });
+          if (!cancelled) {
+            const snapshot = working.map((q) => ({ ...q }));
+            deckTranslationCache.set(cacheKey, snapshot);
+            setTranslatedQuestions(snapshot);
+          }
+        } catch {
+          break;
+        }
+      }
+
+      if (!cancelled) {
+        try {
+          window.localStorage.setItem(cacheKey, JSON.stringify(working));
+        } catch {
+          // Ignore quota errors
+        }
+      }
+    };
+
+    void translateDeck();
+    return () => {
+      cancelled = true;
+    };
+  }, [language, game.slug, game.questions]);
+
+  const questions =
+    language === "en" ? game.questions : translatedQuestions ?? game.questions;
   const question = questions[index % questions.length];
   const progress = ((index + 1) / questions.length) * 100;
   const isFavorite = favorites.includes(question.id);
-  const meta = categoryMeta[game.category] ?? categoryMeta.fun;
+  const styleMeta = categoryStyle[game.category] ?? categoryStyle.fun;
 
   useEffect(() => {
     setFavorites(readFavorites(game.slug));
@@ -142,12 +252,12 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
     if (!timerRunning) return;
     if (timerLeft <= 0) {
       setTimerRunning(false);
-      showToast("Time's up!");
+      showToast(p.timesUp);
       return;
     }
     const id = window.setTimeout(() => setTimerLeft((t) => t - 1), 1000);
     return () => window.clearTimeout(id);
-  }, [timerRunning, timerLeft]);
+  }, [timerRunning, timerLeft, p.timesUp]);
 
   function showToast(msg: string) {
     setToast(msg);
@@ -174,12 +284,12 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
   function shuffle() {
     const r = Math.floor(Math.random() * questions.length);
     advance(r);
-    showToast("Shuffled!");
+    showToast(p.toastShuffled);
   }
 
   function restart() {
     advance(0);
-    showToast("Restarted from the top");
+    showToast(p.toastRestarted);
   }
 
   function spinWheel() {
@@ -190,7 +300,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
     setTimeout(() => {
       setWheelSpinning(false);
       advance(targetIdx);
-      showToast("Landed on a new challenge!");
+      showToast(`${p.toastLanded} ${localizedGame.title}`);
     }, 900);
   }
 
@@ -199,9 +309,9 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
     setDiceRolling(true);
     setTimeout(() => {
       setDiceResult([
-        Math.floor(Math.random() * DICE_ACTIONS.length),
-        Math.floor(Math.random() * DICE_SPOTS.length),
-        Math.floor(Math.random() * DICE_DURATION.length),
+        Math.floor(Math.random() * p.diceActions.length),
+        Math.floor(Math.random() * p.diceSpots.length),
+        Math.floor(Math.random() * p.diceDurations.length),
       ]);
       setDiceRolling(false);
     }, 550);
@@ -213,7 +323,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
       : [...favorites, question.id];
     saveFavorites(game.slug, nextFavs);
     setFavorites(nextFavs);
-    showToast(isFavorite ? "Removed from saved" : "Saved to favourites");
+    showToast(isFavorite ? p.toastUnsaved : p.toastSaved);
   }
 
   const activeText = useMemo(() => {
@@ -229,14 +339,14 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
     try {
       await navigator.clipboard.writeText(activeText);
       setCopied(true);
-      showToast("Question copied!");
+      showToast(p.toastCopied);
       setTimeout(() => setCopied(false), 2200);
     } catch {}
   }
 
   async function share() {
     if (navigator.share) {
-      await navigator.share({ title: game.title, text: activeText, url: window.location.href });
+      await navigator.share({ title: localizedGame.title, text: activeText, url: window.location.href });
     } else {
       await copyQuestion();
     }
@@ -251,19 +361,23 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
   }
 
   const questionLabel = useMemo(() => {
-    if (game.mechanic === "truth-or-dare") return mode === "truth" ? "Truth" : "Dare";
-    if (game.mechanic === "two-choice") return "Pick One";
-    if (game.mechanic === "true-false") return "True or False";
-    if (game.mechanic === "timer") return "5-Second Rule";
-    if (game.mechanic === "partner-pick") return "Who Is More Likely?";
-    if (game.mechanic === "wheel") return "Wheel Spin";
-    if (game.mechanic === "dice") return "Love Dice";
-    if (game.mechanic === "mad-libs") return "Love Mad Libs";
-    return "Prompt";
-  }, [game.mechanic, mode]);
+    if (game.mechanic === "truth-or-dare") return mode === "truth" ? p.truth : p.dare;
+    if (game.mechanic === "two-choice") return p.pickOne;
+    if (game.mechanic === "true-false") return p.trueOrFalse;
+    if (game.mechanic === "timer") return p.fiveSecondRule;
+    if (game.mechanic === "partner-pick") return p.whoIsMoreLikely;
+    if (game.mechanic === "wheel") return p.wheelSpin;
+    if (game.mechanic === "dice") return p.loveDice;
+    if (game.mechanic === "mad-libs") return p.loveMadLibs;
+    return p.promptLabel;
+  }, [game.mechanic, mode, p]);
 
   const isTod = game.mechanic === "truth-or-dare";
   const isChoice = game.mechanic === "two-choice" && question.optionA && question.optionB;
+
+  const DiceActionIcon = DICE_ACTION_ICONS[diceResult[0] % DICE_ACTION_ICONS.length];
+  const DiceSpotIcon = DICE_SPOT_ICONS[diceResult[1] % DICE_SPOT_ICONS.length];
+  const DiceDurIcon = DICE_DURATION_ICONS[diceResult[2] % DICE_DURATION_ICONS.length];
 
   return (
     <main
@@ -280,25 +394,25 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
     >
       {/* ── HEADER ── */}
       <header className="lp-header">
-        <Link href="/couple-games" className="lp-back" aria-label="All games">
+        <Link href={localizeHref("/couple-games")} className="lp-back" aria-label={p.allGames}>
           <ArrowLeft size={18} />
-          <span>All Games</span>
+          <span>{p.allGames}</span>
         </Link>
 
         <div className="lp-title-wrap">
-          <span className="lp-emoji" aria-hidden="true">{game.emoji}</span>
-          <span className="lp-game-name">{game.title}</span>
+          <span className="lp-game-name">{localizedGame.title}</span>
         </div>
 
         <div className="lp-header-actions">
+          <LanguageSelector compact />
           <button
             className={`lp-icon-btn ${isFavorite ? "is-saved" : ""}`}
             onClick={toggleFavorite}
-            aria-label={isFavorite ? "Remove from favourites" : "Save to favourites"}
+            aria-label={isFavorite ? c.saved : c.save}
           >
             <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
           </button>
-          <button className="lp-icon-btn" onClick={toggleFullscreen} aria-label="Toggle fullscreen">
+          <button className="lp-icon-btn" onClick={toggleFullscreen} aria-label="Fullscreen">
             {isFullscreen ? <Minimize size={18} /> : <Expand size={18} />}
           </button>
         </div>
@@ -307,8 +421,13 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
       {/* ── PROGRESS ── */}
       <div className="lp-progress-wrap">
         <div className="lp-progress-labels">
-          <span>Question {index + 1} of {questions.length}</span>
-          <span style={{ color: meta.color }}>{game.emoji} {game.title}</span>
+          <span>
+            {formatMessage(p.questionProgress, {
+              current: index + 1,
+              total: questions.length,
+            })}
+          </span>
+          <span style={{ color: styleMeta.color }}>{localizedGame.title}</span>
         </div>
         <div
           className="lp-progress-track"
@@ -318,7 +437,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
         >
           <div
             className="lp-progress-fill"
-            style={{ width: `${Math.min(progress, 100)}%`, background: meta.color }}
+            style={{ width: `${Math.min(progress, 100)}%`, background: styleMeta.color }}
           />
         </div>
       </div>
@@ -326,7 +445,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
       {/* ── STAGE ── */}
       <div className="lp-stage">
         {isTod && (
-          <div className="lp-tod-tabs" role="tablist" aria-label="Truth or Dare">
+          <div className="lp-tod-tabs" role="tablist" aria-label={localizedGame.title}>
             {(["truth", "dare"] as const).map((m) => (
               <button
                 key={m}
@@ -338,11 +457,11 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
               >
                 {m === "truth" ? (
                   <span className="inline-flex items-center gap-1.5">
-                    <Flame size={14} aria-hidden="true" /> Truth
+                    <Flame size={14} aria-hidden="true" /> {p.truth}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5">
-                    <Target size={14} aria-hidden="true" /> Dare
+                    <Target size={14} aria-hidden="true" /> {p.dare}
                   </span>
                 )}
               </button>
@@ -354,13 +473,13 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
         <div
           key={animKey}
           className={`lp-card ${isTod ? `lp-card--${mode}` : ""}`}
-          style={!isTod ? { borderTop: `4px solid ${meta.color}` } : undefined}
+          style={!isTod ? { borderTop: `4px solid ${styleMeta.color}` } : undefined}
           aria-live="polite"
         >
           <div className="lp-card-top">
             <span
               className="lp-eyebrow"
-              style={{ color: isTod ? "rgba(255,255,255,0.85)" : meta.color }}
+              style={{ color: isTod ? "rgba(255,255,255,0.85)" : styleMeta.color }}
             >
               <SlidersHorizontal size={14} strokeWidth={1.75} className="shrink-0" />
               {questionLabel}
@@ -372,9 +491,21 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
             <div className="w-full flex flex-col items-center gap-5">
               <div className="grid grid-cols-3 gap-3 w-full max-w-md">
                 {[
-                  { title: "Action", item: DICE_ACTIONS[diceResult[0]] },
-                  { title: "Where", item: DICE_SPOTS[diceResult[1]] },
-                  { title: "How Long", item: DICE_DURATION[diceResult[2]] },
+                  {
+                    title: p.diceAction,
+                    Icon: DiceActionIcon,
+                    label: p.diceActions[diceResult[0] % p.diceActions.length],
+                  },
+                  {
+                    title: p.diceWhere,
+                    Icon: DiceSpotIcon,
+                    label: p.diceSpots[diceResult[1] % p.diceSpots.length],
+                  },
+                  {
+                    title: p.diceHowLong,
+                    Icon: DiceDurIcon,
+                    label: p.diceDurations[diceResult[2] % p.diceDurations.length],
+                  },
                 ].map((d) => (
                   <div
                     key={d.title}
@@ -385,8 +516,8 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b5f57]">
                       {d.title}
                     </span>
-                    <d.item.Icon size={24} className="text-[#f66668]" aria-hidden="true" />
-                    <span className="text-sm font-bold text-[#1a1414]">{d.item.label}</span>
+                    <d.Icon size={24} className="text-[#f66668]" aria-hidden="true" />
+                    <span className="text-sm font-bold text-[#1a1414]">{d.label}</span>
                   </div>
                 ))}
               </div>
@@ -396,7 +527,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                 disabled={diceRolling}
               >
                 <Dice5 size={16} />
-                {diceRolling ? "Rolling..." : "Roll Love Dice"}
+                {diceRolling ? p.rolling : p.rollLoveDice}
               </button>
             </div>
           ) : game.mechanic === "wheel" ? (
@@ -415,7 +546,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                 disabled={wheelSpinning}
               >
                 <RotateCcw size={16} strokeWidth={1.75} className="shrink-0" />
-                {wheelSpinning ? "Spinning..." : "Spin the Wheel"}
+                {wheelSpinning ? p.spinning : p.spinTheWheel}
               </button>
             </div>
           ) : game.mechanic === "mad-libs" ? (
@@ -423,14 +554,14 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
             <div className="w-full max-w-md flex flex-col gap-3 text-left">
               {!madLibDone ? (
                 <>
-                  <p className="lp-prompt text-center mb-2">Fill in the blanks together!</p>
+                  <p className="lp-prompt text-center mb-2">{p.fillBlanks}</p>
                   {(
                     [
-                      ["adjective", "A funny adjective (e.g., sparkly)"],
-                      ["place", "A random place (e.g., a laundromat)"],
-                      ["food", "A messy food (e.g., spaghetti)"],
-                      ["verb", "A silly verb ending in -ing"],
-                      ["petName", "A ridiculous pet name"],
+                      ["adjective", p.madLibFields.adjective],
+                      ["place", p.madLibFields.place],
+                      ["food", p.madLibFields.food],
+                      ["verb", p.madLibFields.verb],
+                      ["petName", p.madLibFields.petName],
                     ] as const
                   ).map(([field, placeholder]) => (
                     <input
@@ -448,39 +579,39 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                     onClick={() => setMadLibDone(true)}
                     className="lp-toolbar-btn lp-toolbar-btn--primary justify-center mt-2"
                   >
-                    <Heart size={15} aria-hidden="true" /> Reveal Our Love Story
+                    <Heart size={15} aria-hidden="true" /> {p.revealLoveStory}
                   </button>
                 </>
               ) : (
                 <div className="text-center space-y-4">
                   <p className="lp-prompt">
-                    “On our most{" "}
+                    {p.madLibStoryParts[0]}
                     <span className="text-[#f66668] underline">
-                      {madLibInputs.adjective || "unforgettable"}
-                    </span>{" "}
-                    date, we ended up at{" "}
-                    <span className="text-[#f66668] underline">
-                      {madLibInputs.place || "a midnight diner"}
-                    </span>{" "}
-                    eating{" "}
-                    <span className="text-[#f66668] underline">
-                      {madLibInputs.food || "tacos"}
-                    </span>{" "}
-                    while{" "}
-                    <span className="text-[#f66668] underline">
-                      {madLibInputs.verb || "laughing"}
+                      {madLibInputs.adjective || p.madLibDefaults.adjective}
                     </span>
-                    . That&apos;s when I knew you were my forever{" "}
+                    {p.madLibStoryParts[1]}
                     <span className="text-[#f66668] underline">
-                      {madLibInputs.petName || "snugglebug"}
+                      {madLibInputs.place || p.madLibDefaults.place}
                     </span>
-                    .”
+                    {p.madLibStoryParts[2]}
+                    <span className="text-[#f66668] underline">
+                      {madLibInputs.food || p.madLibDefaults.food}
+                    </span>
+                    {p.madLibStoryParts[3]}
+                    <span className="text-[#f66668] underline">
+                      {madLibInputs.verb || p.madLibDefaults.verb}
+                    </span>
+                    {p.madLibStoryParts[4]}
+                    <span className="text-[#f66668] underline">
+                      {madLibInputs.petName || p.madLibDefaults.petName}
+                    </span>
+                    {p.madLibStoryParts[5] ?? ""}
                   </p>
                   <button
                     onClick={() => setMadLibDone(false)}
                     className="lp-toolbar-btn"
                   >
-                    Write Another Story
+                    {p.writeAnotherStory}
                   </button>
                 </div>
               )}
@@ -506,7 +637,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                     className="lp-action-btn"
                   >
                     {timerRunning ? <Timer size={14} /> : <Play size={14} />}
-                    {timerRunning ? "Counting down..." : "Start 5-Second Timer"}
+                    {timerRunning ? p.countingDown : p.startTimer}
                   </button>
                 </div>
               )}
@@ -533,8 +664,8 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                           onClick={() => setTfGuess(val)}
                           style={style}
                         >
-                          <span className="lp-choice-label">{val ? "T" : "F"}</span>
-                          <span>{val ? "True" : "False"}</span>
+                          <span className="lp-choice-label">{val ? p.trueChar : p.falseChar}</span>
+                          <span>{val ? p.trueLabel : p.falseLabel}</span>
                         </button>
                       );
                     })}
@@ -543,11 +674,11 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                     <p className="text-sm text-[#4f453f] bg-[#f7f2eb] rounded-xl p-3 border border-[#e3d8c9]">
                       {tfGuess === question.answer ? (
                         <span className="inline-flex items-center gap-1 font-bold text-emerald-700 mr-1">
-                          <Check size={14} aria-hidden="true" /> Correct!
+                          <Check size={14} aria-hidden="true" /> {p.correct}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 font-bold text-rose-700 mr-1">
-                          <X size={14} aria-hidden="true" /> Not quite!
+                          <X size={14} aria-hidden="true" /> {p.notQuite}
                         </span>
                       )}
                       {question.explanation}
@@ -561,25 +692,25 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                 <div className="lp-choices">
                   {(
                     [
-                      { id: "p1", label: "Partner 1" },
-                      { id: "p2", label: "Partner 2" },
+                      { id: "p1", label: p.partner1 },
+                      { id: "p2", label: p.partner2 },
                     ] as const
-                  ).map((p) => (
+                  ).map((partner) => (
                     <button
-                      key={p.id}
-                      className={`lp-choice-btn ${partnerPick === p.id ? "selected" : ""}`}
-                      onClick={() => setPartnerPick(p.id)}
+                      key={partner.id}
+                      className={`lp-choice-btn ${partnerPick === partner.id ? "selected" : ""}`}
+                      onClick={() => setPartnerPick(partner.id)}
                       style={
-                        partnerPick === p.id
-                          ? { borderColor: meta.color, background: meta.bg, color: meta.color }
+                        partnerPick === partner.id
+                          ? { borderColor: styleMeta.color, background: styleMeta.bg, color: styleMeta.color }
                           : undefined
                       }
                     >
                       <span className="inline-flex items-center gap-2">
                         <User size={15} aria-hidden="true" />
-                        {p.label}
+                        {partner.label}
                       </span>
-                      {partnerPick === p.id && <Check size={16} className="lp-choice-check" />}
+                      {partnerPick === partner.id && <Check size={16} className="lp-choice-check" />}
                     </button>
                   ))}
                 </div>
@@ -600,7 +731,7 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
                       onClick={() => setChoice(opt.id)}
                       style={
                         choice === opt.id
-                          ? { borderColor: meta.color, background: meta.bg, color: meta.color }
+                          ? { borderColor: styleMeta.color, background: styleMeta.bg, color: styleMeta.color }
                           : undefined
                       }
                     >
@@ -616,21 +747,21 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
 
           {/* Quick actions */}
           <div className="lp-card-actions">
-            <button className="lp-action-btn" onClick={copyQuestion} aria-label="Copy question">
+            <button className="lp-action-btn" onClick={copyQuestion} aria-label={c.copy}>
               {copied ? <ClipboardCheck size={15} /> : <Clipboard size={15} />}
-              {copied ? "Copied!" : "Copy"}
+              {copied ? c.copied : c.copy}
             </button>
-            <button className="lp-action-btn" onClick={share} aria-label="Share question">
+            <button className="lp-action-btn" onClick={share} aria-label={c.share}>
               <MessageCircle size={15} />
-              Share
+              {c.share}
             </button>
             <button
               className="lp-action-btn"
               onClick={toggleFavorite}
-              aria-label={isFavorite ? "Unsave" : "Save"}
+              aria-label={isFavorite ? c.saved : c.save}
             >
               <Heart size={15} fill={isFavorite ? "currentColor" : "none"} />
-              {isFavorite ? "Saved" : "Save"}
+              {isFavorite ? c.saved : c.save}
             </button>
           </div>
         </div>
@@ -642,33 +773,33 @@ export default function CoupleGamePlayer({ game }: { game: GameModule }) {
           className="lp-toolbar-btn"
           onClick={prev}
           disabled={index === 0}
-          aria-label="Previous question"
+          aria-label={p.previous}
         >
           <ChevronLeft size={16} />
-          Previous
+          {p.previous}
         </button>
 
         <button
           className="lp-toolbar-btn lp-toolbar-btn--primary"
           onClick={next}
-          aria-label="Next question"
+          aria-label={p.nextQuestion}
         >
-          Next Question
+          {p.nextQuestion}
           <ChevronRight size={16} />
         </button>
 
-        <button className="lp-toolbar-btn" onClick={shuffle} aria-label="Shuffle">
+        <button className="lp-toolbar-btn" onClick={shuffle} aria-label={p.shuffle}>
           <Shuffle size={15} />
-          Shuffle
+          {p.shuffle}
         </button>
 
-        <button className="lp-toolbar-btn" onClick={restart} aria-label="Restart">
+        <button className="lp-toolbar-btn" onClick={restart} aria-label={p.restart}>
           <RotateCcw size={14} />
-          Restart
+          {p.restart}
         </button>
       </div>
 
-      <p className="lp-hint">Swipe left / right or use ← → arrow keys to navigate cards</p>
+      <p className="lp-hint">{p.hint}</p>
 
       {toast && (
         <div className="lp-toast" role="status" aria-live="polite">

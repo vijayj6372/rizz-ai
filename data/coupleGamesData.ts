@@ -1,4 +1,7 @@
 import rawGames from "./lovelyGames.json";
+import { resolveLanguageCode, type LanguageCode } from "@/lib/i18n";
+import { getLocalizedGameMeta } from "@/locales/datasets/coupleGamesCatalog";
+import type { LocaleMessages } from "@/locales/types";
 
 export type GameCategory =
   | "classics"
@@ -215,3 +218,21 @@ export const gameCategoryLabels: Record<GameCategory, string> = {
   romance: "Romance & Intimacy",
   lifestyle: "Lifestyle & Growth",
 };
+
+export function localizeGameModule(
+  game: GameModule,
+  language: LanguageCode | string,
+  messages: LocaleMessages
+): GameModule {
+  const norm = resolveLanguageCode(language);
+  const meta = getLocalizedGameMeta(game.slug, game.title, game.description, norm);
+  return {
+    ...game,
+    title: meta.title,
+    description: meta.description,
+    categoryName: messages.coupleGames.categories[game.category] || game.categoryName,
+    bestFor: messages.coupleGames.bestFor[game.category] || game.bestFor,
+    estimatedTime:
+      messages.coupleGames.timeRangeMap[game.estimatedTime] || game.estimatedTime,
+  };
+}

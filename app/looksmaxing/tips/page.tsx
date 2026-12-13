@@ -35,7 +35,8 @@ import {
 } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { HeaderTitle } from "@/components/HeaderTitle";
-import { useTheme } from "@/hooks/useTheme";
+import { useLanguage } from "@/context/LanguageContext";
+import type { LanguageCode } from "@/lib/i18n";
 
 type Impact = "High" | "Medium" | "Quick Win";
 type Category =
@@ -805,23 +806,51 @@ const TIPS: Tip[] = [
 const IMPACT_FILTERS: Impact[] = ["High", "Medium", "Quick Win"];
 const ALL_CATEGORIES = ["All", ...Array.from(new Set(TIPS.map((t) => t.category)))];
 
-function randomItem<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-function triggerHaptic() {
-  if (typeof window !== "undefined" && navigator.vibrate) {
-    navigator.vibrate(10);
-  }
+const CATEGORY_TO_LOCALE_KEY: Partial<Record<Category, string>> = {
+  HAIR: "Hair & Grooming",
+  SKIN: "Skincare & Complexion",
+  FITNESS: "Body & Physique",
+  DENTAL: "Dental & Smile",
+  STYLE: "Style & Wardrobe",
+  GROOMING: "Eyebrows & Framing",
+  HEALTH: "Daily Routine",
+  POSTURE: "Posture & Presence",
+  EYES: "Eye Area",
+  DIET: "Nutrition & Hydration",
+  MINDSET: "Confidence & Mindset",
+  SOCIAL: "First Impressions",
+  DATING: "Photos & Dating Profile",
+  BODY: "Body Language",
+  FRAGRANCE: "Scent & Hygiene",
+  CONFIDENCE: "Confidence & Mindset",
+  SLEEP: "Sleep & Recovery",
+  VOICE: "Voice & Speaking",
+};
+
+interface TranslatedTipChunk {
+  title?: string;
+  desc?: string;
+  timeframe?: string;
 }
 
-
-const FEATURED_TIP = TIPS[Math.floor(Math.random() * TIPS.length)];
+const tipTranslationCache = new Map<LanguageCode, Record<string, TranslatedTipChunk>>();
+const metaTranslationCache = new Map<LanguageCode, Record<string, string>>();
 
 export default function LooksmaxingTipsPage() {
-  const { theme, isDark } = useTheme();
+  const { language, messages } = useLanguage();
+  const tp = messages.looksmaxing.tipsPage;
+  const c = messages.common;
   const [impactFilter, setImpactFilter] = useState<Impact | "All">("All");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
   const [expanded, setExpanded] = useState<number | null>(null);
+  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [translatedTips, setTranslatedTips] = useState<Record<string, TranslatedTipChunk>>({});
+  const [translatedMeta, setTranslatedMeta] = useState<Record<string, string>>({});
+  const [isTranslating, setIsTranslating] = useState(false);
+
+  useEffect(() => {
+    setFeaturedIndex(Math.floor(Math.random() * TIPS.length));
+  }, []);
 
   const filtered = useMemo(() => {
     return TIPS.filter((t) => {
@@ -831,21 +860,153 @@ export default function LooksmaxingTipsPage() {
     });
   }, [impactFilter, categoryFilter]);
 
+  useEffect(() => {
+    if (language === "en") {
+      setTranslatedTips({});
+      setTranslatedMeta({});
+      setIsTranslating(false);
+      return;
+    }
+
+    let cancelled = false;
+    const cachedTips = tipTranslationCache.get(language) ?? {};
+    const cachedMeta = metaTranslationCache.get(language) ?? {};
+    setTranslatedTips(cachedTips);
+    setTranslatedMeta(cachedMeta);
+
+    const hydrate = async () => {
+      // 1. Translate unique categories & timeframes once per language
+      const metaKeys: string[] = [];
+      const metaStrings: string[] = [];
+      for (const cat of ALL_CATEGORIES) {
+        if (cat !== "All" && !cachedMeta[`cat:${cat}`]) {
+          metaKeys.push(`cat:${cat}`);
+          metaStrings.push(cat);
+        }
+      }
+      const uniqueTimeframes = Array.from(new Set(TIPS.map((t) => t.timeframe)));
+      for (const tf of uniqueTimeframes) {
+        if (!cachedMeta[`tf:${tf}`]) {
+          metaKeys.push(`tf:${tf}`);
+          metaStrings.push(tf);
+        }
+      }
+
+      if (metaStrings.length > 0) {
+        try {
+          const res = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ targetLanguage: language, items: metaStrings.slice(0, 80) }),
+          });
+          if (res.ok && !cancelled) {
+            const data = (await res.json()) as { translations?: string[] };
+            const translations = data.translations ?? [];
+            const updatedMeta = { ...(metaTranslationCache.get(language) ?? cachedMeta) };
+            translations.forEach((tr, i) => {
+              const key = metaKeys[i];
+              if (key && tr) updatedMeta[key] = tr;
+            });
+            metaTranslationCache.set(language, updatedMeta);
+            setTranslatedMeta(updatedMeta);
+          }
+        } catch {
+          // Keep gracefully
+        }
+      }
+
+      // 2. Translate featured tip + currently visible tips progressively in batches of 20
+      const priorityIndices = Array.from(
+        new Set([featuredIndex, ...filtered.slice(0, 60).map((tip) => TIPS.indexOf(tip))])
+      ).filter((idx) => idx >= 0 && !cachedTips[String(idx)]);
+
+      if (priorityIndices.length === 0) return;
+
+      setIsTranslating(true);
+      const BATCH_SIZE = 20;
+      for (let i = 0; i < priorityIndices.length; i += BATCH_SIZE) {
+        if (cancelled) break;
+        const slice = priorityIndices.slice(i, i + BATCH_SIZE);
+        const batchKeys: Array<{ kind: "t" | "d"; idxStr: string }> = [];
+        const batchStrings: string[] = [];
+        for (const idx of slice) {
+          const tip = TIPS[idx];
+          batchKeys.push({ kind: "t", idxStr: String(idx) });
+          batchStrings.push(tip.title);
+          batchKeys.push({ kind: "d", idxStr: String(idx) });
+          batchStrings.push(tip.desc);
+        }
+        try {
+          const res = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ targetLanguage: language, items: batchStrings }),
+          });
+          if (res.ok && !cancelled) {
+            const data = (await res.json()) as { translations?: string[] };
+            const translations = data.translations ?? [];
+            const nextMap = { ...(tipTranslationCache.get(language) ?? {}) };
+            translations.forEach((tr, pos) => {
+              const meta = batchKeys[pos];
+              if (!meta || !tr) return;
+              const prev = nextMap[meta.idxStr] ?? {};
+              if (meta.kind === "t") prev.title = tr;
+              if (meta.kind === "d") prev.desc = tr;
+              nextMap[meta.idxStr] = prev;
+            });
+            tipTranslationCache.set(language, nextMap);
+            setTranslatedTips(nextMap);
+          }
+        } catch {
+          break;
+        }
+      }
+      if (!cancelled) {
+        setIsTranslating(false);
+      }
+    };
+
+    void hydrate();
+    return () => {
+      cancelled = true;
+    };
+  }, [language, filtered, featuredIndex]);
+
   // Reset expansion when filter changes
   useEffect(() => {
     setExpanded(null);
   }, [impactFilter, categoryFilter]);
 
-  const highImpactCount = useMemo(() => TIPS.filter(t => t.impact === "High").length, []);
+  const highImpactCount = useMemo(() => TIPS.filter((t) => t.impact === "High").length, []);
   const categoryCount = useMemo(() => ALL_CATEGORIES.length - 1, []);
-  const FeaturedIcon = CATEGORY_ICONS[FEATURED_TIP.category] || Zap;
+  const featuredBase = TIPS[featuredIndex] ?? TIPS[0];
+  const featuredIdxKey = String(featuredIndex);
+  const featuredTip = {
+    ...featuredBase,
+    title: translatedTips[featuredIdxKey]?.title ?? featuredBase.title,
+    desc: translatedTips[featuredIdxKey]?.desc ?? featuredBase.desc,
+    timeframe:
+      translatedMeta[`tf:${featuredBase.timeframe}`] ??
+      tp.timeframeMap[featuredBase.timeframe] ??
+      featuredBase.timeframe,
+  };
+  const FeaturedIcon = CATEGORY_ICONS[featuredBase.category] || Zap;
+
+  const getCategoryLabel = (cat: string): string => {
+    if (cat === "All") return tp.allLabel;
+    const translated = translatedMeta[`cat:${cat}`];
+    if (translated && language !== "en") return translated;
+    const mappedKey = CATEGORY_TO_LOCALE_KEY[cat as Category];
+    if (mappedKey && tp.categories[mappedKey]) return tp.categories[mappedKey];
+    return cat;
+  };
 
   return (
     <PageLayout
       showBack
       backHref="/fun-features"
       variant="dark"
-      header={<HeaderTitle title="Rizz AI" />}
+      header={<HeaderTitle title={`${c.brandPrimary} ${c.brandAccent}`} />}
     >
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes fadeIn {
@@ -884,10 +1045,10 @@ export default function LooksmaxingTipsPage() {
         
         <section style={{ textAlign: "center", padding: "4px 8px 0" }}>
           <h1 style={{ color: "#FFFFFF", fontSize: 28, fontWeight: 900, lineHeight: 1.1, margin: 0 }}>
-            Looksmaxing Tips for a Better Glow Up
+            {tp.title}
           </h1>
           <p style={{ color: "rgba(255, 255, 255, 0.65)", fontSize: 14, lineHeight: 1.5, margin: "8px auto 0", maxWidth: 420 }}>
-            Browse practical skincare, grooming, style, fitness, and confidence tips to build a simple looksmaxing routine that fits you.
+            {tp.subtitle}
           </p>
         </section>
 
@@ -903,7 +1064,7 @@ export default function LooksmaxingTipsPage() {
             margin: "-8px 0 0",
           }}
         >
-          GLOW-UP GUIDE · LEVEL UP FAST
+          {tp.eyebrow}
         </p>
 
         {/* Hero Stats Row */}
@@ -911,17 +1072,17 @@ export default function LooksmaxingTipsPage() {
           {/* Stat 1 */}
           <div style={{ flex: 1, backgroundColor: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(0, 207, 168, 0.15)", borderRadius: 16, padding: "12px 10px", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
             <span style={{ fontSize: 20, fontWeight: 950, color: "#00CFA8" }}>{TIPS.length}+</span>
-            <span style={{ fontSize: 10, color: "rgba(255, 255, 255, 0.4)", fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase" }}>Total Tips</span>
+            <span style={{ fontSize: 10, color: "rgba(255, 255, 255, 0.4)", fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase", textAlign: "center" }}>{tp.totalTips}</span>
           </div>
           {/* Stat 2 */}
           <div style={{ flex: 1, backgroundColor: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(255, 107, 53, 0.15)", borderRadius: 16, padding: "12px 10px", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
             <span style={{ fontSize: 20, fontWeight: 950, color: "#FF6B35" }}>{highImpactCount}</span>
-            <span style={{ fontSize: 10, color: "rgba(255, 255, 255, 0.4)", fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase" }}>High Impact</span>
+            <span style={{ fontSize: 10, color: "rgba(255, 255, 255, 0.4)", fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase", textAlign: "center" }}>{tp.highImpact}</span>
           </div>
           {/* Stat 3 */}
           <div style={{ flex: 1, backgroundColor: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(156, 39, 176, 0.15)", borderRadius: 16, padding: "12px 10px", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
             <span style={{ fontSize: 20, fontWeight: 950, color: "#9C27B0" }}>{categoryCount}</span>
-            <span style={{ fontSize: 10, color: "rgba(255, 255, 255, 0.4)", fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase" }}>Categories</span>
+            <span style={{ fontSize: 10, color: "rgba(255, 255, 255, 0.4)", fontWeight: 800, letterSpacing: 0.5, textTransform: "uppercase", textAlign: "center" }}>{tp.categoriesStat}</span>
           </div>
         </div>
 
@@ -929,35 +1090,35 @@ export default function LooksmaxingTipsPage() {
         <div
           style={{
             backgroundColor: "#161622",
-            border: `1.5px solid ${FEATURED_TIP.color}45`,
+            border: `1.5px solid ${featuredTip.color}45`,
             borderRadius: 22,
             padding: 16,
             display: "flex",
             flexDirection: "column",
             gap: 12,
-            boxShadow: `0 6px 14px ${FEATURED_TIP.color}15`,
+            boxShadow: `0 6px 14px ${featuredTip.color}15`,
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ backgroundColor: FEATURED_TIP.color, color: "#FFFFFF", borderRadius: 12, padding: "4px 10px", fontSize: 10, fontWeight: 900, letterSpacing: 0.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
-              <Zap size={11} aria-hidden="true" /> TIP OF THE DAY
+            <div style={{ backgroundColor: featuredTip.color, color: "#FFFFFF", borderRadius: 12, padding: "4px 10px", fontSize: 10, fontWeight: 900, letterSpacing: 0.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <Zap size={11} aria-hidden="true" /> {tp.tipOfTheDay}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 4, color: "rgba(255,255,255,0.4)" }}>
-              <Clock size={12} color={FEATURED_TIP.color} />
-              <span style={{ fontSize: 11, fontWeight: 700, color: FEATURED_TIP.color }}>{FEATURED_TIP.timeframe}</span>
+              <Clock size={12} color={featuredTip.color} />
+              <span style={{ fontSize: 11, fontWeight: 700, color: featuredTip.color }}>{featuredTip.timeframe}</span>
             </div>
           </div>
           
           <div style={{ display: "flex", flexDirection: "row", gap: 14, alignItems: "center" }}>
-            <div style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: `${FEATURED_TIP.color}18`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <FeaturedIcon size={22} color={FEATURED_TIP.color} aria-hidden="true" />
+            <div style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: `${featuredTip.color}18`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <FeaturedIcon size={22} color={featuredTip.color} aria-hidden="true" />
             </div>
             <div style={{ flex: 1 }}>
               <h4 style={{ fontSize: 15, fontWeight: 900, color: "#FFFFFF", margin: 0 }}>
-                {FEATURED_TIP.title}
+                {featuredTip.title}
               </h4>
               <p style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", margin: "4px 0 0", lineHeight: 1.45 }}>
-                {FEATURED_TIP.desc}
+                {featuredTip.desc}
               </p>
             </div>
           </div>
@@ -980,6 +1141,7 @@ export default function LooksmaxingTipsPage() {
             const color = f === "High" ? "#FF6B35" : f === "Medium" ? "#9C27B0" : f === "Quick Win" ? "#E040A0" : "#00CFA8";
             const meta = f === "All" ? null : IMPACT_META[f];
             const ImpactIcon = meta?.Icon;
+            const impactText = f === "All" ? tp.allLabel : tp.impacts[f] ?? meta?.label ?? f;
             return (
               <button
                 key={f}
@@ -1002,7 +1164,7 @@ export default function LooksmaxingTipsPage() {
                 }}
               >
                 {ImpactIcon && <ImpactIcon size={12} aria-hidden="true" />}
-                <span>{meta ? meta.label : f}</span>
+                <span>{impactText}</span>
               </button>
             );
           })}
@@ -1041,16 +1203,17 @@ export default function LooksmaxingTipsPage() {
                   transition: "all 0.15s",
                 }}
               >
-                {cat}
+                {getCategoryLabel(cat)}
               </button>
             );
           })}
         </div>
 
         {/* Results Info */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 4px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 4px", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: 13, fontWeight: 800, color: "rgba(255,255,255,0.45)" }}>
-            {filtered.length} tip{filtered.length !== 1 ? "s" : ""} found
+            {filtered.length} {filtered.length === 1 ? tp.tipsFoundSingular : tp.tipsFoundPlural}
+            {isTranslating ? ` · ${tp.translatingBadge}` : ""}
           </span>
           {(impactFilter !== "All" || categoryFilter !== "All") && (
             <button
@@ -1065,28 +1228,38 @@ export default function LooksmaxingTipsPage() {
                 padding: 0,
               }}
             >
-              Reset Filters
+              {tp.resetFilters}
             </button>
           )}
         </div>
 
         {/* Scrollable list */}
         <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingBottom: 60 }}>
-          {filtered.map((tip, i) => {
+          {filtered.map((baseTip, i) => {
+            const globalIdx = TIPS.indexOf(baseTip);
+            const tChunk = translatedTips[String(globalIdx)];
+            const tipTitle = tChunk?.title ?? baseTip.title;
+            const tipDesc = tChunk?.desc ?? baseTip.desc;
+            const tipTimeframe =
+              translatedMeta[`tf:${baseTip.timeframe}`] ??
+              tp.timeframeMap[baseTip.timeframe] ??
+              baseTip.timeframe;
+            const tipCategoryLabel = getCategoryLabel(baseTip.category);
+            const tipImpactLabel = tp.impacts[baseTip.impact] ?? IMPACT_META[baseTip.impact].label;
             const isExpanded = expanded === i;
-            const TipCatIcon = CATEGORY_ICONS[tip.category] || Wand2;
-            const tipImpact = IMPACT_META[tip.impact];
+            const TipCatIcon = CATEGORY_ICONS[baseTip.category] || Wand2;
+            const tipImpact = IMPACT_META[baseTip.impact];
             const TipImpactIcon = tipImpact.Icon;
             return (
               <div
-                key={`${tip.title}-${i}`}
+                key={`${baseTip.title}-${i}`}
                 onClick={() => setExpanded(isExpanded ? null : i)}
                 className="tip-card"
                 style={{
                   cursor: "pointer",
                   backgroundColor: "#161622",
                   border: "1px solid rgba(255,255,255,0.06)",
-                  borderLeft: `4px solid ${tip.color}`,
+                  borderLeft: `4px solid ${baseTip.color}`,
                   borderRadius: 18,
                   padding: 16,
                   display: "flex",
@@ -1096,24 +1269,24 @@ export default function LooksmaxingTipsPage() {
               >
                 {/* Top View */}
                 <div style={{ display: "flex", flexDirection: "row", gap: 12, alignItems: "center" }}>
-                  <div style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: `${tip.color}15`, display: "flex", alignItems: "center", justifyItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                    <TipCatIcon size={20} color={tip.color} aria-hidden="true" />
+                  <div style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: `${baseTip.color}15`, display: "flex", alignItems: "center", justifyItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <TipCatIcon size={20} color={baseTip.color} aria-hidden="true" />
                   </div>
                   
                   <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span style={{ fontSize: 10, fontWeight: 900, color: tip.color, letterSpacing: 0.5 }}>{tip.category}</span>
-                      <div style={{ backgroundColor: `${tip.color}15`, borderRadius: 6, padding: "2px 6px", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                        <TipImpactIcon size={9} color={tip.color} aria-hidden="true" />
-                        <span style={{ fontSize: 9, fontWeight: 900, color: tip.color }}>{tipImpact.label}</span>
+                      <span style={{ fontSize: 10, fontWeight: 900, color: baseTip.color, letterSpacing: 0.5 }}>{tipCategoryLabel}</span>
+                      <div style={{ backgroundColor: `${baseTip.color}15`, borderRadius: 6, padding: "2px 6px", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        <TipImpactIcon size={9} color={baseTip.color} aria-hidden="true" />
+                        <span style={{ fontSize: 9, fontWeight: 900, color: baseTip.color }}>{tipImpactLabel}</span>
                       </div>
                     </div>
                     <h4 style={{ fontSize: 14, fontWeight: 800, color: "#FFFFFF", margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {tip.title}
+                      {tipTitle}
                     </h4>
                     {!isExpanded && (
                       <p style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                        {tip.desc}
+                        {tipDesc}
                       </p>
                     )}
                   </div>
@@ -1132,13 +1305,13 @@ export default function LooksmaxingTipsPage() {
                 {isExpanded && (
                   <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)", paddingTop: 10, display: "flex", flexDirection: "column", gap: 10, animation: "scaleUp 0.18s ease-out" }}>
                     <p style={{ fontSize: 13, color: "rgba(255,255,255,0.75)", lineHeight: 1.55, margin: 0 }}>
-                      {tip.desc}
+                      {tipDesc}
                     </p>
                     
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, backgroundColor: `${tip.color}10`, border: `1px solid ${tip.color}20`, borderRadius: 8, padding: "6px 12px", width: "fit-content" }}>
-                      <Clock size={12} color={tip.color} />
-                      <span style={{ fontSize: 11, fontWeight: 800, color: tip.color }}>
-                        Results in: {tip.timeframe}
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, backgroundColor: `${baseTip.color}10`, border: `1px solid ${baseTip.color}20`, borderRadius: 8, padding: "6px 12px", width: "fit-content" }}>
+                      <Clock size={12} color={baseTip.color} />
+                      <span style={{ fontSize: 11, fontWeight: 800, color: baseTip.color }}>
+                        {tipTimeframe}
                       </span>
                     </div>
                   </div>
@@ -1150,7 +1323,7 @@ export default function LooksmaxingTipsPage() {
           {filtered.length === 0 && (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 20px", gap: 12, textAlign: "center" }}>
               <Compass size={48} color="rgba(255, 255, 255, 0.15)" />
-              <span style={{ fontSize: 15, fontWeight: 800, color: "rgba(255, 255, 255, 0.35)" }}>No tips match your filters</span>
+              <span style={{ fontSize: 15, fontWeight: 800, color: "rgba(255, 255, 255, 0.35)" }}>{tp.noTipsMatch}</span>
               <button
                 onClick={() => { setImpactFilter("All"); setCategoryFilter("All"); }}
                 style={{
@@ -1164,7 +1337,7 @@ export default function LooksmaxingTipsPage() {
                   cursor: "pointer",
                 }}
               >
-                Reset Filters
+                {tp.resetFilters}
               </button>
             </div>
           )}

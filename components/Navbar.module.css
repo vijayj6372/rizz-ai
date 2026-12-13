@@ -23,12 +23,12 @@
 
 .navInner {
   width: 100%;
-  min-height: 68px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 0 24px;
+  gap: clamp(8px, 1.5vw, 16px);
+  padding: 0 clamp(10px, 2.2vw, 22px);
   border: 1px solid rgba(208, 216, 235, 0.85);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.88);
@@ -105,7 +105,7 @@
 @media (min-width: 1024px) {
   .navInner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .brandLink {
@@ -114,6 +114,7 @@
 
   .desktopDock {
     display: inline-flex;
+    justify-self: center;
   }
 }
 
@@ -165,9 +166,9 @@
   align-items: center;
   gap: 4px;
   min-height: 40px;
-  padding: 8px 14px;
+  padding: 8px clamp(8px, 0.9vw, 14px);
   border-radius: 999px;
-  font-size: 0.875rem;
+  font-size: 0.845rem;
   font-weight: 600;
   color: #363d5a;
   text-decoration: none;

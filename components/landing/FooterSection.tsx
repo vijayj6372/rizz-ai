@@ -17,60 +17,65 @@ import {
   Zap,
 } from "lucide-react";
 import { playClickSound } from "@/lib/sound";
+import { useLanguage } from "@/context/LanguageContext";
+import { LANGUAGES, formatMessage } from "@/lib/i18n";
 import styles from "./FooterSection.module.css";
 
-const AI_TOOL_LINKS = [
-  {
-    href: "/upload-screenshot",
-    label: "AI Chat Wingman",
-    icon: MessageSquare,
-  },
-  {
-    href: "/pickup-line",
-    label: "Pickup Line Generator",
-    icon: Flame,
-  },
-  {
-    href: "/looksmaxing",
-    label: "Looksmaxing AI",
-    icon: SlidersHorizontal,
-  },
-  {
-    href: "/looksmaxing/tips",
-    label: "200+ Looksmaxing Tips",
-    icon: Camera,
-  },
-  {
-    href: "/rate-my-crush",
-    label: "Rate My Crush",
-    icon: Heart,
-  },
-  {
-    href: "/roast-my-selfie",
-    label: "Roast My Selfie",
-    icon: Zap,
-  },
-];
-
-const LOVE_GAMES_LINKS = [
-  { href: "/lovetest", label: "Love Test Compatibility" },
-  { href: "/couple-games", label: "Couple Games (93+)" },
-  { href: "/firefun", label: "FireFun AI Analyzer" },
-  { href: "/lovelife", label: "LoveLife Predictor" },
-  { href: "/hot-or-not", label: "Hot or Not" },
-  { href: "/fun-features", label: "All Features Hub" },
-];
-
-const COMPANY_LEGAL_LINKS = [
-  { href: "/about", label: "About Rizz AI" },
-  { href: "/contact", label: "Contact & Support" },
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms of Service" },
-  { href: "/cookies", label: "Cookie Policy" },
-];
-
 export function FooterSection() {
+  const { messages, localizeHref, currentLanguageOption } = useLanguage();
+  const f = messages.footer;
+  const c = messages.common;
   const currentYear = new Date().getFullYear();
+
+  const AI_TOOL_LINKS = [
+    {
+      href: "/upload-screenshot",
+      label: f.aiChatWingman,
+      icon: MessageSquare,
+    },
+    {
+      href: "/pickup-line",
+      label: f.pickupLineGenerator,
+      icon: Flame,
+    },
+    {
+      href: "/looksmaxing",
+      label: f.looksmaxingAi,
+      icon: SlidersHorizontal,
+    },
+    {
+      href: "/looksmaxing/tips",
+      label: f.looksmaxingTips,
+      icon: Camera,
+    },
+    {
+      href: "/rate-my-crush",
+      label: f.rateMyCrush,
+      icon: Heart,
+    },
+    {
+      href: "/roast-my-selfie",
+      label: f.roastMySelfie,
+      icon: Zap,
+    },
+  ];
+
+  const LOVE_GAMES_LINKS = [
+    { href: "/lovetest", label: f.loveTestCompatibility },
+    { href: "/couple-games", label: f.coupleGamesCount },
+    { href: "/firefun", label: f.firefunAnalyzer },
+    { href: "/lovelife", label: f.lovelifePredictor },
+    { href: "/hot-or-not", label: f.hotOrNot },
+    { href: "/fun-features", label: f.allFeaturesHub },
+  ];
+
+  const COMPANY_LEGAL_LINKS = [
+    { href: "/about", label: f.aboutRizzAi },
+    { href: "/contact", label: f.contactSupport },
+    { href: "/privacy", label: f.privacyPolicy },
+    { href: "/terms", label: f.termsOfService },
+    { href: "/cookies", label: f.cookiePolicy },
+  ];
 
   const handleScrollTop = () => {
     playClickSound();
@@ -87,54 +92,53 @@ export function FooterSection() {
           {/* Brand Column */}
           <div className={styles.brandColumn}>
             <Link
-              href="/"
+              href={localizeHref("/")}
               onClick={() => playClickSound()}
               className={styles.brandLink}
-              aria-label="Rizz AI Home"
+              aria-label={`${c.brandPrimary} ${c.brandAccent} ${c.home}`}
             >
               <Image
                 src="/images/rizz-logo.png"
-                alt="Rizz AI logo"
+                alt={`${c.brandPrimary} ${c.brandAccent}`}
                 width={40}
                 height={40}
                 className={styles.brandIcon}
               />
               <span className={styles.brandText}>
-                Rizz <span className={styles.brandAccent}>AI</span>
+                {c.brandPrimary} <span className={styles.brandAccent}>{c.brandAccent}</span>
               </span>
             </Link>
 
             <p className={styles.brandDescription}>
-              Your AI dating wingman &amp; style coach. Generate confident replies, openers,
-              compatibility reads, and play 93+ interactive couple games — private and free.
+              {f.brandDesc}
             </p>
 
-            <div className={styles.trustList} aria-label="Platform highlights">
+            <div className={styles.trustList}>
               <span className={styles.trustChip}>
                 <Shield size={13} className={styles.trustChipIcon} aria-hidden="true" />
-                100% Private
+                {f.trustPrivate}
               </span>
               <span className={styles.trustChip}>
                 <Zap size={13} className={styles.trustChipIcon} aria-hidden="true" />
-                Instant
+                {f.trustInstant}
               </span>
               <span className={styles.trustChip}>
                 <Users size={13} className={styles.trustChipIcon} aria-hidden="true" />
-                93+ Couple Games
+                {f.trustGames}
               </span>
             </div>
           </div>
 
           {/* Column 1: AI Tools */}
-          <nav aria-label="AI Tools" className={styles.navColumn}>
-            <h3 className={styles.columnHeading}>AI Tools</h3>
+          <nav aria-label={f.colAiTools} className={styles.navColumn}>
+            <h3 className={styles.columnHeading}>{f.colAiTools}</h3>
             <ul className={styles.linkList}>
               {AI_TOOL_LINKS.map((tool) => {
                 const Icon = tool.icon;
                 return (
                   <li key={tool.href}>
                     <Link
-                      href={tool.href}
+                      href={localizeHref(tool.href)}
                       onClick={() => playClickSound()}
                       className={styles.footerLink}
                     >
@@ -148,13 +152,13 @@ export function FooterSection() {
           </nav>
 
           {/* Column 2: Love & Games */}
-          <nav aria-label="Love and Games" className={styles.navColumn}>
-            <h3 className={styles.columnHeading}>Love &amp; Games</h3>
+          <nav aria-label={f.colLoveGames} className={styles.navColumn}>
+            <h3 className={styles.columnHeading}>{f.colLoveGames}</h3>
             <ul className={styles.linkList}>
               {LOVE_GAMES_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
-                    href={link.href}
+                    href={localizeHref(link.href)}
                     onClick={() => playClickSound()}
                     className={styles.footerLink}
                   >
@@ -166,13 +170,13 @@ export function FooterSection() {
           </nav>
 
           {/* Column 3: Company & Legal */}
-          <nav aria-label="Company and Legal" className={styles.navColumn}>
-            <h3 className={styles.columnHeading}>Company &amp; Legal</h3>
+          <nav aria-label={f.colCompanyLegal} className={styles.navColumn}>
+            <h3 className={styles.columnHeading}>{f.colCompanyLegal}</h3>
             <ul className={styles.linkList}>
               {COMPANY_LEGAL_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
-                    href={link.href}
+                    href={localizeHref(link.href)}
                     onClick={() => playClickSound()}
                     className={styles.footerLink}
                   >
@@ -188,25 +192,28 @@ export function FooterSection() {
         <div className={styles.bottomBar}>
           <div className={styles.copyrightGroup}>
             <Copyright size={15} aria-hidden="true" />
-            <span>{currentYear} Rizz AI. All rights reserved.</span>
+            <span>{currentYear} {c.brandPrimary} {c.brandAccent}. {c.allRightsReserved}</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">
-              Made with{" "}
-              <Heart size={13} className="text-[#e63e4e] fill-[#e63e4e]" aria-hidden="true" /> for
-              better conversations
+              {f.madeWith}{" "}
+              <Heart size={13} className="text-[#e63e4e] fill-[#e63e4e]" aria-hidden="true" />{" "}
+              {f.forBetterConversations}
             </span>
           </div>
 
           <div className={styles.bottomRight}>
             <span className={styles.langMeta}>
               <Globe size={15} aria-hidden="true" />
-              <span>English · 50+ languages</span>
+              <span>
+                {currentLanguageOption.nativeName} ·{" "}
+                {formatMessage(f.langMeta, { count: LANGUAGES.length })}
+              </span>
             </span>
             <button
               type="button"
               onClick={handleScrollTop}
-              aria-label="Back to top"
-              title="Back to top"
+              aria-label={c.backToTop}
+              title={c.backToTop}
               className={styles.topBtn}
             >
               <ChevronUp size={18} aria-hidden="true" />

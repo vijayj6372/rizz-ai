@@ -1,5 +1,6 @@
+import type { Metadata } from "next";
 import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildLocalizedRouteMetadata } from "@/lib/seo";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -22,31 +23,25 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata = buildPageMetadata({
-  title: "Free Looksmaxing AI Face Analyzer",
-  description:
-    "Get a free face score, feature notes, and practical looksmaxing tips. No account or paywall — your photo is processed locally in your browser.",
-  path: "/looksmaxing",
-  keywords: [
-    "free looksmaxing ai",
-    "free face analyzer",
-    "looksmaxing calculator",
-    "ai face rating",
-    "facial symmetry test",
-    "face attractiveness test",
-    "how to looksmax",
-    "glow up tips",
-    "psl scale",
-  ],
-  ogTitle: "Free Looksmaxing AI Face Analyzer | Rizz AI",
-  ogImage: {
-    url: "/images/rizz-looksmax-hero.png",
-    width: 1024,
-    height: 1024,
-    alt: "Rizz AI looksmaxing face analyzer",
-  },
-  preserveTitleTemplate: true,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("looksmaxing", "/looksmaxing", {
+    keywords: [
+      "free looksmaxing ai",
+      "free face analyzer",
+      "looksmaxing calculator",
+      "ai face rating",
+      "facial symmetry test",
+      "glow up tips",
+    ],
+    ogImage: {
+      url: "/images/rizz-looksmax-hero.png",
+      width: 1024,
+      height: 1024,
+      alt: "Rizz AI Looksmaxing Face Analyzer",
+    },
+    preserveTitleTemplate: true,
+  });
+}
 
 export default function LooksmaxingLayout({
   children,

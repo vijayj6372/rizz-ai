@@ -83,11 +83,14 @@ function gen100(): number {
   return 40 + Math.floor(Math.random() * 10);
 }
 
-export function tierFor(score: number): { label: string; tone: "high" | "mid" | "low" } {
-  if (score >= 80) return { label: "Strong", tone: "high" };
-  if (score >= 70) return { label: "Solid", tone: "mid" };
-  if (score >= 60) return { label: "Typical", tone: "mid" };
-  return { label: "Room to refine", tone: "low" };
+export function tierFor(
+  score: number,
+  tiers?: { strong: string; solid: string; typical: string; refine: string }
+): { label: string; tone: "high" | "mid" | "low" } {
+  if (score >= 80) return { label: tiers?.strong || "Strong", tone: "high" };
+  if (score >= 70) return { label: tiers?.solid || "Solid", tone: "mid" };
+  if (score >= 60) return { label: tiers?.typical || "Typical", tone: "mid" };
+  return { label: tiers?.refine || "Room to refine", tone: "low" };
 }
 
 export function buildLookProfile(): LookProfile {

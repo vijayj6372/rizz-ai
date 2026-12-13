@@ -1,22 +1,32 @@
-import { buildBreadcrumbJsonLd, buildPageMetadata, serializeJsonLd } from "@/lib/seo";
+import type { Metadata } from "next";
+import {
+  buildBreadcrumbJsonLd,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
+  serializeJsonLd,
+} from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-export const metadata = buildPageMetadata({
-  title: "Privacy Policy",
-  description:
-    "Read the Rizz AI privacy policy to learn how your photos, chat screenshots, and browser data are kept private across our free dating tools.",
-  path: "/privacy",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("privacy", "/privacy");
+}
 
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "Privacy Policy", path: "/privacy" },
-]);
-
-export default function PrivacyLayout({
+export default async function PrivacyLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.pages.privacy.title, path: "/privacy" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

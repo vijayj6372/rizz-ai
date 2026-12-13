@@ -1,34 +1,28 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 import { BackIconButton } from "./BackIconButton";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { SettingsSheet } from "./SettingsSheet";
 
 interface PageLayoutProps {
   children: React.ReactNode;
-  /** Show a back button / breadcrumb at the top of the page */
   showBack?: boolean;
   backHref?: string;
   backLabel?: string;
-  /** Back control presentation: text pill or minimalist colored chevron icon */
   backVariant?: "pill" | "icon";
-  /** Optional title or eyebrow */
   title?: string;
   subtitle?: string;
-  /** Optional header slot (for backward compat) */
   header?: React.ReactNode;
-  /** Optional right action */
   rightAction?: React.ReactNode;
-  /** Remove max-width for full-bleed layouts */
   fullWidth?: boolean;
-  /** Restrict container to 800px for editorial/legal pages */
   narrow?: boolean;
-  /** Variant for compatibility */
   variant?: "light" | "dark";
-  /** Light pages can use the brand gradient, warm paper, or plain white */
   surface?: "brand" | "paper" | "plain";
-  /** Optional page-specific background for dark tools */
   darkBackground?: string;
 }
 
@@ -36,7 +30,7 @@ export function PageLayout({
   children,
   showBack = false,
   backHref = "/",
-  backLabel = "Back to home",
+  backLabel,
   backVariant = "pill",
   title,
   subtitle,
@@ -48,6 +42,12 @@ export function PageLayout({
   surface = "brand",
   darkBackground,
 }: PageLayoutProps) {
+  const { messages, localizeHref } = useLanguage();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const resolvedBackLabel = backLabel || messages.common.backToHome;
+  const resolvedBackHref = localizeHref(backHref);
+
   const isDark = variant === "dark";
   const containerClass = fullWidth
     ? "w-full px-4 sm:px-6 lg:px-8"
@@ -77,40 +77,39 @@ export function PageLayout({
           : undefined
       }
     >
-      {/* Universal Sticky Navbar */}
-      <Navbar />
+      {/* Universal Sticky Navbar with Global Language Selector & Settings */}
+      <Navbar onOpenSettings={() => setSettingsOpen(true)} />
 
       {/* Main Container */}
       <main className="flex-1 w-full pt-24 pb-10 sm:pt-28 sm:pb-14">
         <div className={containerClass}>
-          {/* Top navigation row if showBack or header is provided */}
           {(showBack || header || title || rightAction) && (
             <div
               className={`flex items-center justify-between gap-4 mb-6 sm:mb-8 pb-4 border-b ${
                 isDark ? "border-white/15" : "border-[#C6D4FA]"
               }`}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 {showBack &&
                   (backVariant === "icon" ? (
-                    <BackIconButton fallbackHref={backHref} variant={variant} />
+                    <BackIconButton fallbackHref={resolvedBackHref} variant={variant} />
                   ) : (
                     <Link
-                      href={backHref}
+                      href={resolvedBackHref}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-[13px] font-bold transition-all text-decoration-none shadow-sm hover:shadow ${
                         isDark
                           ? "bg-white/10 border-white/20 text-white hover:border-[#F66668]"
                           : "bg-white/90 border-[#D5DFF8] text-[#17192E] hover:border-[#F66668]"
                       }`}
-                      aria-label={backLabel}
+                      aria-label={resolvedBackLabel}
                     >
                       <ChevronLeft size={16} className="text-[#F66668]" />
-                      <span>{backLabel}</span>
+                      <span>{resolvedBackLabel}</span>
                     </Link>
                   ))}
 
                 {title && (
-                  <div>
+                  <div className="min-w-0">
                     <h1 className="text-2xl sm:text-3xl plug-wordmark m-0 tracking-tight">
                       {title}
                     </h1>
@@ -135,13 +134,17 @@ export function PageLayout({
             </div>
           )}
 
-          {/* Page Body */}
           {children}
         </div>
       </main>
 
       {/* Universal Footer */}
       <Footer variant={variant} darkBackground={darkBackground} />
+
+      <SettingsSheet
+        isOpen={settingsOpen}
+        onCloseAction={() => setSettingsOpen(false)}
+      />
     </div>
   );
 }

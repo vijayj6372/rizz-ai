@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useLanguage, LANGUAGES, LanguageCode } from "@/context/LanguageContext";
-import { TRANSLATIONS } from "@/data/translations";
 import { Globe, ChevronRight, Check, X, Search, SlidersHorizontal, Shield, Heart } from "lucide-react";
 import { CountryFlag } from "./CountryFlag";
 
@@ -19,10 +18,9 @@ export function SettingsSheet({
   onClose,
 }: SettingsSheetProps) {
   const handleClose = onCloseAction || onClose || (() => {});
-  const { language, setLanguage, currentLanguageOption } = useLanguage();
+  const { language, setLanguage, currentLanguageOption, messages, localizeHref } = useLanguage();
   const [langPickerOpen, setLangPickerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const t = TRANSLATIONS[language] || TRANSLATIONS.en;
 
   const handleSelectLanguage = (code: LanguageCode) => {
     setLanguage(code);
@@ -60,7 +58,7 @@ export function SettingsSheet({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t.settings || "Settings"}
+        aria-label={messages.settings.title}
         className={`fixed bottom-0 sm:bottom-auto sm:top-1/2 left-1/2 -translate-x-1/2 z-[999] w-full sm:w-[480px] max-w-[100vw] sm:max-w-[480px] bg-white border border-zinc-200 rounded-t-3xl sm:rounded-2xl transition-all duration-300 overflow-hidden ${
           isOpen
             ? "translate-y-0 sm:-translate-y-1/2 opacity-100 scale-100"
@@ -73,10 +71,10 @@ export function SettingsSheet({
             <SlidersHorizontal size={20} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" aria-hidden="true" />
             <div>
               <h3 className="text-[17px] font-extrabold text-[var(--foreground)] m-0">
-                {t.settings || "Preferences & Settings"}
+                {messages.settings.title}
               </h3>
               <p className="text-[12px] text-[var(--muted)] m-0">
-                Customize language & experience
+                {messages.settings.subtitle}
               </p>
             </div>
           </div>
@@ -84,7 +82,7 @@ export function SettingsSheet({
           <button
             onClick={handleClose}
             className="w-8 h-8 rounded-lg hover:bg-[var(--background)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
-            aria-label="Close settings"
+            aria-label={messages.settings.closeSettings}
           >
             <X size={18} />
           </button>
@@ -103,10 +101,10 @@ export function SettingsSheet({
               </div>
               <div>
                 <div className="text-[13.5px] font-bold text-[var(--foreground)]">
-                  {t.chooseLanguage || "Language"}
+                  {messages.settings.languageTitle}
                 </div>
                 <div className="text-[11.5px] text-[var(--muted)]">
-                  Switch app translation
+                  {messages.settings.languageSubtitle}
                 </div>
               </div>
             </div>
@@ -121,8 +119,9 @@ export function SettingsSheet({
           </button>
 
           {/* Contact / Feedback */}
-          <a
-            href="mailto:vijayj6372@gmail.com"
+          <Link
+            href={localizeHref("/contact")}
+            onClick={handleClose}
             className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[var(--border)] hover:bg-[var(--background)] transition-all text-decoration-none"
           >
             <div className="flex items-center gap-3">
@@ -131,21 +130,20 @@ export function SettingsSheet({
               </div>
               <div>
                 <div className="text-[13.5px] font-bold text-[var(--foreground)]">
-                  {t.sendEmail || "Send Feedback"}
+                  {messages.settings.feedbackTitle}
                 </div>
                 <div className="text-[11.5px] text-[var(--muted)]">
-                  Questions, suggestions, or bug reports
+                  {messages.settings.feedbackSubtitle}
                 </div>
               </div>
             </div>
             <ChevronRight size={16} className="text-[var(--muted)]" />
-          </a>
+          </Link>
 
-          {/* Social */}
-          <a
-            href="https://x.com/Vijay_Jadav_7"
-            target="_blank"
-            rel="noopener noreferrer"
+          {/* Creator / About */}
+          <Link
+            href={localizeHref("/about")}
+            onClick={handleClose}
             className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[var(--border)] hover:bg-[var(--background)] transition-all text-decoration-none"
           >
             <div className="flex items-center gap-3">
@@ -154,29 +152,29 @@ export function SettingsSheet({
               </div>
               <div>
                 <div className="text-[13.5px] font-bold text-[var(--foreground)]">
-                  {t.aboutMe || "Creator Updates"}
+                  {messages.settings.creatorTitle}
                 </div>
                 <div className="text-[11.5px] text-[var(--muted)]">
-                  Follow development on Twitter / X
+                  {messages.settings.creatorSubtitle}
                 </div>
               </div>
             </div>
             <ChevronRight size={16} className="text-[var(--muted)]" />
-          </a>
+          </Link>
         </div>
 
         {/* Footer links */}
-        <div className="px-6 py-4 bg-[var(--background)] border-t border-[var(--border)] flex items-center justify-center gap-6 text-[12px] text-[var(--muted)]">
-          <Link href="/privacy" onClick={handleClose} className="hover:text-[var(--foreground)] transition-colors text-decoration-none">
-            {t.privacyPolicy || "Privacy Policy"}
+        <div className="px-6 py-4 bg-[var(--background)] border-t border-[var(--border)] flex flex-wrap items-center justify-center gap-4 text-[12px] text-[var(--muted)]">
+          <Link href={localizeHref("/privacy")} onClick={handleClose} className="hover:text-[var(--foreground)] transition-colors text-decoration-none">
+            {messages.settings.privacyPolicy}
           </Link>
           <span className="text-gray-300">•</span>
-          <Link href="/terms" onClick={handleClose} className="hover:text-[var(--foreground)] transition-colors text-decoration-none">
-            Terms of Service
+          <Link href={localizeHref("/terms")} onClick={handleClose} className="hover:text-[var(--foreground)] transition-colors text-decoration-none">
+            {messages.settings.termsOfService}
           </Link>
           <span className="text-gray-300">•</span>
-          <Link href="/cookies" onClick={handleClose} className="hover:text-[var(--foreground)] transition-colors text-decoration-none">
-            Cookie Policy
+          <Link href={localizeHref("/cookies")} onClick={handleClose} className="hover:text-[var(--foreground)] transition-colors text-decoration-none">
+            {messages.settings.cookiePolicy}
           </Link>
         </div>
       </div>
@@ -200,9 +198,11 @@ export function SettingsSheet({
                 <Globe size={20} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" aria-hidden="true" />
                 <div>
                   <h4 className="text-[16px] font-extrabold text-[var(--foreground)] m-0">
-                    {t.selectLanguageTitle || "Select Language"}
+                    {messages.common.selectLanguage}
                   </h4>
-                  <span className="text-[11px] text-[var(--muted)]">10 languages supported</span>
+                  <span className="text-[11px] text-[var(--muted)]">
+                    {messages.common.languagesSupported}
+                  </span>
                 </div>
               </div>
               <button
@@ -210,6 +210,7 @@ export function SettingsSheet({
                   setLangPickerOpen(false);
                   setSearchQuery("");
                 }}
+                aria-label={messages.common.close}
                 className="w-8 h-8 rounded-lg hover:bg-[var(--background)] flex items-center justify-center text-[var(--muted)] cursor-pointer"
               >
                 <X size={18} />
@@ -221,7 +222,7 @@ export function SettingsSheet({
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
               <input
                 type="text"
-                placeholder={(t as unknown as { searchLanguagesPlaceholder?: string }).searchLanguagesPlaceholder || "Search language or country..."}
+                placeholder={messages.common.searchLanguagesPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[13.5px] text-[var(--foreground)] focus:outline-none focus:border-[#FF5B72]"

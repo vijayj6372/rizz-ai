@@ -13,8 +13,11 @@ import {
   CheckCircle,
 } from "lucide-react";
 import { playClickSound } from "@/lib/sound";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function HeroSection() {
+  const { messages, localizeHref } = useLanguage();
+  const h = messages.home;
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden plug-gradient-bg pt-12">
       {/* Animated Background Glows (Plug AI Lavender + Sky) */}
@@ -32,22 +35,22 @@ export function HeroSection() {
             <div className="lg:col-span-6 text-center lg:text-left">
               {/* Headline */}
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#17192E] leading-[1.08] mb-5 tracking-tight">
-                Your AI Dating{" "}
+                {h.heroTitleStart}
                 <span className="plug-wordmark inline-block px-1">
-                  Wingman
+                  {h.heroTitleAccent}
                 </span>
-                {" & Style Coach"}
+                {h.heroTitleEnd}
               </h1>
 
               {/* Subheadline */}
               <p className="text-base sm:text-lg text-[#3E4463] font-medium leading-relaxed max-w-xl mx-auto lg:mx-0 mb-7">
-                Upload a chat screenshot, dial up your spice level, and get ready replies in seconds — plus 93 couple games and looksmaxing AI.
+                {h.heroSubtitle}
               </p>
 
               {/* 3 Signature Plug AI Coral Action Cards */}
               <div className="grid gap-3.5 max-w-lg mx-auto lg:mx-0 mb-8 text-left">
                 <Link
-                  href="/upload-screenshot"
+                  href={localizeHref("/upload-screenshot")}
                   onClick={() => playClickSound()}
                   className="plug-coral-card p-4 sm:px-5 flex items-center gap-4 no-underline"
                 >
@@ -56,17 +59,17 @@ export function HeroSection() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-extrabold text-base sm:text-lg text-white leading-tight">
-                      Upload a Screenshot
+                      {h.cardUploadTitle}
                     </div>
                     <div className="text-xs sm:text-sm text-white/85">
-                      Get advice on how to respond
+                      {h.cardUploadDesc}
                     </div>
                   </div>
                   <ArrowRight className="w-5 h-5 text-white/85 flex-shrink-0" />
                 </Link>
 
                 <Link
-                  href="/pickup-line"
+                  href={localizeHref("/pickup-line")}
                   onClick={() => playClickSound()}
                   className="plug-coral-card p-4 sm:px-5 flex items-center gap-4 no-underline"
                 >
@@ -75,32 +78,32 @@ export function HeroSection() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-extrabold text-base sm:text-lg text-white leading-tight">
-                      Gimme a Pickup Line
+                      {h.cardPickupTitle}
                     </div>
                     <div className="text-xs sm:text-sm text-white/85">
-                      Generate opening lines with spice slider
+                      {h.cardPickupDesc}
                     </div>
                   </div>
                   <ArrowRight className="w-5 h-5 text-white/85 flex-shrink-0" />
                 </Link>
 
                 <Link
-                  href="/couple-games"
+                  href={localizeHref("/couple-games")}
                   onClick={() => playClickSound()}
                   className="plug-coral-card relative p-4 sm:px-5 flex items-center gap-4 no-underline"
                 >
                   <span className="absolute -top-2.5 left-5 px-2.5 py-0.5 rounded-full bg-[#FFADAE] text-white text-[10px] font-extrabold tracking-wider uppercase shadow-xs">
-                    NEW
+                    {h.cardGamesBadge}
                   </span>
                   <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center flex-shrink-0">
                     <Heart className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-extrabold text-base sm:text-lg text-white leading-tight">
-                      Play Couple Games
+                      {h.cardGamesTitle}
                     </div>
                     <div className="text-xs sm:text-sm text-white/85">
-                      93 interactive games &amp; 4,869 questions
+                      {h.cardGamesDesc}
                     </div>
                   </div>
                   <ArrowRight className="w-5 h-5 text-white/85 flex-shrink-0" />
@@ -111,15 +114,15 @@ export function HeroSection() {
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-5 text-xs sm:text-sm font-semibold text-[#3E4463]">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle className="w-4 h-4 text-[#2E9B71]" aria-hidden="true" />
-                  100% free &amp; private
+                  {h.trustFree}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Shield className="w-4 h-4 text-[#0A84FF]" aria-hidden="true" />
-                  Tinder, Hinge &amp; Bumble
+                  {h.trustApps}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-[#F66668]" aria-hidden="true" />
-                  No login required
+                  {h.trustNoLogin}
                 </span>
               </div>
             </div>
@@ -129,7 +132,7 @@ export function HeroSection() {
               <div className="relative w-full max-w-[640px] lg:w-[110%] lg:max-w-[660px] flex items-center justify-center">
                 <Image
                   src="/images/rizz-hero-1.png"
-                  alt="Rizz AI dating profile and chat screenshot with AI suggested replies"
+                  alt={h.heroImageAlt}
                   width={730}
                   height={512}
                   priority

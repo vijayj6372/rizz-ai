@@ -20,78 +20,10 @@ import {
 import { PageLayout } from "@/components/PageLayout";
 import { CopiedToast } from "@/components/CopiedToast";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { useTheme } from "@/hooks/useTheme";
+import { useLanguage } from "@/context/LanguageContext";
 
-const COMMENTS_A_WINS = [
-  "You're stealing the spotlight! No contest.",
-  "Clear winner – your friend needs a serious glow-up.",
-  "You win this round. It wasn't even close.",
-  "Your vibe is on another level entirely.",
-  "The algorithm doesn't lie. You win. Own it.",
-  "Your friend tried their best. It just wasn't enough today.",
-  "You're the main character. Your friend is a supporting role.",
-  "Scientifically speaking, you are hotter. The data is clear.",
-  "Victory goes to you. Not even a little bit close.",
-  "The AI scanned both faces and selected yours instantly.",
-  "Your friend gave it a solid attempt. You just outclassed them.",
-  "Jaw structure, eyes, overall vibe – you sweep every category.",
-];
-
-const COMMENTS_B_WINS = [
-  "Your friend is stealing the spotlight! Tough look.",
-  "Ouch. Your friend edged you out on every metric.",
-  "Your friend's got that main character energy. You're the sidekick today.",
-  "Not your day bro. The AI was not kind to you.",
-  "Your friend won this one clean. Time to hit the gym?",
-  "The gap was wider than expected. Your friend wins comfortably.",
-  "Scientifically speaking, your friend is hotter. Facts don't care.",
-  "Your friend has been blessed with better genes in this comparison.",
-  "Rematch? The AI is not sure it'll change the result.",
-  "Your friend wins with a dominant score. Respect the result.",
-  "The AI felt bad so it triple-checked. Same answer. Your friend wins.",
-  "Your friend is out here operating on a different level. Respect.",
-];
-
-const COMMENTS_TIE = [
-  "Too close to call! You're both equally hot.",
-  "A statistical tie. You're both threats in different ways.",
-  "The AI gave up trying to choose. You're both certified.",
-  "Literally indistinguishable. The algorithm called it a draw.",
-  "Both of you win. And both of you lose. That's a tie.",
-  "The AI said: 'I cannot in good conscience pick one.' So it didn't.",
-];
-
-const LOADING_MSGS = [
-  "Scanning faces & keypoints...",
-  "Comparing facial symmetry...",
-  "Measuring jaw & brow angles...",
-  "Analyzing styling & vibe...",
-  "Generating final verdict...",
-];
-
-const FACE_METRICS = ["Jawline", "Eyes", "Skin", "Symmetry", "Vibe"];
-
-const FAQS = [
-  {
-    q: "How does the AI determine who is hotter?",
-    a: "Our neural network analyzes facial keypoints, facial symmetry index, jawline definition, eye shape, skin texture uniformity, and styling/vibe. It generates relative scores benchmarked against high-performance profile photos."
-  },
-  {
-    q: "Is this a rate my bf / rate my gf tool?",
-    a: "Yes! You can compare yourself side-by-side with your boyfriend, girlfriend, crush, or friends to see who gets the highest AI score. It is a fun, lightweight comparison rater."
-  },
-  {
-    q: "Can I roast my ex?",
-    a: "Absolutely. Simply upload a picture of yourself and a photo of your ex to see the head-to-head comparison. The AI will output a rating along with a humorous, lighthearted commentary."
-  },
-  {
-    q: "Are my uploaded photos safe and private?",
-    a: "100% private. All image loading and analysis occurs locally in your browser's memory using canvas data URLs. We do not transmit or store your photos on any external databases."
-  }
-];
-
-function getRandomItem<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+function getRandomIndex(len: number): number {
+  return Math.floor(Math.random() * len);
 }
 
 function getRandomScore(min: number, max: number): number {
@@ -99,7 +31,9 @@ function getRandomScore(min: number, max: number): number {
 }
 
 export default function HotOrNotPage() {
-  const { theme, isDark } = useTheme();
+  const { messages, localizeHref } = useLanguage();
+  const hon = messages.hotOrNot;
+  const c = messages.common;
   const fileInputARef = useRef<HTMLInputElement>(null);
   const fileInputBRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -117,10 +51,10 @@ export default function HotOrNotPage() {
   const [result, setResult] = useState<{
     scoreA: number;
     scoreB: number;
-    metricsA: { label: string; score: number }[];
-    metricsB: { label: string; score: number }[];
+    scoresA: number[];
+    scoresB: number[];
     winner: "A" | "B" | "tie";
-    comment: string;
+    commentIdx: number;
     margin: string;
   } | null>(null);
 
@@ -158,7 +92,7 @@ export default function HotOrNotPage() {
     setAnimateBars(false);
 
     // Dynamic stage loading timers
-    for (let i = 0; i < LOADING_MSGS.length; i++) {
+    for (let i = 0; i < hon.loadingMsgs.length; i++) {
       setLoadingMsgIdx(i);
       await new Promise((r) => setTimeout(r, 650));
     }
@@ -167,34 +101,32 @@ export default function HotOrNotPage() {
     const scoreB = getRandomScore(6.2, 9.7);
     const diff = Math.abs(scoreA - scoreB);
     let winner: "A" | "B" | "tie";
-    let comment: string;
+    let commentIdx: number;
     let margin: string;
 
     if (diff < 0.3) {
       winner = "tie";
-      comment = getRandomItem(COMMENTS_TIE);
+      commentIdx = getRandomIndex(hon.commentsTie.length);
       margin = "0.0";
     } else if (scoreA > scoreB) {
       winner = "A";
-      comment = getRandomItem(COMMENTS_A_WINS);
+      commentIdx = getRandomIndex(hon.commentsA.length);
       margin = diff.toFixed(1);
     } else {
       winner = "B";
-      comment = getRandomItem(COMMENTS_B_WINS);
+      commentIdx = getRandomIndex(hon.commentsB.length);
       margin = diff.toFixed(1);
     }
 
-    const metricsA = FACE_METRICS.map((label) => ({
-      label,
-      score: getRandomScore(Math.max(4.5, scoreA - 1.2), Math.min(10, scoreA + 1.2)),
-    }));
-    const metricsB = FACE_METRICS.map((label) => ({
-      label,
-      score: getRandomScore(Math.max(4.5, scoreB - 1.2), Math.min(10, scoreB + 1.2)),
-    }));
+    const scoresA = hon.metrics.map(() =>
+      getRandomScore(Math.max(4.5, scoreA - 1.2), Math.min(10, scoreA + 1.2))
+    );
+    const scoresB = hon.metrics.map(() =>
+      getRandomScore(Math.max(4.5, scoreB - 1.2), Math.min(10, scoreB + 1.2))
+    );
 
-    setMatchCount((c) => c + 1);
-    setResult({ scoreA, scoreB, metricsA, metricsB, winner, comment, margin });
+    setMatchCount((count) => count + 1);
+    setResult({ scoreA, scoreB, scoresA, scoresB, winner, commentIdx, margin });
     setLoading(false);
 
     setTimeout(() => {
@@ -214,7 +146,7 @@ export default function HotOrNotPage() {
   const downloadResultImage = async () => {
     if (!cardRef.current) return;
     try {
-      showToast("Generating scorecard...");
+      showToast(hon.toastGenerating);
       const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
@@ -227,19 +159,19 @@ export default function HotOrNotPage() {
       link.download = `rizz-ai-battle-card.png`;
       link.href = dataUrl;
       link.click();
-      showToast("Saved to device successfully!");
+      showToast(hon.toastSaved);
     } catch (err) {
       console.error("Export error:", err);
-      showToast("Failed to export scorecard.");
+      showToast(hon.toastSaveError);
     }
   };
 
   const copyMatchLink = () => {
     try {
-      navigator.clipboard.writeText("https://www.rizzai.space/hot-or-not");
-      showToast("Rizz AI link copied!");
+      navigator.clipboard.writeText(`https://www.rizzai.space${localizeHref("/hot-or-not")}`);
+      showToast(hon.toastLinkCopied);
     } catch {
-      showToast("Failed to copy link.");
+      showToast(c.copyFailed);
     }
   };
 
@@ -250,7 +182,15 @@ export default function HotOrNotPage() {
       ? "#FF007F" 
       : "#00F0FF";
 
-  const progressPercent = Math.min(100, Math.round(((loadingMsgIdx + 1) / LOADING_MSGS.length) * 100));
+  const activeComment = result
+    ? result.winner === "tie"
+      ? hon.commentsTie[result.commentIdx % hon.commentsTie.length]
+      : result.winner === "A"
+      ? hon.commentsA[result.commentIdx % hon.commentsA.length]
+      : hon.commentsB[result.commentIdx % hon.commentsB.length]
+    : "";
+
+  const progressPercent = Math.min(100, Math.round(((loadingMsgIdx + 1) / hon.loadingMsgs.length) * 100));
 
   return (
     <PageLayout
@@ -259,7 +199,7 @@ export default function HotOrNotPage() {
       variant="dark"
       header={
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 22, fontWeight: 900, color: "#fff", letterSpacing: 0.5, fontFamily: "LilitaOne, var(--font-lilita-one), cursive" }}>Rizz AI</span>
+          <span style={{ fontSize: 22, fontWeight: 900, color: "#fff", letterSpacing: 0.5, fontFamily: "LilitaOne, var(--font-lilita-one), cursive" }}>{c.brandPrimary} {c.brandAccent}</span>
           {matchCount > 0 && (
             <div
               style={{
@@ -273,7 +213,7 @@ export default function HotOrNotPage() {
               }}
             >
               <span style={{ color: "#fff", fontWeight: 900, fontSize: 10, letterSpacing: 0.8 }}>
-                MATCHES: {matchCount}
+                {hon.matchesLabel}: {matchCount}
               </span>
             </div>
           )}
@@ -380,7 +320,7 @@ export default function HotOrNotPage() {
               textTransform: "uppercase"
             }}
           >
-            AI Face Battle
+            {hon.title}
           </h1>
           <p
             style={{
@@ -392,7 +332,7 @@ export default function HotOrNotPage() {
               textTransform: "uppercase",
             }}
           >
-            Compare 2 Pics · Who&apos;s Hotter?
+            {hon.subtitle}
           </p>
         </div>
 
@@ -469,7 +409,7 @@ export default function HotOrNotPage() {
                         <div style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(0, 240, 255, 0.12)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 10px rgba(0,240,255,0.15)" }}>
                           <UserPlus size={20} color="#00F0FF" />
                         </div>
-                        <span style={{ fontSize: 11, color: "rgba(0, 240, 255, 0.7)", fontWeight: 800, letterSpacing: 0.5 }}>Tap to add</span>
+                        <span style={{ fontSize: 11, color: "rgba(0, 240, 255, 0.7)", fontWeight: 800, letterSpacing: 0.5 }}>{hon.tapToAdd}</span>
                       </div>
                     )}
 
@@ -484,7 +424,7 @@ export default function HotOrNotPage() {
                         </div>
                         <div style={{ position: "absolute", bottom: 8, width: "100%", textAlign: "center", zIndex: 11 }}>
                           <span style={{ fontSize: 9, fontWeight: 900, backgroundColor: "rgba(0,0,0,0.7)", padding: "2px 6px", borderRadius: 4, color: "#00F0FF", letterSpacing: 1 }}>
-                            SCANNING
+                            {hon.scanning}
                           </span>
                         </div>
                       </>
@@ -516,7 +456,7 @@ export default function HotOrNotPage() {
                   </div>
 
                   <span style={{ fontSize: 13, color: result?.winner === "A" ? "#FFD700" : "rgba(255, 255, 255, 0.6)", fontWeight: 900, letterSpacing: 0.5 }}>
-                    YOU
+                    {hon.youLabel}
                   </span>
 
                   {result && (
@@ -609,7 +549,7 @@ export default function HotOrNotPage() {
                         <div style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255, 0, 127, 0.12)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 10px rgba(255,0,127,0.15)" }}>
                           <Users size={20} color="#FF007F" />
                         </div>
-                        <span style={{ fontSize: 11, color: "rgba(255, 0, 127, 0.7)", fontWeight: 800, letterSpacing: 0.5 }}>Tap to add</span>
+                        <span style={{ fontSize: 11, color: "rgba(255, 0, 127, 0.7)", fontWeight: 800, letterSpacing: 0.5 }}>{hon.tapToAdd}</span>
                       </div>
                     )}
 
@@ -624,7 +564,7 @@ export default function HotOrNotPage() {
                         </div>
                         <div style={{ position: "absolute", bottom: 8, width: "100%", textAlign: "center", zIndex: 11 }}>
                           <span style={{ fontSize: 9, fontWeight: 900, backgroundColor: "rgba(0,0,0,0.7)", padding: "2px 6px", borderRadius: 4, color: "#FF007F", letterSpacing: 1 }}>
-                            SCANNING
+                            {hon.scanning}
                           </span>
                         </div>
                       </>
@@ -656,7 +596,7 @@ export default function HotOrNotPage() {
                   </div>
 
                   <span style={{ fontSize: 13, color: result?.winner === "B" ? "#FF007F" : "rgba(255, 255, 255, 0.6)", fontWeight: 900, letterSpacing: 0.5 }}>
-                    FRIEND
+                    {hon.friendLabel}
                   </span>
 
                   {result && (
@@ -690,7 +630,7 @@ export default function HotOrNotPage() {
               style={{ display: "none" }}
               onChange={(e) => handleFileChange(e, "A")}
               id="hot-or-not-input-a"
-              aria-label="Upload first photo"
+              aria-label={`${hon.tapToAdd} — ${hon.youLabel}`}
             />
             <input
               ref={fileInputBRef}
@@ -699,7 +639,7 @@ export default function HotOrNotPage() {
               style={{ display: "none" }}
               onChange={(e) => handleFileChange(e, "B")}
               id="hot-or-not-input-b"
-              aria-label="Upload second photo"
+              aria-label={`${hon.tapToAdd} — ${hon.friendLabel}`}
             />
 
             {/* Analyze & Compare Action Trigger */}
@@ -735,13 +675,13 @@ export default function HotOrNotPage() {
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <RefreshCw size={18} className="animate-spin" />
                     <span style={{ fontSize: 14 }}>
-                      {LOADING_MSGS[loadingMsgIdx]} ({progressPercent}%)
+                      {hon.loadingMsgs[loadingMsgIdx]} ({progressPercent}%)
                     </span>
                   </div>
                 ) : (
                   <>
                     <Flame size={18} strokeWidth={1.75} className="shrink-0" />
-                    <span style={{ fontFamily: "LilitaOne, var(--font-lilita-one), cursive", letterSpacing: 0.8 }}>Run Battle Mode</span>
+                    <span style={{ fontFamily: "LilitaOne, var(--font-lilita-one), cursive", letterSpacing: 0.8 }}>{hon.runBattleBtn}</span>
                   </>
                 )}
               </button>
@@ -761,7 +701,7 @@ export default function HotOrNotPage() {
               >
                 <AlertCircle size={13} color="#00F0FF" />
                 <p style={{ fontSize: 12, fontWeight: 600, margin: 0, letterSpacing: 0.2 }}>
-                  Add both photos above to enable rater
+                  {hon.addBothPrompt}
                 </p>
               </div>
             )}
@@ -813,10 +753,10 @@ export default function HotOrNotPage() {
                   }}
                 >
                   {result.winner === "tie" 
-                    ? "DRAW - EQUAL RIZZ!" 
+                    ? hon.drawTitle 
                     : result.winner === "A" 
-                    ? "YOU DEFEATED FRIEND!" 
-                    : "FRIEND DEFEATED YOU!"}
+                    ? hon.youWonTitle 
+                    : hon.friendWonTitle}
                 </h2>
                 
                 <p
@@ -829,7 +769,7 @@ export default function HotOrNotPage() {
                     maxWidth: 360,
                   }}
                 >
-                  {result.comment}
+                  {activeComment}
                 </p>
               </div>
 
@@ -850,18 +790,19 @@ export default function HotOrNotPage() {
                 <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, borderBottom: "1px solid rgba(255,255,255,0.05)", paddingBottom: 10 }}>
                   <SlidersHorizontal size={15} strokeWidth={1.75} className="shrink-0" color="#00F0FF" />
                   <p style={{ color: "#fff", fontWeight: 900, fontSize: 13, margin: 0, letterSpacing: 0.8, textTransform: "uppercase" }}>
-                    BATTLE AESTHETICS METRICS
+                    {hon.battleMetricsTitle}
                   </p>
                 </div>
 
-                {result.metricsA.map((metric, idx) => {
-                  const mB = result.metricsB[idx];
-                  const aWins = metric.score > mB.score;
-                  const bWins = mB.score > metric.score;
+                {hon.metrics.map((metricLabel, idx) => {
+                  const scoreAVal = result.scoresA[idx] ?? result.scoreA;
+                  const scoreBVal = result.scoresB[idx] ?? result.scoreB;
+                  const aWins = scoreAVal > scoreBVal;
+                  const bWins = scoreBVal > scoreAVal;
 
                   return (
                     <div
-                      key={metric.label}
+                      key={metricLabel}
                       style={{
                         display: "flex",
                         flexDirection: "row",
@@ -880,7 +821,7 @@ export default function HotOrNotPage() {
                           textShadow: aWins ? "0 0 8px rgba(255, 215, 0, 0.4)" : "none",
                         }}
                       >
-                        {metric.score.toFixed(1)}
+                        {scoreAVal.toFixed(1)}
                       </span>
 
                       {/* Slider bars with central pivot label */}
@@ -900,7 +841,7 @@ export default function HotOrNotPage() {
                             <div
                               style={{
                                 height: "100%",
-                                width: animateBars ? `${metric.score * 10}%` : "0%",
+                                width: animateBars ? `${scoreAVal * 10}%` : "0%",
                                 backgroundColor: aWins ? "#FFD700" : "rgba(255,255,255,0.1)",
                                 borderRadius: 3,
                                 transition: "width 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
@@ -916,7 +857,7 @@ export default function HotOrNotPage() {
                             <div
                               style={{
                                 height: "100%",
-                                width: animateBars ? `${mB.score * 10}%` : "0%",
+                                width: animateBars ? `${scoreBVal * 10}%` : "0%",
                                 backgroundColor: bWins ? "#FF007F" : "rgba(255,255,255,0.1)",
                                 borderRadius: 3,
                                 transition: "width 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
@@ -936,7 +877,7 @@ export default function HotOrNotPage() {
                             textTransform: "uppercase",
                           }}
                         >
-                          {metric.label}
+                          {metricLabel}
                         </span>
                       </div>
 
@@ -951,7 +892,7 @@ export default function HotOrNotPage() {
                           textShadow: bWins ? "0 0 8px rgba(255, 0, 127, 0.4)" : "none",
                         }}
                       >
-                        {mB.score.toFixed(1)}
+                        {scoreBVal.toFixed(1)}
                       </span>
                     </div>
                   );
@@ -984,7 +925,7 @@ export default function HotOrNotPage() {
                   onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                 >
                   <RotateCcw size={16} aria-hidden="true" />
-                  Try New Match
+                  {hon.tryNewMatch}
                 </button>
 
                 <div style={{ display: "flex", flexDirection: "row", gap: 10 }}>
@@ -1010,7 +951,7 @@ export default function HotOrNotPage() {
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)")}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.03)")}
                   >
-                    <Download size={15} /> Save Card
+                    <Download size={15} /> {hon.saveCard}
                   </button>
 
                   <button
@@ -1035,7 +976,7 @@ export default function HotOrNotPage() {
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)")}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.03)")}
                   >
-                    <Share2 size={15} /> Share Rizz
+                    <Share2 size={15} /> {hon.shareRizz}
                   </button>
                 </div>
               </div>
@@ -1045,7 +986,7 @@ export default function HotOrNotPage() {
 
         {/* SEO Guide Accordion & Info Section */}
         <section
-          aria-label="Hot or Not Website Guide"
+          aria-label={hon.guideTitle}
           style={{
             marginTop: 24,
             marginBottom: 20,
@@ -1060,16 +1001,16 @@ export default function HotOrNotPage() {
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
             <Flame size={20} color="#FF007F" />
             <h2 style={{ fontSize: 18, fontWeight: 900, color: "#fff", margin: 0, fontFamily: "LilitaOne, var(--font-lilita-one), cursive" }}>
-              Hot or Not Guide
+              {hon.guideTitle}
             </h2>
           </div>
           
           <p style={{ fontSize: 13, lineHeight: 1.5, color: "rgba(255, 255, 255, 0.7)", marginBottom: 16 }}>
-            Welcome to the interactive <strong>hot or not website</strong> online. Challenge friends, compare couples, or evaluate selfies to see who earns an instant AI attractiveness rating across facial symmetry, skin texture, jaw definition, and aesthetic vibes.
+            {hon.guideIntro}
           </p>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {FAQS.map((faq, index) => {
+            {hon.faqs.map((faq, index) => {
               const isOpen = activeFaq === index;
               return (
                 <div 

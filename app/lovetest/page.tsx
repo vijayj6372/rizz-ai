@@ -25,91 +25,81 @@ import {
 } from "lucide-react";
 import { CopiedToast } from "@/components/CopiedToast";
 import { PageLayout } from "@/components/PageLayout";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatMessage, type LanguageCode } from "@/lib/i18n";
+import type { LocaleMessages } from "@/locales/types";
 import { playClickSound } from "@/lib/sound";
-import {
-  COMMON_INTERESTS,
-  FIRST_MEETING_IDEAS,
-  FUTURE_FORECASTS,
-  LOVE_COLORS,
-  LOVE_DAYS,
-  LOVE_STATUSES,
-  LOVE_SYMBOLS,
-  LOVE_VIBES,
-  MARRIAGE_TIMELINES,
-  MOON_SIGNS,
-  PERFECT_DATE_IDEAS,
-  PERFECT_DATE_LOCATIONS,
-  RISING_SIGNS,
-  SUN_SIGNS,
-} from "@/data/loveTestData";
+import { getLoveTestData } from "@/data/loveTestData";
 import styles from "./LoveTest.module.css";
 
 // Deterministic hash based on characters of the combined names
-function calculateLoveResult(name1: string, name2: string) {
+function calculateLoveResult(
+  name1: string,
+  name2: string,
+  language: LanguageCode,
+  ltMessages: LocaleMessages["loveTest"]
+) {
   const n1 = name1.trim().toLowerCase();
   const n2 = name2.trim().toLowerCase();
+  const data = getLoveTestData(language);
 
-  // Sort to ensure Priya + Vijay equals Vijay + Priya
+  // Sort to ensure identical pairs stay symmetric
   const combined = [n1, n2].sort().join("+");
 
   let hash = 0;
   for (let i = 0; i < combined.length; i++) {
     hash = (hash << 5) - hash + combined.charCodeAt(i);
-    hash |= 0; // Convert to 32-bit integer
+    hash |= 0;
   }
   hash = Math.abs(hash);
 
-  // Scale score to 45% - 99%
   const score = 45 + (hash % 55);
 
   let stars = 3;
-  let ratingText = "Good Compatibility";
-  let subText = "You two have a solid foundation, with strong chemistry and potential!";
+  let ratingText = ltMessages.ratings.good.title;
+  let subText = ltMessages.ratings.good.sub;
 
   if (score < 55) {
     stars = 2;
-    ratingText = "Average Compatibility";
-    subText = "A couple with potential, but you'll need work and patience to align your worlds.";
+    ratingText = ltMessages.ratings.average.title;
+    subText = ltMessages.ratings.average.sub;
   } else if (score < 75) {
     stars = 3;
-    ratingText = "Good Compatibility";
-    subText = "Great vibe! You share deep trust and standard alignment on core dreams.";
+    ratingText = ltMessages.ratings.good.title;
+    subText = ltMessages.ratings.good.sub;
   } else if (score < 90) {
     stars = 4;
-    ratingText = "Very High Compatibility";
-    subText = "Your love is amazing! Exceptional emotional bond and shared sparks.";
+    ratingText = ltMessages.ratings.veryHigh.title;
+    subText = ltMessages.ratings.veryHigh.sub;
   } else {
     stars = 5;
-    ratingText = "Outstanding Compatibility";
-    subText = "Absolute soulmates! Written in the stars, pure alignment in every universe.";
+    ratingText = ltMessages.ratings.outstanding.title;
+    subText = ltMessages.ratings.outstanding.sub;
   }
 
-  // Derive selection indexes
-  const vibeIndex = hash % LOVE_VIBES.length;
-  const statusIndex = (hash >> 1) % LOVE_STATUSES.length;
-  const colorIndex = (hash >> 2) % LOVE_COLORS.length;
-  const dayIndex = (hash >> 3) % LOVE_DAYS.length;
-  const symbolIndex = (hash >> 4) % LOVE_SYMBOLS.length;
+  const vibeIndex = hash % data.vibes.length;
+  const statusIndex = (hash >> 1) % data.statuses.length;
+  const colorIndex = (hash >> 2) % data.colors.length;
+  const dayIndex = (hash >> 3) % data.days.length;
+  const symbolIndex = (hash >> 4) % data.symbols.length;
 
-  const sunIndex = (hash >> 5) % SUN_SIGNS.length;
-  const moonIndex = (hash >> 6) % MOON_SIGNS.length;
-  const risingIndex = (hash >> 7) % RISING_SIGNS.length;
+  const sunIndex = (hash >> 5) % data.sunSigns.length;
+  const moonIndex = (hash >> 6) % data.moonSigns.length;
+  const risingIndex = (hash >> 7) % data.risingSigns.length;
 
-  const meetingIndex = (hash >> 8) % FIRST_MEETING_IDEAS.length;
-  const marriageIndex = (hash >> 9) % MARRIAGE_TIMELINES.length;
-  const dateLocationIndex = (hash >> 10) % PERFECT_DATE_LOCATIONS.length;
-  const dateIdeaIndex = (hash >> 11) % PERFECT_DATE_IDEAS.length;
-  const commonInterestIndex = (hash >> 12) % COMMON_INTERESTS.length;
+  const meetingIndex = (hash >> 8) % data.firstMeetingIdeas.length;
+  const marriageIndex = (hash >> 9) % data.marriageTimelines.length;
+  const dateLocationIndex = (hash >> 10) % data.perfectDateLocations.length;
+  const dateIdeaIndex = (hash >> 11) % data.perfectDateIdeas.length;
+  const commonInterestIndex = (hash >> 12) % data.commonInterests.length;
 
-  const forecastIndex = (hash >> 13) % FUTURE_FORECASTS.length;
+  const forecastIndex = (hash >> 13) % data.futureForecasts.length;
 
-  // Dimension percentages (Intimacy, Trust, Love, Long Term)
   const intimacy = 40 + ((hash >> 14) % 59);
   const trust = 50 + ((hash >> 15) % 49);
   const love = 40 + ((hash >> 16) % 59);
   const longTerm = 45 + ((hash >> 17) % 54);
 
-  // Energy percentages
   const spiritual = 40 + ((hash >> 18) % 59);
   const intellectual = 40 + ((hash >> 19) % 59);
   const behavior = 45 + ((hash >> 20) % 54);
@@ -120,20 +110,20 @@ function calculateLoveResult(name1: string, name2: string) {
     stars,
     ratingText,
     subText,
-    vibe: LOVE_VIBES[vibeIndex],
-    status: LOVE_STATUSES[statusIndex],
-    color: LOVE_COLORS[colorIndex],
-    day: LOVE_DAYS[dayIndex],
-    symbol: LOVE_SYMBOLS[symbolIndex],
-    sunSign: SUN_SIGNS[sunIndex],
-    moonSign: MOON_SIGNS[moonIndex],
-    risingSign: RISING_SIGNS[risingIndex],
-    firstMeeting: FIRST_MEETING_IDEAS[meetingIndex],
-    marriageTimeline: MARRIAGE_TIMELINES[marriageIndex],
-    perfectLocation: PERFECT_DATE_LOCATIONS[dateLocationIndex],
-    perfectIdea: PERFECT_DATE_IDEAS[dateIdeaIndex],
-    commonInterest: COMMON_INTERESTS[commonInterestIndex],
-    forecast: FUTURE_FORECASTS[forecastIndex],
+    vibe: data.vibes[vibeIndex],
+    status: data.statuses[statusIndex],
+    color: data.colors[colorIndex],
+    day: data.days[dayIndex],
+    symbol: data.symbols[symbolIndex],
+    sunSign: data.sunSigns[sunIndex],
+    moonSign: data.moonSigns[moonIndex],
+    risingSign: data.risingSigns[risingIndex],
+    firstMeeting: data.firstMeetingIdeas[meetingIndex],
+    marriageTimeline: data.marriageTimelines[marriageIndex],
+    perfectLocation: data.perfectDateLocations[dateLocationIndex],
+    perfectIdea: data.perfectDateIdeas[dateIdeaIndex],
+    commonInterest: data.commonInterests[commonInterestIndex],
+    forecast: data.futureForecasts[forecastIndex],
     dimensions: { intimacy, trust, love, longTerm },
     energies: { spiritual, intellectual, behavior, karmic },
   };
@@ -141,13 +131,6 @@ function calculateLoveResult(name1: string, name2: string) {
 
 type LoveResult = ReturnType<typeof calculateLoveResult>;
 type MetricTab = "dimensions" | "energies";
-
-const LOADING_STEPS = [
-  "Mapping name harmonics and vowel cadence",
-  "Aligning sun, moon, and rising synastry",
-  "Balancing emotional trust and chemistry",
-  "Composing your compatibility dossier",
-];
 
 const SAMPLE_PAIRS = [
   { p1: "Maya", p2: "Liam" },
@@ -178,6 +161,9 @@ function fallbackCopyText(text: string): boolean {
 
 export default function LoveTestPage() {
   const router = useRouter();
+  const { language, messages, localizeHref } = useLanguage();
+  const lt = messages.loveTest;
+  const c = messages.common;
   const [name1, setName1] = useState("");
   const [name2, setName2] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ name1?: string; name2?: string }>({});
@@ -233,6 +219,12 @@ export default function LoveTestPage() {
     return () => cancelAnimationFrame(frame);
   }, [showResult, resultData]);
 
+  useEffect(() => {
+    if (showResult && submittedPair) {
+      setResultData(calculateLoveResult(submittedPair.p1, submittedPair.p2, language, lt));
+    }
+  }, [language, showResult, submittedPair, lt]);
+
   const runCompatibilityCheck = useCallback(
     (rawOne: string, rawTwo: string) => {
       const trimmedOne = rawOne.trim();
@@ -240,10 +232,10 @@ export default function LoveTestPage() {
       const nextErrors: { name1?: string; name2?: string } = {};
 
       if (!trimmedOne) {
-        nextErrors.name1 = "Enter the first partner's name.";
+        nextErrors.name1 = lt.errFirst;
       }
       if (!trimmedTwo) {
-        nextErrors.name2 = "Enter the second partner's name.";
+        nextErrors.name2 = lt.errSecond;
       }
 
       if (nextErrors.name1 || nextErrors.name2) {
@@ -269,14 +261,14 @@ export default function LoveTestPage() {
       let step = 0;
       intervalRef.current = setInterval(() => {
         step += 1;
-        if (step < LOADING_STEPS.length) {
+        if (step < lt.loadingSteps.length) {
           setLoadingStepIndex(step);
         }
       }, stepIntervalMs);
 
       timeoutRef.current = setTimeout(() => {
         clearPendingTimers();
-        const computed = calculateLoveResult(trimmedOne, trimmedTwo);
+        const computed = calculateLoveResult(trimmedOne, trimmedTwo, language, lt);
         setSubmittedPair({ p1: trimmedOne, p2: trimmedTwo });
         setResultData(computed);
         setMetricTab("dimensions");
@@ -292,7 +284,7 @@ export default function LoveTestPage() {
         });
       }, totalDelayMs);
     },
-    [clearPendingTimers]
+    [clearPendingTimers, language, lt]
   );
 
   const handleCalculate = (e: React.FormEvent) => {
@@ -329,14 +321,13 @@ export default function LoveTestPage() {
     playClickSound();
 
     const shareText = [
-      `Love Compatibility Dossier — ${submittedPair.p1} & ${submittedPair.p2}`,
-      `Compatibility Score: ${resultData.score}% (${resultData.stars}/5 Stars — ${resultData.ratingText})`,
-      `Bond Vibe: ${resultData.vibe.name}`,
-      `Relationship Status: ${resultData.status.name}`,
-      `Lucky Color & Day: ${resultData.color.name} · ${resultData.day.name}`,
-      `Spirit Symbol: ${resultData.symbol.name}`,
-      `Marriage Horizon: ${resultData.marriageTimeline}`,
-      `Explore yours on Rizz AI.`,
+      `${lt.overallSynergy} — ${submittedPair.p1} & ${submittedPair.p2}`,
+      `${resultData.score}% (${resultData.stars}/5 — ${resultData.ratingText})`,
+      `${lt.signatureVibe}: ${resultData.vibe.name}`,
+      `${lt.archetypeStatus}: ${resultData.status.name}`,
+      `${lt.hue} · ${lt.powerDay}: ${resultData.color.name} · ${resultData.day.name}`,
+      `${lt.totem}: ${resultData.symbol.name}`,
+      `${lt.marriageHorizon}: ${resultData.marriageTimeline}`,
     ].join("\n");
 
     let didCopy = false;
@@ -360,12 +351,17 @@ export default function LoveTestPage() {
     if (!resultData || !submittedPair) return;
     playClickSound();
 
-    const shareText = `Compatibility score for ${submittedPair.p1} & ${submittedPair.p2} is ${resultData.score}% (${resultData.ratingText}). Check your match on Rizz AI.`;
+    const shareText = formatMessage(lt.shareTextTemplate, {
+      n1: submittedPair.p1,
+      n2: submittedPair.p2,
+      score: resultData.score,
+      title: resultData.ratingText,
+    });
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: `${submittedPair.p1} & ${submittedPair.p2} — Rizz AI Love Test`,
+          title: `${submittedPair.p1} & ${submittedPair.p2} — ${c.brandPrimary} ${c.brandAccent}`,
           text: shareText,
           url: window.location.href,
         });
@@ -395,7 +391,7 @@ export default function LoveTestPage() {
     if ((historyState?.__NA || sameOriginReferrer) && window.history.length > 1) {
       router.back();
     } else {
-      router.push("/");
+      router.push(localizeHref("/"));
     }
   };
 
@@ -409,16 +405,16 @@ export default function LoveTestPage() {
       ? []
       : metricTab === "dimensions"
         ? [
-            { label: "Intimacy & Closeness", value: resultData.dimensions.intimacy },
-            { label: "Mutual Trust", value: resultData.dimensions.trust },
-            { label: "Romantic Affection", value: resultData.dimensions.love },
-            { label: "Long-Term Stability", value: resultData.dimensions.longTerm },
+            { label: lt.dimensions.intimacy, value: resultData.dimensions.intimacy },
+            { label: lt.dimensions.trust, value: resultData.dimensions.trust },
+            { label: lt.dimensions.love, value: resultData.dimensions.love },
+            { label: lt.dimensions.longTerm, value: resultData.dimensions.longTerm },
           ]
         : [
-            { label: "Spiritual Alignment", value: resultData.energies.spiritual },
-            { label: "Intellectual Resonance", value: resultData.energies.intellectual },
-            { label: "Daily Chemistry", value: resultData.energies.behavior },
-            { label: "Karmic Magnetism", value: resultData.energies.karmic },
+            { label: lt.energies.spiritual, value: resultData.energies.spiritual },
+            { label: lt.energies.intellectual, value: resultData.energies.intellectual },
+            { label: lt.energies.behavior, value: resultData.energies.behavior },
+            { label: lt.energies.karmic, value: resultData.energies.karmic },
           ];
 
   return (
@@ -428,7 +424,7 @@ export default function LoveTestPage() {
           <button
             type="button"
             onClick={handleBack}
-            aria-label="Go back"
+            aria-label={c.goBack}
             className={styles.backIconBtn}
           >
             <ChevronLeft size={22} strokeWidth={2.5} aria-hidden="true" />
@@ -438,12 +434,11 @@ export default function LoveTestPage() {
           <section aria-labelledby="lovetest-composer-title" className={styles.composerSection}>
             <header className={styles.composerHeader}>
               <h1 id="lovetest-composer-title" className={styles.composerHeadline}>
-                Measure your{" "}
-                <span className={styles.composerHeadlineAccent}>written chemistry</span>
+                {lt.headlineStart}
+                <span className={styles.composerHeadlineAccent}>{lt.headlineAccent}</span>
               </h1>
               <p className={styles.composerLead}>
-                Enter two names to read your symmetric compatibility dossier, emotional
-                dimensions, lucky almanac, and shared horizon timeline.
+                {lt.lead}
               </p>
             </header>
 
@@ -452,7 +447,7 @@ export default function LoveTestPage() {
                 <div className={styles.fieldGroup}>
                   <label htmlFor="love-name-1" className={styles.fieldLabel}>
                     <User size={15} className={styles.fieldLabelIcon} aria-hidden="true" />
-                    Partner One
+                    {lt.partnerOne}
                   </label>
                   <div className={styles.inputWrapper}>
                     <input
@@ -467,7 +462,7 @@ export default function LoveTestPage() {
                           setFieldErrors((prev) => ({ ...prev, name1: undefined }));
                         }
                       }}
-                      placeholder="First name"
+                      placeholder={lt.firstNamePlaceholder}
                       aria-invalid={Boolean(fieldErrors.name1)}
                       aria-describedby={fieldErrors.name1 ? "love-name-1-error" : undefined}
                       className={`${styles.nameInput} ${
@@ -487,8 +482,8 @@ export default function LoveTestPage() {
                   <button
                     type="button"
                     onClick={handleSwapNames}
-                    aria-label="Swap partner names"
-                    title="Swap names"
+                    aria-label={lt.swapAria}
+                    title={lt.swapAria}
                     className={styles.swapBtn}
                   >
                     <ArrowLeftRight size={17} aria-hidden="true" />
@@ -498,7 +493,7 @@ export default function LoveTestPage() {
                 <div className={styles.fieldGroup}>
                   <label htmlFor="love-name-2" className={styles.fieldLabel}>
                     <User size={15} className={styles.fieldLabelIcon} aria-hidden="true" />
-                    Partner Two
+                    {lt.partnerTwo}
                   </label>
                   <div className={styles.inputWrapper}>
                     <input
@@ -513,7 +508,7 @@ export default function LoveTestPage() {
                           setFieldErrors((prev) => ({ ...prev, name2: undefined }));
                         }
                       }}
-                      placeholder="Crush or partner name"
+                      placeholder={lt.partnerNamePlaceholder}
                       aria-invalid={Boolean(fieldErrors.name2)}
                       aria-describedby={fieldErrors.name2 ? "love-name-2-error" : undefined}
                       className={`${styles.nameInput} ${
@@ -533,11 +528,11 @@ export default function LoveTestPage() {
               <div className={styles.composerActions}>
                 <button type="submit" className={styles.primaryBtn}>
                   <Compass size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                  Reveal Compatibility Dossier
+                  {lt.revealBtn}
                 </button>
 
                 <div className={styles.presetRow}>
-                  <span className={styles.presetLabel}>Quick preview:</span>
+                  <span className={styles.presetLabel}>{lt.quickPreview}</span>
                   {SAMPLE_PAIRS.map((pair) => (
                     <button
                       key={`${pair.p1}-${pair.p2}`}
@@ -554,8 +549,7 @@ export default function LoveTestPage() {
               <div className={styles.composerMeta}>
                 <ShieldCheck size={15} aria-hidden="true" />
                 <span>
-                  Computed locally in your browser — identical pairs always produce the same
-                  symmetric reading.
+                  {lt.privacyNote}
                 </span>
               </div>
             </form>
@@ -568,10 +562,10 @@ export default function LoveTestPage() {
               <div className={styles.loadingSpinnerRing} aria-hidden="true" />
               <Heart size={26} aria-hidden="true" />
             </div>
-            <h1 className={styles.loadingTitle}>Synthesizing your match</h1>
-            <p className={styles.loadingStatus}>{LOADING_STEPS[loadingStepIndex]}</p>
+            <h1 className={styles.loadingTitle}>{lt.loadingTitle}</h1>
+            <p className={styles.loadingStatus}>{lt.loadingSteps[loadingStepIndex]}</p>
             <div className={styles.loadingStepsList} aria-hidden="true">
-              {LOADING_STEPS.map((step, index) => (
+              {lt.loadingSteps.map((step, index) => (
                 <span
                   key={step}
                   className={`${styles.loadingDot} ${
@@ -606,7 +600,7 @@ export default function LoveTestPage() {
 
                   <div
                     className={styles.keepsakeStarsRow}
-                    aria-label={`${resultData.stars} out of 5 stars`}
+                    aria-label={`${resultData.stars} / 5`}
                   >
                     {[1, 2, 3, 4, 5].map((starIndex) => (
                       <Star
@@ -633,7 +627,7 @@ export default function LoveTestPage() {
                       ) : (
                         <Copy size={16} aria-hidden="true" />
                       )}
-                      {copied ? "Copied Dossier" : "Copy Report"}
+                      {copied ? lt.copiedDossier : lt.copyReport}
                     </button>
 
                     <button
@@ -642,7 +636,7 @@ export default function LoveTestPage() {
                       className={styles.btnLightSecondary}
                     >
                       <Share2 size={16} aria-hidden="true" />
-                      Share Match
+                      {lt.shareMatch}
                     </button>
 
                     <button
@@ -651,7 +645,7 @@ export default function LoveTestPage() {
                       className={styles.btnLightSecondary}
                     >
                       <RefreshCw size={16} aria-hidden="true" />
-                      Test Another Pair
+                      {lt.testAnother}
                     </button>
                   </div>
                 </div>
@@ -698,7 +692,7 @@ export default function LoveTestPage() {
                       </span>
                     </div>
                   </div>
-                  <span className={styles.scoreCaption}>Overall Synergy</span>
+                  <span className={styles.scoreCaption}>{lt.overallSynergy}</span>
                 </div>
               </div>
             </section>
@@ -710,10 +704,10 @@ export default function LoveTestPage() {
                 <div className={styles.panelHeader}>
                   <h3 id="lovetest-metrics-heading" className={styles.panelTitle}>
                     <Zap size={20} className={styles.panelTitleIcon} aria-hidden="true" />
-                    Chemistry Profile
+                    {lt.chemistryProfile}
                   </h3>
 
-                  <div role="tablist" aria-label="Chemistry breakdown" className={styles.segmentedTabs}>
+                  <div role="tablist" aria-label={lt.chemistryProfile} className={styles.segmentedTabs}>
                     <button
                       type="button"
                       role="tab"
@@ -726,7 +720,7 @@ export default function LoveTestPage() {
                         metricTab === "dimensions" ? styles.segmentedBtnActive : ""
                       }`}
                     >
-                      Dimensions
+                      {lt.dimensionsTab}
                     </button>
                     <button
                       type="button"
@@ -740,7 +734,7 @@ export default function LoveTestPage() {
                         metricTab === "energies" ? styles.segmentedBtnActive : ""
                       }`}
                     >
-                      Cosmic Energies
+                      {lt.energiesTab}
                     </button>
                   </div>
                 </div>
@@ -750,8 +744,8 @@ export default function LoveTestPage() {
                   role="tabpanel"
                   aria-label={
                     metricTab === "dimensions"
-                      ? "Compatibility Dimensions"
-                      : "Cosmic Energy Alignment"
+                      ? lt.dimensionsTab
+                      : lt.energiesTab
                   }
                   className={styles.meterList}
                 >
@@ -790,26 +784,26 @@ export default function LoveTestPage() {
                 <div className={styles.panelHeader}>
                   <h3 id="lovetest-signature-heading" className={styles.panelTitle}>
                     <Flame size={20} className={styles.panelTitleIcon} aria-hidden="true" />
-                    Bond Signature
+                    {lt.bondSignature}
                   </h3>
                 </div>
 
                 <div className={styles.signatureBlock}>
                   <div className={styles.signatureItem}>
-                    <div className={styles.signatureKey}>Signature Vibe</div>
+                    <div className={styles.signatureKey}>{lt.signatureVibe}</div>
                     <div className={styles.signatureValue}>{resultData.vibe.name}</div>
                     <p className={styles.signatureDesc}>{resultData.vibe.description}</p>
                   </div>
 
                   <div className={styles.signatureItem}>
-                    <div className={styles.signatureKey}>Archetype Status</div>
+                    <div className={styles.signatureKey}>{lt.archetypeStatus}</div>
                     <div className={styles.signatureValue}>{resultData.status.name}</div>
                     <p className={styles.signatureDesc}>{resultData.status.description}</p>
                   </div>
 
                   <div className={styles.almanacGrid}>
                     <div className={styles.almanacCell} title={resultData.color.description}>
-                      <span className={styles.almanacLabel}>Hue</span>
+                      <span className={styles.almanacLabel}>{lt.hue}</span>
                       <span className={styles.almanacValue}>
                         <span
                           className={styles.colorSwatch}
@@ -821,12 +815,12 @@ export default function LoveTestPage() {
                     </div>
 
                     <div className={styles.almanacCell} title={resultData.day.description}>
-                      <span className={styles.almanacLabel}>Power Day</span>
+                      <span className={styles.almanacLabel}>{lt.powerDay}</span>
                       <span className={styles.almanacValue}>{resultData.day.name}</span>
                     </div>
 
                     <div className={styles.almanacCell} title={resultData.symbol.description}>
-                      <span className={styles.almanacLabel}>Totem</span>
+                      <span className={styles.almanacLabel}>{lt.totem}</span>
                       <span className={styles.almanacValue}>{resultData.symbol.name}</span>
                     </div>
                   </div>
@@ -839,7 +833,7 @@ export default function LoveTestPage() {
               <div className={styles.panelHeader}>
                 <h3 id="lovetest-astrology-heading" className={styles.panelTitle}>
                   <Compass size={20} className={styles.panelTitleIcon} aria-hidden="true" />
-                  Celestial Synastry Trio
+                  {lt.celestialTrio}
                 </h3>
               </div>
 
@@ -847,7 +841,7 @@ export default function LoveTestPage() {
                 <article className={styles.astrologyCol}>
                   <div className={styles.astrologyTag}>
                     <Sun size={14} aria-hidden="true" />
-                    Sun Alignment
+                    {lt.sunAlignment}
                   </div>
                   <h4 className={styles.astrologySign}>{resultData.sunSign.sign}</h4>
                   <p className={styles.astrologyCopy}>{resultData.sunSign.description}</p>
@@ -856,7 +850,7 @@ export default function LoveTestPage() {
                 <article className={styles.astrologyCol}>
                   <div className={styles.astrologyTag}>
                     <Moon size={14} aria-hidden="true" />
-                    Moon Resonance
+                    {lt.moonResonance}
                   </div>
                   <h4 className={styles.astrologySign}>{resultData.moonSign.sign}</h4>
                   <p className={styles.astrologyCopy}>{resultData.moonSign.description}</p>
@@ -865,7 +859,7 @@ export default function LoveTestPage() {
                 <article className={styles.astrologyCol}>
                   <div className={styles.astrologyTag}>
                     <Compass size={14} aria-hidden="true" />
-                    Rising Pull
+                    {lt.risingPull}
                   </div>
                   <h4 className={styles.astrologySign}>{resultData.risingSign.sign}</h4>
                   <p className={styles.astrologyCopy}>{resultData.risingSign.description}</p>
@@ -878,7 +872,7 @@ export default function LoveTestPage() {
               <div className={styles.panelHeader}>
                 <h3 id="lovetest-horizon-heading" className={styles.panelTitle}>
                   <Calendar size={20} className={styles.panelTitleIcon} aria-hidden="true" />
-                  Shared Horizons &amp; 10-Year Arc
+                  {lt.sharedHorizons}
                 </h3>
               </div>
 
@@ -887,19 +881,18 @@ export default function LoveTestPage() {
                   <div className={`${styles.sparkItem} ${styles.sparkItemWide}`}>
                     <div className={styles.sparkMeta}>
                       <Calendar size={14} aria-hidden="true" />
-                      Marriage Horizon
+                      {lt.marriageHorizon}
                     </div>
-                    <h4 className={styles.sparkTitle}>Estimated Milestone: {resultData.marriageTimeline}</h4>
+                    <h4 className={styles.sparkTitle}>{lt.estimatedMilestone}: {resultData.marriageTimeline}</h4>
                     <p className={styles.sparkDesc}>
-                      Projected natural cadence toward deep long-term commitment based on your
-                      combined trust and stability indexes.
+                      {lt.horizonDesc}
                     </p>
                   </div>
 
                   <div className={styles.sparkItem}>
                     <div className={styles.sparkMeta}>
                       <Flame size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                      First Spark Setting
+                      {lt.firstSparkSetting}
                     </div>
                     <h4 className={styles.sparkTitle}>{resultData.firstMeeting.title}</h4>
                     <p className={styles.sparkDesc}>{resultData.firstMeeting.description}</p>
@@ -908,7 +901,7 @@ export default function LoveTestPage() {
                   <div className={styles.sparkItem}>
                     <div className={styles.sparkMeta}>
                       <MapPin size={14} aria-hidden="true" />
-                      Ideal Escape Venue
+                      {lt.idealEscapeVenue}
                     </div>
                     <h4 className={styles.sparkTitle}>{resultData.perfectLocation.title}</h4>
                     <p className={styles.sparkDesc}>{resultData.perfectLocation.description}</p>
@@ -917,7 +910,7 @@ export default function LoveTestPage() {
                   <div className={styles.sparkItem}>
                     <div className={styles.sparkMeta}>
                       <Flame size={14} aria-hidden="true" />
-                      Date Ritual
+                      {lt.dateRitual}
                     </div>
                     <h4 className={styles.sparkTitle}>{resultData.perfectIdea.title}</h4>
                     <p className={styles.sparkDesc}>{resultData.perfectIdea.description}</p>
@@ -926,45 +919,45 @@ export default function LoveTestPage() {
                   <div className={styles.sparkItem}>
                     <div className={styles.sparkMeta}>
                       <Heart size={14} aria-hidden="true" />
-                      Common Thread
+                      {lt.commonThread}
                     </div>
                     <h4 className={styles.sparkTitle}>{resultData.commonInterest.title}</h4>
                     <p className={styles.sparkDesc}>{resultData.commonInterest.description}</p>
                   </div>
                 </div>
 
-                <aside aria-label="Relationship Forecast Timeline" className={styles.timelineBox}>
+                <aside aria-label={lt.decadeForecast} className={styles.timelineBox}>
                   <h4 className={styles.timelineHeading}>
                     <Clock
                       size={16}
                       style={{ display: "inline", marginRight: 8, color: "#FF9AA2" }}
                       aria-hidden="true"
                     />
-                    Decade Forecast
+                    {lt.decadeForecast}
                   </h4>
 
                   <div className={styles.timelineRail}>
                     <div className={styles.timelineNode}>
                       <span className={styles.timelineDot} aria-hidden="true" />
-                      <div className={styles.timelineYear}>Year 1 — Discovery</div>
+                      <div className={styles.timelineYear}>{lt.year1}</div>
                       <p className={styles.timelineCopy}>{resultData.forecast.oneYear}</p>
                     </div>
 
                     <div className={styles.timelineNode}>
                       <span className={styles.timelineDot} aria-hidden="true" />
-                      <div className={styles.timelineYear}>Year 3 — Foundation</div>
+                      <div className={styles.timelineYear}>{lt.year3}</div>
                       <p className={styles.timelineCopy}>{resultData.forecast.threeYears}</p>
                     </div>
 
                     <div className={styles.timelineNode}>
                       <span className={styles.timelineDot} aria-hidden="true" />
-                      <div className={styles.timelineYear}>Year 5 — Expansion</div>
+                      <div className={styles.timelineYear}>{lt.year5}</div>
                       <p className={styles.timelineCopy}>{resultData.forecast.fiveYears}</p>
                     </div>
 
                     <div className={styles.timelineNode}>
                       <span className={styles.timelineDot} aria-hidden="true" />
-                      <div className={styles.timelineYear}>Year 10 — Legacy</div>
+                      <div className={styles.timelineYear}>{lt.year10}</div>
                       <p className={styles.timelineCopy}>{resultData.forecast.tenYears}</p>
                     </div>
                   </div>
@@ -977,24 +970,19 @@ export default function LoveTestPage() {
         {/* Editorial Guide / SEO Content */}
         <section aria-labelledby="lovetest-guide-heading" className={styles.guideSection}>
           <h2 id="lovetest-guide-heading" className={styles.guideTitle}>
-            Love Test by Name &amp; Compatibility Calculator
+            {lt.guideTitle}
           </h2>
           <div className={styles.guideGrid}>
             <div>
-              <h3 className={styles.guideBlockTitle}>How the Name Compatibility Quiz Works</h3>
+              <h3 className={styles.guideBlockTitle}>{lt.guideBlock1Title}</h3>
               <p className={styles.guideParagraph}>
-                Discover your <strong>love match test</strong> score and{" "}
-                <strong>name compatibility quiz</strong> breakdown. Our symmetric love meter combines
-                both names in order-independent form so swapping partners always produces the exact
-                same reading across emotional trust, intimacy, and long-term alignment.
+                {lt.guideBlock1Text}
               </p>
             </div>
             <div>
-              <h3 className={styles.guideBlockTitle}>Astrology, Vibes &amp; Relationship Horizon</h3>
+              <h3 className={styles.guideBlockTitle}>{lt.guideBlock2Title}</h3>
               <p className={styles.guideParagraph}>
-                Beyond a single love calculator percentage, each reading maps sun, moon, and rising
-                tendencies alongside practical date inspirations, a lucky almanac color and day, and
-                a decade horizon forecast to spark fun conversations with someone special.
+                {lt.guideBlock2Text}
               </p>
             </div>
           </div>
@@ -1004,7 +992,7 @@ export default function LoveTestPage() {
       <CopiedToast
         visible={copied}
         onHide={hideToast}
-        message="Love report copied to clipboard"
+        message={lt.copiedToast}
       />
     </PageLayout>
   );

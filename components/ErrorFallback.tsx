@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { AlertCircle, X, RefreshCw } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { AppColors } from "@/constants/theme";
+import { useLanguage } from "@/context/LanguageContext";
 
 export type ErrorFallbackProps = {
   error: Error;
@@ -12,6 +13,7 @@ export type ErrorFallbackProps = {
 
 export function ErrorFallback({ error, resetErrorAction }: ErrorFallbackProps) {
   const { theme } = useTheme();
+  const { messages } = useLanguage();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isDev = process.env.NODE_ENV === "development";
@@ -76,7 +78,7 @@ export function ErrorFallback({ error, resetErrorAction }: ErrorFallbackProps) {
             justifyContent: "center",
             zIndex: 10,
           }}
-          aria-label="View error details"
+          aria-label={messages.pages.errorFallback.viewErrorDetails}
         >
           <AlertCircle size={20} color={theme.text} />
         </button>
@@ -102,7 +104,7 @@ export function ErrorFallback({ error, resetErrorAction }: ErrorFallbackProps) {
             margin: 0,
           }}
         >
-          Oops! Rizz AI hit a snag
+          {messages.pages.errorFallback.title}
         </h1>
 
         <p
@@ -114,8 +116,7 @@ export function ErrorFallback({ error, resetErrorAction }: ErrorFallbackProps) {
             margin: 0,
           }}
         >
-          Something went wrong. Click below to get back to finding those perfect
-          pickup lines.
+          {messages.pages.errorFallback.desc}
         </p>
 
         <button
@@ -148,7 +149,7 @@ export function ErrorFallback({ error, resetErrorAction }: ErrorFallbackProps) {
         >
           <RefreshCw size={16} color="#FFFFFF" />
           <span style={{ fontSize: 16, fontWeight: 600, color: "#FFFFFF" }}>
-            Restart Rizz AI
+            {messages.pages.errorFallback.restartBtn}
           </span>
         </button>
       </div>
@@ -186,7 +187,7 @@ export function ErrorFallback({ error, resetErrorAction }: ErrorFallbackProps) {
                 margin: 0,
               }}
             >
-              Error Details
+              {messages.pages.errorFallback.errorDetailsTitle}
             </h2>
             <button
               onClick={() => setIsModalOpen(false)}
@@ -197,7 +198,7 @@ export function ErrorFallback({ error, resetErrorAction }: ErrorFallbackProps) {
                 padding: 4,
                 borderRadius: 8,
               }}
-              aria-label="Close"
+              aria-label={messages.common.close}
             >
               <X size={24} color={theme.text} />
             </button>

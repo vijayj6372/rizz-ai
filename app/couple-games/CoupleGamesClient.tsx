@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -8,9 +8,7 @@ import {
   Flame,
   Heart,
   MessageCircle,
-  Rocket,
   Search,
-  Skull,
   SlidersHorizontal,
   Star,
   Wand2,
@@ -19,9 +17,10 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { SettingsSheet } from "@/components/SettingsSheet";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   coupleGames,
-  gameCategoryLabels,
+  localizeGameModule,
   type GameCategory,
 } from "@/data/coupleGamesData";
 import styles from "./CoupleGames.module.css";
@@ -44,98 +43,18 @@ const CATEGORY_ICONS: Record<GameCategory, LucideIcon> = {
   lifestyle: Compass,
 };
 
-const FEATURED_SHORTCUTS = [
-  {
-    slug: "would-you-rather-for-couples",
-    title: "Would You Rather",
-    subtitle: "Impossible choices, excellent stories",
-    icon: Zap,
-    badge: "A crowd favorite",
-  },
-  {
-    slug: "36-questions-to-fall-in-love",
-    title: "36 Questions to Fall in Love",
-    subtitle: "A classic for getting closer",
-    icon: Heart,
-    badge: "The deep-talk deck",
-  },
-  {
-    slug: "truth-or-dare-for-couples",
-    title: "Truth or Dare",
-    subtitle: "A little honesty, a little chaos",
-    icon: Flame,
-    badge: "For the playful ones",
-  },
-];
+const FEATURED_ICONS: LucideIcon[] = [Flame, Heart, Zap, Compass, Star];
 
-const MORE_DATING_TOOLS = [
-  {
-    href: "/firefun",
-    label: "FireFun AI",
-    desc: "Marriage odds & chemistry analyzer",
-    icon: Flame,
-    accent: "#0A84FF",
-    iconBg: "#EAF4FF",
-    iconColor: "#0A84FF",
-  },
-  {
-    href: "/hot-or-not",
-    label: "Hot or Not",
-    desc: "Compare photos with friends",
-    icon: Zap,
-    accent: "#FFA229",
-    iconBg: "#FFF6E8",
-    iconColor: "#E87A1C",
-  },
-  {
-    href: "/rate-my-crush",
-    label: "Rate My Crush",
-    desc: "Crush potential & attraction scan",
-    icon: Heart,
-    accent: "#F66668",
-    iconBg: "#FFF0F2",
-    iconColor: "#F66668",
-  },
-  {
-    href: "/roast-my-selfie",
-    label: "Roast My Selfie",
-    desc: "Brutal honesty & glow-up advice",
-    icon: Skull,
-    accent: "#5D6588",
-    iconBg: "#EEF3FF",
-    iconColor: "#3E4463",
-  },
-  {
-    href: "/lovelife",
-    label: "LoveLife Calculator",
-    desc: "Zodiac, love languages & future",
-    icon: Star,
-    accent: "#9B95F5",
-    iconBg: "#EFEDFF",
-    iconColor: "#6E65E5",
-  },
-  {
-    href: "/looksmaxing/tips",
-    label: "Glow-up Guide",
-    desc: "Science-backed aesthetics roadmap",
-    icon: Wand2,
-    accent: "#F66668",
-    iconBg: "#FFF0F2",
-    iconColor: "#E8455C",
-  },
-  {
-    href: "/fun-features",
-    label: "All Features Hub",
-    desc: "Explore all 10+ dating tools",
-    icon: Rocket,
-    accent: "#0A84FF",
-    iconBg: "#EAF4FF",
-    iconColor: "#0A84FF",
-    featured: true,
-  },
-];
+const TOOL_VISUALS = [
+  { icon: Heart, accent: "#F66668", iconColor: "#F66668", featured: false },
+  { icon: MessageCircle, accent: "#0A84FF", iconColor: "#0A84FF", featured: false },
+  { icon: Flame, accent: "#FFA229", iconColor: "#E87A1C", featured: false },
+  { icon: Star, accent: "#9B95F5", iconColor: "#6E65E5", featured: true },
+] as const;
 
 export function CoupleGamesClient() {
+  const { language, messages, localizeHref } = useLanguage();
+  const cg = messages.coupleGames;
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<"all" | "favs" | GameCategory>("all");
   const [favSlugs, setFavSlugs] = useState<string[]>([]);
@@ -153,6 +72,11 @@ export function CoupleGamesClient() {
     }
   }, []);
 
+  const localizedGames = useMemo(
+    () => coupleGames.map((game) => localizeGameModule(game, language, messages)),
+    [language, messages]
+  );
+
   const totalQuestions = useMemo(
     () => coupleGames.reduce((sum, game) => sum + game.questionCount, 0),
     []
@@ -160,7 +84,7 @@ export function CoupleGamesClient() {
 
   const filteredGames = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return coupleGames.filter((game) => {
+    return localizedGames.filter((game) => {
       if (activeCategory === "favs" && !favSlugs.includes(game.slug)) return false;
       if (
         activeCategory !== "all" &&
@@ -176,7 +100,9 @@ export function CoupleGamesClient() {
         game.categoryName.toLowerCase().includes(query)
       );
     });
-  }, [activeCategory, favSlugs, search]);
+  }, [activeCategory, favSlugs, localizedGames, search]);
+
+  const categoryKeys: GameCategory[] = ["classics", "conversation", "fun", "romance", "lifestyle"];
 
   return (
     <>
@@ -188,24 +114,23 @@ export function CoupleGamesClient() {
           <div className={styles.heroCopy}>
             <p className={styles.heroEyebrow}>
               <SlidersHorizontal size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-              Made for your next date night
+              {cg.eyebrow}
             </p>
             <h1 id="couple-games-title" className={styles.heroTitle}>
-              Pick a game.
+              {cg.heroTitle1}
               <br />
-              <span>Get talking.</span>
+              <span>{cg.heroTitle2}</span>
             </h1>
             <p className={styles.heroDescription}>
-              {coupleGames.length} ways to turn â€œhow was your day?â€ into your favorite part of the
-              evening. Free to play, no sign-up.
+              {cg.heroDesc}
             </p>
             <div className={styles.heroActions}>
               <a href="#game-library" className={styles.heroButton}>
-                Find your game <ArrowRight size={17} aria-hidden="true" />
+                {cg.findYourGame} <ArrowRight size={17} aria-hidden="true" />
               </a>
               <span className={styles.heroNote}>
                 <Heart size={14} aria-hidden="true" />
-                Just the two of you
+                {cg.justTwoOfYou}
               </span>
             </div>
           </div>
@@ -214,24 +139,24 @@ export function CoupleGamesClient() {
             <div className={styles.deckCardBack}>
               <span className={styles.cardIndex}>02</span>
               <Wand2 size={28} strokeWidth={1.75} className="shrink-0" />
-              <span>Questions<br />for two</span>
+              <span>{cg.deckBackLabel}</span>
             </div>
             <div className={styles.deckCardMiddle}>
-              <span className={styles.cardIndex}>A little closer</span>
+              <span className={styles.cardIndex}>{cg.deckMiddleTop}</span>
               <Heart size={22} />
-              <span>36 questions<br />to fall in love</span>
+              <span>{cg.deckMiddleText}</span>
             </div>
             <div className={styles.deckCardFront}>
               <div className={styles.cardFrontHeader}>
-                <span>Tonight&apos;s prompt</span>
+                <span>{cg.promptCardHeader}</span>
                 <MessageCircle size={17} />
               </div>
-              <p>What&apos;s one tiny thing I do that always makes you smile?</p>
-              <span className={styles.cardFrontFooter}>A good one to start with</span>
+              <p>{cg.promptCardText}</p>
+              <span className={styles.cardFrontFooter}>{cg.promptCardFooter}</span>
             </div>
             <div className={styles.heroSticker}>
               <Heart size={14} fill="currentColor" />
-              Made for two
+              {cg.stickerLabel}
             </div>
           </div>
         </section>
@@ -239,19 +164,19 @@ export function CoupleGamesClient() {
         <section className={styles.featuredSection} aria-labelledby="featured-games-title">
           <div className={styles.sectionHeading}>
             <div>
-              <p className={styles.sectionKicker}>THE SHORTLIST</p>
-              <h2 id="featured-games-title">Good places to start</h2>
+              <p className={styles.sectionKicker}>{cg.shortlistKicker}</p>
+              <h2 id="featured-games-title">{cg.shortlistTitle}</h2>
             </div>
-            <p>Three favorites for when you don&apos;t feel like choosing.</p>
+            <p>{cg.shortlistDesc}</p>
           </div>
           <div className={styles.featureGrid}>
-            {FEATURED_SHORTCUTS.map((item, index) => {
-              const Icon = item.icon;
+            {cg.featuredShortcuts.map((item, index) => {
+              const Icon = FEATURED_ICONS[index % FEATURED_ICONS.length];
               return (
                 <Link
                   key={item.slug}
-                  href={`/couple-games/${item.slug}`}
-                  className={`${styles.featureCard} ${styles[`featureCard${index + 1}`]}`}
+                  href={localizeHref(`/couple-games/${item.slug}`)}
+                  className={`${styles.featureCard} ${styles[`featureCard${(index % 3) + 1}`]}`}
                 >
                   <span className={styles.featureIcon} aria-hidden="true">
                     <Icon size={21} />
@@ -275,37 +200,37 @@ export function CoupleGamesClient() {
         >
           <div className={styles.libraryHeading}>
             <div>
-              <p className={styles.sectionKicker}>THE FULL DECK</p>
-              <h2 id="game-library-title">Find your kind of fun</h2>
-              <p>From quick laughs to questions that stay with you.</p>
+              <p className={styles.sectionKicker}>{cg.fullDeckKicker}</p>
+              <h2 id="game-library-title">{cg.fullDeckTitle}</h2>
+              <p>{cg.fullDeckDesc}</p>
             </div>
             <span className={styles.libraryCount}>
-              {coupleGames.length} games <span aria-hidden="true">/</span>{" "}
-              {totalQuestions.toLocaleString()} questions
+              {coupleGames.length} {cg.gamesCountLabel} <span aria-hidden="true">/</span>{" "}
+              {totalQuestions.toLocaleString()} {cg.questionsCountLabel}
             </span>
           </div>
 
           <div className={styles.catalogControls}>
             <label className={styles.searchField}>
               <Search size={18} className={styles.searchIcon} aria-hidden="true" />
-              <span className={styles.srOnly}>Search couple games</span>
+              <span className={styles.srOnly}>{cg.searchAria}</span>
               <input
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder={`Search ${coupleGames.length} games`}
+                placeholder={cg.searchPlaceholder}
                 className={styles.searchInput}
               />
             </label>
 
-            <div className={styles.filterList} aria-label="Filter games by category">
+            <div className={styles.filterList} aria-label={cg.fullDeckTitle}>
               <button
                 type="button"
                 onClick={() => setActiveCategory("all")}
                 aria-pressed={activeCategory === "all"}
                 className={`${styles.filterButton} ${activeCategory === "all" ? styles.filterActive : ""}`}
               >
-                All <span>{coupleGames.length}</span>
+                {cg.filterAll} <span>{coupleGames.length}</span>
               </button>
               <button
                 type="button"
@@ -314,9 +239,9 @@ export function CoupleGamesClient() {
                 className={`${styles.filterButton} ${activeCategory === "favs" ? styles.filterActive : ""}`}
               >
                 <Heart size={14} aria-hidden="true" />
-                Saved <span>{favSlugs.length}</span>
+                {cg.filterSaved} <span>{favSlugs.length}</span>
               </button>
-              {(Object.keys(gameCategoryLabels) as GameCategory[]).map((category) => (
+              {categoryKeys.map((category) => (
                 <button
                   key={category}
                   type="button"
@@ -324,7 +249,7 @@ export function CoupleGamesClient() {
                   aria-pressed={activeCategory === category}
                   className={`${styles.filterButton} ${activeCategory === category ? styles.filterActive : ""}`}
                 >
-                  {gameCategoryLabels[category]}
+                  {cg.categories[category]}
                 </button>
               ))}
             </div>
@@ -332,8 +257,10 @@ export function CoupleGamesClient() {
 
           <p className={styles.resultsCount} aria-live="polite">
             {filteredGames.length === coupleGames.length
-              ? "Showing all games"
-              : `${filteredGames.length} ${filteredGames.length === 1 ? "game" : "games"} found`}
+              ? cg.showingAll
+              : `${filteredGames.length} ${
+                  filteredGames.length === 1 ? cg.gameFoundSingular : cg.gamesFoundPlural
+                }`}
           </p>
 
           {filteredGames.length === 0 ? (
@@ -341,8 +268,8 @@ export function CoupleGamesClient() {
               <span className={styles.emptyIcon} aria-hidden="true">
                 <Search size={22} />
               </span>
-              <h3>No games found</h3>
-              <p>Try another search or choose a different category.</p>
+              <h3>{cg.noGamesTitle}</h3>
+              <p>{cg.noGamesDesc}</p>
               <button
                 type="button"
                 className={styles.clearFilters}
@@ -351,7 +278,7 @@ export function CoupleGamesClient() {
                   setActiveCategory("all");
                 }}
               >
-                Show all games
+                {cg.showAllGames}
               </button>
             </div>
           ) : (
@@ -362,7 +289,7 @@ export function CoupleGamesClient() {
                 return (
                   <Link
                     key={game.slug}
-                    href={`/couple-games/${game.slug}`}
+                    href={localizeHref(`/couple-games/${game.slug}`)}
                     className={styles.gameCard}
                     style={{ borderTopColor: colors.accent }}
                   >
@@ -375,7 +302,7 @@ export function CoupleGamesClient() {
                         className={styles.questionCount}
                         style={{ backgroundColor: colors.pill, color: colors.text }}
                       >
-                        {game.questionCount} questions
+                        {game.questionCount} {cg.questionsUnit}
                       </span>
                     </div>
                     <h3 className={styles.gameTitle}>{game.title}</h3>
@@ -383,7 +310,7 @@ export function CoupleGamesClient() {
                     <div className={styles.gameCardFooter}>
                       <span>{game.estimatedTime}</span>
                       <span className={styles.playLink}>
-                        Play now <ArrowRight size={15} aria-hidden="true" />
+                        {cg.playNow} <ArrowRight size={15} aria-hidden="true" />
                       </span>
                     </div>
                   </Link>
@@ -396,33 +323,34 @@ export function CoupleGamesClient() {
         <section className={styles.moreSection} aria-labelledby="more-tools-title">
           <div className={styles.moreHeading}>
             <div>
-              <p className={styles.sectionKicker}>WHILE YOU&apos;RE HERE</p>
-              <h2 id="more-tools-title">More ways to spark a connection</h2>
-              <p>Playful tools for your chats, crushes, and glow-up plans.</p>
+              <p className={styles.sectionKicker}>{cg.whileHereKicker}</p>
+              <h2 id="more-tools-title">{cg.moreTitle}</h2>
+              <p>{cg.moreDesc}</p>
             </div>
-            <span className={styles.moreCount}>{MORE_DATING_TOOLS.length} tools</span>
+            <span className={styles.moreCount}>{cg.toolsCount}</span>
           </div>
           <div className={styles.moreGrid}>
-            {MORE_DATING_TOOLS.map((tool) => {
-              const Icon = tool.icon;
+            {cg.moreTools.map((tool, index) => {
+              const visual = TOOL_VISUALS[index % TOOL_VISUALS.length];
+              const Icon = visual.icon;
               return (
                 <Link
                   key={tool.href}
-                  href={tool.href}
-                  className={`${styles.toolCard} ${tool.featured ? styles.toolCardFeatured : ""}`}
+                  href={localizeHref(tool.href)}
+                  className={`${styles.toolCard} ${visual.featured ? styles.toolCardFeatured : ""}`}
                   style={
-                    tool.featured
-                      ? { borderLeft: `3px solid ${tool.accent}` }
+                    visual.featured
+                      ? { borderLeft: `3px solid ${visual.accent}` }
                       : undefined
                   }
                 >
-                  <Icon size={18} strokeWidth={1.75} className="shrink-0" style={{ color: tool.iconColor }} aria-hidden="true" />
+                  <Icon size={18} strokeWidth={1.75} className="shrink-0" style={{ color: visual.iconColor }} aria-hidden="true" />
                   <span className={styles.toolCopy}>
                     <span className={styles.toolTitle}>{tool.label}</span>
                     <span className={styles.toolDescription}>{tool.desc}</span>
                   </span>
                   <span className={styles.toolAction}>
-                    Explore <ArrowRight size={15} aria-hidden="true" />
+                    {messages.common.explore} <ArrowRight size={15} aria-hidden="true" />
                   </span>
                 </Link>
               );
@@ -435,18 +363,18 @@ export function CoupleGamesClient() {
         <div className={styles.footerInner}>
           <p className={styles.footerEyebrow}>
             <MessageCircle size={15} aria-hidden="true" />
-            More good conversations start here
+            {cg.footerEyebrow}
           </p>
-          <h2>Need a little help with your next message?</h2>
+          <h2>{cg.footerTitle}</h2>
           <p className={styles.footerDescription}>
-            Get a second opinion on your chat or find the right words for your next move.
+            {cg.footerDesc}
           </p>
           <div className={styles.footerActions}>
-            <Link href="/upload-screenshot" className={styles.footerPrimary}>
-              Try AI Wingman <ArrowRight size={16} aria-hidden="true" />
+            <Link href={localizeHref("/upload-screenshot")} className={styles.footerPrimary}>
+              {cg.footerPrimary} <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link href="/pickup-line" className={styles.footerSecondary}>
-              Make a pickup line
+            <Link href={localizeHref("/lovetest")} className={styles.footerSecondary}>
+              {cg.footerSecondary}
             </Link>
           </div>
         </div>

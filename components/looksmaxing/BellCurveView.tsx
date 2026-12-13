@@ -7,6 +7,9 @@ interface BellCurveViewProps {
   className?: string;
   tone?: "light" | "dark";
   variant?: "default" | "violet";
+  youreHereLabel?: string;
+  betterThanLabel?: string;
+  ariaLabel?: string;
 }
 
 function buildGaussianPoints(width: number, topPad: number, curveHeight: number, steps = 120) {
@@ -34,6 +37,9 @@ export function BellCurveView({
   className,
   tone = "light",
   variant = "default",
+  youreHereLabel = "You're here",
+  betterThanLabel,
+  ariaLabel,
 }: BellCurveViewProps) {
   const uid = useId().replace(/:/g, "");
   const std = 15;
@@ -56,6 +62,7 @@ export function BellCurveView({
     const markerX = Math.max(24, Math.min(w - 24, (percent / 100) * w));
     const curveYAtMarker = topPad + curveHeight * (1 - Math.exp(-0.5 * clippedZ * clippedZ));
     const betterThan = percentile ?? Math.min(98, Math.max(12, Math.round(percent)));
+    const resolvedBetterThan = betterThanLabel ?? `Better than ${betterThan}% of people`;
 
     return (
       <div className={cn("flex w-full flex-col items-center", className)}>
@@ -64,7 +71,7 @@ export function BellCurveView({
             viewBox={`0 0 ${w} 150`}
             className="h-auto w-full overflow-visible"
             role="img"
-            aria-label={`Score ${score}, better than ${betterThan}% of people`}
+            aria-label={ariaLabel ?? resolvedBetterThan}
           >
             <defs>
               <linearGradient id={`violetFill-${uid}`} x1="0" y1="0" x2="1" y2="0">
@@ -107,14 +114,14 @@ export function BellCurveView({
                 fontWeight="600"
                 style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif" }}
               >
-                You&apos;re here
+                {youreHereLabel}
               </text>
             </g>
           </svg>
         </div>
 
         <p className="mt-2 text-center text-xs text-zinc-400">
-          Your overall is better than {betterThan}% of people
+          {resolvedBetterThan}
         </p>
       </div>
     );

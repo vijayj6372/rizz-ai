@@ -3,6 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 import { playClickSound } from "@/lib/sound";
 
 interface BackIconButtonProps {
@@ -21,6 +22,7 @@ export function BackIconButton({
   className = "",
 }: BackIconButtonProps) {
   const router = useRouter();
+  const { messages, localizeHref } = useLanguage();
   const isDark = variant === "dark";
 
   const handleBack = () => {
@@ -35,7 +37,7 @@ export function BackIconButton({
     if ((historyState?.__NA || sameOriginReferrer) && window.history.length > 1) {
       router.back();
     } else {
-      router.push(fallbackHref);
+      router.push(localizeHref(fallbackHref));
     }
   };
 
@@ -49,7 +51,7 @@ export function BackIconButton({
           ? "bg-white/5 border-white/15 hover:bg-[rgba(248,107,109,0.14)] hover:border-[rgba(248,107,109,0.5)]"
           : "bg-white/90 border-[#D5DFF8] hover:bg-white hover:border-[rgb(248,107,109)] hover:shadow"
       } ${className}`}
-      aria-label="Go back"
+      aria-label={messages.common.goBack}
     >
       <ChevronLeft size={22} strokeWidth={2.5} aria-hidden="true" />
     </button>

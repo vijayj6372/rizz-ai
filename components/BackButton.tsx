@@ -4,6 +4,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { AppColors } from "@/constants/theme";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface BackButtonProps {
   label?: string;
@@ -14,10 +15,11 @@ interface BackButtonProps {
 
 export function BackButton({ label, href, darkMode = false }: BackButtonProps) {
   const router = useRouter();
+  const { messages, localizeHref } = useLanguage();
 
   const handleClick = () => {
     if (href) {
-      router.push(href);
+      router.push(localizeHref(href));
     } else {
       router.back();
     }
@@ -27,7 +29,7 @@ export function BackButton({ label, href, darkMode = false }: BackButtonProps) {
     return (
       <button
         onClick={handleClick}
-        aria-label={label ?? "Go back"}
+        aria-label={label ?? messages.common.goBack}
         style={{
           width: 46,
           height: 46,
@@ -52,7 +54,7 @@ export function BackButton({ label, href, darkMode = false }: BackButtonProps) {
   return (
     <button
       onClick={handleClick}
-      aria-label={label ?? "Go back"}
+      aria-label={label ?? messages.common.goBack}
       style={{
         width: 46,
         height: 46,

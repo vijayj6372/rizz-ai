@@ -40,14 +40,25 @@ import {
 import { PageLayout } from "@/components/PageLayout";
 import { CopiedToast } from "@/components/CopiedToast";
 import { HeaderTitle } from "@/components/HeaderTitle";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatMessage } from "@/lib/i18n";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import {
   calculateLoveLife,
+  getLocalizedFeatureModes,
   LoveLifeResult,
-  FEATURE_MODES,
   FeatureMode,
   RadarPoint,
 } from "@/data/loveLifeData";
+
+const MODE_ICONS: Partial<Record<FeatureMode, typeof Flame>> = {
+  "rate-couple": Heart,
+  "rate-crush": Flame,
+  "rate-bf": User,
+  "rate-gf": Heart,
+  "roast-ex": AlertTriangle,
+  "rate-ex": ShieldCheck,
+};
 
 const PRESET_COUPLES = [
   { n1: "Alex Jean", n2: "Emma Dubois" },
@@ -101,7 +112,7 @@ const QUIZ_QUESTIONS = [
 ];
 
 // Helper pure SVG Radar Chart Component
-function SvgRadarChart({ data }: { data: RadarPoint[] }) {
+function SvgRadarChart({ data, ariaLabel }: { data: RadarPoint[]; ariaLabel: string }) {
   const size = 260;
   const center = size / 2;
   const radius = 85;
@@ -130,7 +141,7 @@ function SvgRadarChart({ data }: { data: RadarPoint[] }) {
         viewBox={`0 0 ${size} ${size}`}
         style={{ width: "100%", maxWidth: size, height: "auto" }}
         role="img"
-        aria-label="Compatibility radar chart"
+        aria-label={ariaLabel}
       >
         {/* Background Grid Concentric Polygons */}
         {bgGridLevels.map((lvl) => {
@@ -222,10 +233,16 @@ function SvgRadarChart({ data }: { data: RadarPoint[] }) {
 }
 
 export default function FireFunPage() {
+  const { language, messages } = useLanguage();
+  const ff = messages.fireFun;
+  const ll = messages.loveLife;
+  const c = messages.common;
+  const featureModes = getLocalizedFeatureModes(language);
+
   // Current Selected Feature Mode
   const [selectedMode, setSelectedMode] = useState<FeatureMode>("rate-couple");
   const currentModeConfig =
-    FEATURE_MODES.find((m) => m.id === selectedMode) || FEATURE_MODES[3];
+    featureModes.find((m) => m.id === selectedMode) || featureModes[3] || featureModes[0];
 
   // Inputs - Empty by default with clear hint placeholders
   const [name1, setName1] = useState("");
@@ -248,27 +265,18 @@ export default function FireFunPage() {
   const [displayScore, setDisplayScore] = useState(0);
 
   // Dynamic Label Helpers
-  const p2PhotoLabel =
+  const p2Key =
     selectedMode === "rate-crush"
-      ? "Upload crush photo"
+      ? "crush"
       : selectedMode === "rate-bf"
-      ? "Upload boyfriend photo"
+      ? "bf"
       : selectedMode === "rate-gf"
-      ? "Upload girlfriend photo"
+      ? "gf"
       : selectedMode.includes("ex")
-      ? "Upload ex photo"
-      : "Upload partner photo";
-
-  const p2NamePlaceholder =
-    selectedMode === "rate-crush"
-      ? "Enter your crush's name"
-      : selectedMode === "rate-bf"
-      ? "Enter your boyfriend's name"
-      : selectedMode === "rate-gf"
-      ? "Enter your girlfriend's name"
-      : selectedMode.includes("ex")
-      ? "Enter your ex's name"
-      : "Enter your partner's name";
+      ? "ex"
+      : "partner";
+  const p2PhotoLabel = ff.uploadPhotoLabels[p2Key];
+  const p2NamePlaceholder = ff.namePlaceholders[p2Key];
 
   // Results Dashboard Active Tab
   const [activeSuperTab, setActiveSuperTab] = useState<
@@ -282,8 +290,25 @@ export default function FireFunPage() {
   );
   const [historyOpen, setHistoryOpen] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
-  const [toastMsg, setToastMsg] = useState("Copied to clipboard!");
   const [shareOpen, setShareOpen] = useState(false);
+
+  // Live re-localize current result when language changes
+  React.useEffect(() => {
+    if (result) {
+      setResult(
+        calculateLoveLife(
+          result.name1,
+          result.name2,
+          result.featureMode,
+          photo1,
+          photo2,
+          Object.keys(quizAnswers).length > 0 ? quizAnswers : undefined,
+          language
+        )
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language]);
 
   // Score Count Up Animation
   const animateScore = (target: number) => {
@@ -320,19 +345,9 @@ export default function FireFunPage() {
   // Calculate Action
   const handleCalculate = useCallback(
     (customAnswers?: Record<string, string>) => {
-      const calcName1 = name1.trim() || "You";
-      const defaultP2 =
-        selectedMode === "rate-crush"
-          ? "Crush"
-          : selectedMode === "rate-bf"
-          ? "Boyfriend"
-          : selectedMode === "rate-gf"
-          ? "Girlfriend"
-          : selectedMode.includes("ex")
-          ? "Ex"
-          : "Partner";
+      const calcName1 = name1.trim() || ll.partner1Fallback;
       const calcName2 = currentModeConfig.showPerson2
-        ? name2.trim() || defaultP2
+        ? name2.trim() || ll.partner2Fallback
         : "";
 
       setIsCalculating(true);
@@ -344,7 +359,8 @@ export default function FireFunPage() {
           selectedMode,
           photo1,
           photo2,
-          Object.keys(answers).length > 0 ? answers : undefined
+          Object.keys(answers).length > 0 ? answers : undefined,
+          language
         );
 
         setResult(res);
@@ -372,29 +388,30 @@ export default function FireFunPage() {
         });
       }, 700);
     },
-    [name1, name2, selectedMode, photo1, photo2, quizAnswers, currentModeConfig, setHistory]
+    [name1, name2, selectedMode, photo1, photo2, quizAnswers, currentModeConfig, ll.partner1Fallback, ll.partner2Fallback, language, setHistory]
   );
 
   // Copy Action
   const handleCopySummary = () => {
     if (!result) return;
-    const summaryText = `FireFun AI Result\nMode: ${currentModeConfig.title}\n${result.name1} & ${result.name2 || "Partner"}\nMatch Score: ${result.score}%\n\nMarriage Compatibility: ${result.marriage.compatibility}%\nWho Falls First: ${result.whoFallsFirst.verdict}\nWho Loves More: ${result.whoLovesMore.verdict}\nSoulmate Probability: ${result.soulmates.soulmateProbability}%\n\nCalculated on FireFun AI!`;
+    const summaryText = `${ff.headerTitle}\n${currentModeConfig.title}\n${result.name1} & ${result.name2 || ll.partner2Fallback}\n${ff.matchIndex}: ${result.score}%\n\n${ff.marriageComp}: ${result.marriage.compatibility}%\n${ff.whoFallsFirstTitle}: ${result.whoFallsFirst.verdict}\n${ff.whoLovesMoreTitle}: ${result.whoLovesMore.verdict}\n${ff.soulmatesTitle}: ${result.soulmates.soulmateProbability}%`;
     navigator.clipboard.writeText(summaryText);
-    setToastMsg("Result copied to clipboard!");
     setToastVisible(true);
   };
+
+  const ActiveModeIcon = MODE_ICONS[currentModeConfig.id] ?? Flame;
 
   return (
     <PageLayout
       showBack={true}
       backHref="/"
       variant="dark"
-      header={<HeaderTitle title="RateMyLove" />}
+      header={<HeaderTitle title={ff.headerTitle} />}
       rightAction={
         <button
           onClick={() => setHistoryOpen(true)}
           className="relative p-2 text-white/80 hover:text-white transition-colors bg-white/10 hover:bg-white/20 rounded-full"
-          title="Analysis History"
+          title={ff.previousAnalyses}
         >
           <Clock size={20} />
           {history.length > 0 && (
@@ -407,7 +424,7 @@ export default function FireFunPage() {
     >
       <CopiedToast
         visible={toastVisible}
-        message={toastMsg}
+        message={ff.reportCopiedToast}
         onHide={() => setToastVisible(false)}
       />
 
@@ -425,21 +442,22 @@ export default function FireFunPage() {
               letterSpacing: 0.3,
             }}
           >
-            FireFun — Fun Dating Questions &amp; Games
+            {ff.heading}
           </h1>
           <p className="text-xs md:text-sm text-slate-300 max-w-md mx-auto mt-2">
-            Discover marriage odds, who falls first, who loves more, soulmate probability & savage ex audits!
+            {ff.tagline}
           </p>
         </div>
 
         {/* FEATURE MODES SELECTOR GRID */}
         <div className="space-y-3">
           <label className="text-xs font-bold uppercase tracking-wider text-rose-300/80 flex items-center gap-1.5">
-            <Compass size={14} /> Select Feature Mode
+            <Compass size={14} /> {ff.selectFeatureMode}
           </label>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
-            {FEATURE_MODES.map((mode) => {
+            {featureModes.map((mode) => {
               const isSelected = selectedMode === mode.id;
+              const ModeIcon = MODE_ICONS[mode.id] ?? Flame;
               return (
                 <button
                   key={mode.id}
@@ -454,7 +472,7 @@ export default function FireFunPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-2xl">{mode.icon}</span>
+                    <ModeIcon size={20} className="text-rose-400 shrink-0" aria-hidden="true" />
                     {isSelected && (
                       <span className="bg-rose-500 text-white p-0.5 rounded-full">
                         <Check size={12} strokeWidth={3} />
@@ -480,7 +498,7 @@ export default function FireFunPage() {
           {/* Active Mode Banner */}
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div className="flex items-center gap-2">
-              <span className="text-xl">{currentModeConfig.icon}</span>
+              <ActiveModeIcon size={20} className="text-rose-400 shrink-0" aria-hidden="true" />
               <div>
                 <h2 className="text-sm md:text-base font-bold text-white">
                   {currentModeConfig.title}
@@ -528,7 +546,7 @@ export default function FireFunPage() {
                   className="text-[11px] font-semibold text-rose-300 hover:text-white flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 px-2.5 py-1 rounded-lg transition-all"
                 >
                   <Camera size={13} />
-                  <span>Upload your photo</span>
+                  <span>{ff.uploadYourPhoto}</span>
                 </button>
               </div>
               <div className="flex items-center gap-2.5">
@@ -536,11 +554,11 @@ export default function FireFunPage() {
                   type="button"
                   onClick={() => fileInputRef1.current?.click()}
                   className="group relative w-11 h-11 rounded-xl overflow-hidden border-2 border-dashed border-rose-400/40 hover:border-rose-400 bg-slate-800/80 flex items-center justify-center flex-shrink-0 transition-all"
-                  title="Upload your photo"
+                  title={ff.uploadYourPhoto}
                 >
                   {photo1 ? (
                     <>
-                      <img src={photo1} alt="Your photo" className="w-full h-full object-cover" />
+                      <img src={photo1} alt={ff.uploadYourPhoto} className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                         <X size={14} className="text-white" />
                       </div>
@@ -553,7 +571,7 @@ export default function FireFunPage() {
                   type="text"
                   value={name1}
                   onChange={(e) => setName1(e.target.value)}
-                  placeholder="Enter your name"
+                  placeholder={ll.enterYourName}
                   className="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-400/70 focus:outline-none focus:border-rose-400 focus:ring-1 focus:ring-rose-400/40 transition-all"
                 />
               </div>
@@ -585,7 +603,7 @@ export default function FireFunPage() {
                   >
                     {photo2 ? (
                       <>
-                        <img src={photo2} alt="Partner photo" className="w-full h-full object-cover" />
+                        <img src={photo2} alt={p2PhotoLabel} className="w-full h-full object-cover" />
                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                           <X size={14} className="text-white" />
                         </div>
@@ -608,7 +626,7 @@ export default function FireFunPage() {
 
           {/* Quick Preset Couples */}
           <div className="pt-1">
-            <span className="text-[11px] font-semibold text-slate-400">Quick Try Presets:</span>
+            <span className="text-[11px] font-semibold text-slate-400">{ff.quickTryPresets}</span>
             <div className="flex flex-wrap gap-1.5 mt-1.5">
               {PRESET_COUPLES.map((c, i) => (
                 <button
@@ -635,7 +653,12 @@ export default function FireFunPage() {
               className="md:col-span-1 bg-white/10 hover:bg-white/15 border border-white/20 text-white py-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
             >
               <HelpCircle size={16} className="text-amber-300" />
-              {Object.keys(quizAnswers).length > 0 ? "Quiz Answered (4/4)" : "Take Love Quiz"}
+              {Object.keys(quizAnswers).length > 0
+                ? formatMessage(ff.quizAnswered, {
+                    answered: Object.keys(quizAnswers).length,
+                    total: ff.quizQuestions.length,
+                  })
+                : ff.takeLoveQuiz}
             </button>
 
             <button
@@ -646,12 +669,12 @@ export default function FireFunPage() {
               {isCalculating ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Analyzing FireFun AI Chemistry...
+                  {ff.calculatingBtn}
                 </>
               ) : (
                 <>
                   <Flame size={18} strokeWidth={1.75} className="shrink-0" />
-                  Calculate FireFun AI Score
+                  {ff.calculateBtn}
                 </>
               )}
             </button>
@@ -668,7 +691,7 @@ export default function FireFunPage() {
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-sm font-semibold text-rose-200">
                 <span>{result.name1}</span>
                 <Heart size={14} className="text-rose-500 fill-rose-500 animate-pulse" />
-                <span>{result.name2 || "Partner"}</span>
+                <span>{result.name2 || ll.partner2Fallback}</span>
               </div>
 
               {/* Circular Animated Score Ring */}
@@ -708,7 +731,7 @@ export default function FireFunPage() {
                     {displayScore}%
                   </span>
                   <span className="text-[10px] uppercase font-bold text-rose-300/80 tracking-widest mt-0.5">
-                    Match Index
+                    {ff.matchIndex}
                   </span>
                 </div>
               </div>
@@ -723,13 +746,13 @@ export default function FireFunPage() {
                   onClick={handleCopySummary}
                   className="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors"
                 >
-                  <Copy size={14} /> Copy Report
+                  <Copy size={14} /> {ff.copyReport}
                 </button>
                 <button
                   onClick={() => setShareOpen(true)}
                   className="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5 border border-rose-500/30 transition-colors"
                 >
-                  <Share2 size={14} /> Share Card
+                  <Share2 size={14} /> {ff.shareCard}
                 </button>
               </div>
             </div>
@@ -738,7 +761,7 @@ export default function FireFunPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-rose-300/80 flex items-center gap-1.5">
-                  <Trophy size={14} /> Super Features & Metrics
+                  <Trophy size={14} /> {ff.superFeaturesHeading}
                 </span>
               </div>
 
@@ -751,7 +774,7 @@ export default function FireFunPage() {
                       : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                   }`}
                 >
-                  <Heart size={13} aria-hidden="true" /> Marriage
+                  <Heart size={13} aria-hidden="true" /> {ff.tabs.marriage}
                 </button>
                 <button
                   onClick={() => setActiveSuperTab("fallsFirst")}
@@ -761,7 +784,7 @@ export default function FireFunPage() {
                       : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                   }`}
                 >
-                  <Smile size={13} aria-hidden="true" /> Who Falls First?
+                  <Smile size={13} aria-hidden="true" /> {ff.tabs.fallsFirst}
                 </button>
                 <button
                   onClick={() => setActiveSuperTab("lovesMore")}
@@ -771,7 +794,7 @@ export default function FireFunPage() {
                       : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                   }`}
                 >
-                  <Award size={13} aria-hidden="true" /> Who Loves More?
+                  <Award size={13} aria-hidden="true" /> {ff.tabs.lovesMore}
                 </button>
                 <button
                   onClick={() => setActiveSuperTab("soulmates")}
@@ -781,7 +804,7 @@ export default function FireFunPage() {
                       : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                   }`}
                 >
-                  <Compass size={13} aria-hidden="true" /> Soulmates
+                  <Compass size={13} aria-hidden="true" /> {ff.tabs.soulmates}
                 </button>
                 {(selectedMode === "roast-ex" || selectedMode === "rate-ex") && (
                   <button
@@ -792,7 +815,7 @@ export default function FireFunPage() {
                         : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                     }`}
                   >
-                    <Flame size={13} aria-hidden="true" /> Ex Audit
+                    <Flame size={13} aria-hidden="true" /> {ff.tabs.roastEx}
                   </button>
                 )}
                 <button
@@ -803,7 +826,7 @@ export default function FireFunPage() {
                       : "bg-slate-900/60 text-slate-300 border border-white/10 hover:bg-slate-800"
                   }`}
                 >
-                  <Star size={13} aria-hidden="true" /> Bonus Cards
+                  <Star size={13} aria-hidden="true" /> {ff.tabs.bonus}
                 </button>
               </div>
 
@@ -816,8 +839,8 @@ export default function FireFunPage() {
                       <div className="flex items-center gap-2.5">
                         <Heart size={20} className="text-rose-400 shrink-0" aria-hidden="true" />
                         <div>
-                          <h3 className="text-sm font-bold text-white">Marriage Compatibility</h3>
-                          <p className="text-xs text-rose-300">Long-term Vows &amp; Family Alignment</p>
+                          <h3 className="text-sm font-bold text-white">{ff.marriageComp}</h3>
+                          <p className="text-xs text-rose-300">{ff.marriageCompSub}</p>
                         </div>
                       </div>
                       <span className="text-lg font-extrabold text-emerald-400 tabular-nums">
@@ -829,7 +852,7 @@ export default function FireFunPage() {
                     <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-rose-200">
                         <Calendar size={14} className="text-rose-400" />
-                        Wedding &amp; Family Forecast:
+                        {ff.weddingFamilyForecast}:
                       </div>
                       <p className="text-xs text-slate-200 leading-relaxed">
                         {result.marriageText}
@@ -844,7 +867,7 @@ export default function FireFunPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span className="inline-flex items-center gap-1.5"><Heart size={12} className="text-rose-400" aria-hidden="true" /> Marriage Success Score</span>
+                          <span className="inline-flex items-center gap-1.5"><Heart size={12} className="text-rose-400" aria-hidden="true" /> {ff.marriageSuccess}</span>
                           <span className="font-bold text-white">{result.marriage.successScore}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -854,7 +877,7 @@ export default function FireFunPage() {
 
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span className="inline-flex items-center gap-1.5"><Users size={12} className="text-pink-400" aria-hidden="true" /> Family Compatibility</span>
+                          <span className="inline-flex items-center gap-1.5"><Users size={12} className="text-pink-400" aria-hidden="true" /> {ff.familyComp}</span>
                           <span className="font-bold text-white">{result.marriage.familyCompatibility}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -864,7 +887,7 @@ export default function FireFunPage() {
 
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span className="inline-flex items-center gap-1.5"><Target size={12} className="text-indigo-400" aria-hidden="true" /> Life Goals Alignment</span>
+                          <span className="inline-flex items-center gap-1.5"><Target size={12} className="text-indigo-400" aria-hidden="true" /> {ff.lifeGoals}</span>
                           <span className="font-bold text-white">{result.marriage.lifeGoalsAlignment}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -874,7 +897,7 @@ export default function FireFunPage() {
 
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span className="inline-flex items-center gap-1.5"><ShieldCheck size={12} className="text-emerald-400" aria-hidden="true" /> Trust Level</span>
+                          <span className="inline-flex items-center gap-1.5"><ShieldCheck size={12} className="text-emerald-400" aria-hidden="true" /> {ff.trustLevel}</span>
                           <span className="font-bold text-white">{result.marriage.trustLevel}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -892,8 +915,8 @@ export default function FireFunPage() {
                       <div className="flex items-center gap-2.5">
                         <Smile size={20} className="text-pink-400 shrink-0" aria-hidden="true" />
                         <div>
-                          <h3 className="text-sm font-bold text-white">Who Falls First?</h3>
-                          <p className="text-xs text-rose-300">Emotional Attachment &amp; Crush Intensity</p>
+                          <h3 className="text-sm font-bold text-white">{ff.whoFallsFirstTitle}</h3>
+                          <p className="text-xs text-rose-300">{ff.whoFallsFirstSub}</p>
                         </div>
                       </div>
                       <span className="text-lg font-extrabold text-pink-400">
@@ -911,27 +934,27 @@ export default function FireFunPage() {
 
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
                       <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Crush Intensity</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.crushIntensity}</span>
                         <div className="text-base font-bold text-pink-300 mt-0.5">{result.whoFallsFirst.crushIntensity}%</div>
                       </div>
                       <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Thinking About You</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.thinkingAboutYou}</span>
                         <div className="text-base font-bold text-rose-300 mt-0.5">{result.whoFallsFirst.thinkingAboutYou}%</div>
                       </div>
                       <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Initiates Contact</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.initiatesContact}</span>
                         <div className="text-base font-bold text-indigo-300 mt-0.5">{result.whoFallsFirst.initiatesContactScore}%</div>
                       </div>
                       <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Obsession Meter</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.obsessionMeter}</span>
                         <div className="text-base font-bold text-purple-300 mt-0.5">{result.whoFallsFirst.obsessionMeter}%</div>
                       </div>
                       <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Attachment Speed</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.attachmentSpeed}</span>
                         <div className="text-base font-bold text-emerald-300 mt-0.5">{result.whoFallsFirst.attachmentSpeed}%</div>
                       </div>
                       <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Interest Level</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.interestLevel}</span>
                         <div className="text-base font-bold text-amber-300 mt-0.5">{result.whoFallsFirst.interestLevel}%</div>
                       </div>
                     </div>
@@ -945,8 +968,8 @@ export default function FireFunPage() {
                       <div className="flex items-center gap-2.5">
                         <Award size={20} className="text-purple-400 shrink-0" aria-hidden="true" />
                         <div>
-                          <h3 className="text-sm font-bold text-white">Who Loves More?</h3>
-                          <p className="text-xs text-rose-300">Effort, Care &amp; Emotional Investment</p>
+                          <h3 className="text-sm font-bold text-white">{ff.whoLovesMoreTitle}</h3>
+                          <p className="text-xs text-rose-300">{ff.whoLovesMoreSub}</p>
                         </div>
                       </div>
                       <span className="text-lg font-extrabold text-purple-400">
@@ -964,7 +987,7 @@ export default function FireFunPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span className="inline-flex items-center gap-1.5"><Gift size={12} className="text-purple-400" aria-hidden="true" /> Effort Score</span>
+                          <span className="inline-flex items-center gap-1.5"><Gift size={12} className="text-purple-400" aria-hidden="true" /> {ff.effortScore}</span>
                           <span className="font-bold text-white">{result.whoLovesMore.effortScore}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -973,7 +996,7 @@ export default function FireFunPage() {
                       </div>
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span className="inline-flex items-center gap-1.5"><Heart size={12} className="text-rose-400" aria-hidden="true" /> Care Level</span>
+                          <span className="inline-flex items-center gap-1.5"><Heart size={12} className="text-rose-400" aria-hidden="true" /> {ff.careLevel}</span>
                           <span className="font-bold text-white">{result.whoLovesMore.careLevel}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -982,7 +1005,7 @@ export default function FireFunPage() {
                       </div>
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span className="inline-flex items-center gap-1.5"><MessageCircle size={12} className="text-pink-400" aria-hidden="true" /> Affection Score</span>
+                          <span className="inline-flex items-center gap-1.5"><MessageCircle size={12} className="text-pink-400" aria-hidden="true" /> {ff.affectionScore}</span>
                           <span className="font-bold text-white">{result.whoLovesMore.affectionScore}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -991,7 +1014,7 @@ export default function FireFunPage() {
                       </div>
                       <div className="space-y-1">
                         <div className="flex justify-between text-slate-300">
-                          <span className="inline-flex items-center gap-1.5"><Flame size={12} className="text-indigo-400" aria-hidden="true" /> Emotional Investment</span>
+                          <span className="inline-flex items-center gap-1.5"><Flame size={12} className="text-indigo-400" aria-hidden="true" /> {ff.emotionalInvestment}</span>
                           <span className="font-bold text-white">{result.whoLovesMore.emotionalInvestment}%</span>
                         </div>
                         <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -1009,8 +1032,8 @@ export default function FireFunPage() {
                       <div className="flex items-center gap-2.5">
                         <Compass size={20} className="text-indigo-400 shrink-0" aria-hidden="true" />
                         <div>
-                          <h3 className="text-sm font-bold text-white">Are We Soulmates?</h3>
-                          <p className="text-xs text-rose-300">Destiny &amp; Cosmic Personality Harmony</p>
+                          <h3 className="text-sm font-bold text-white">{ff.soulmatesTitle}</h3>
+                          <p className="text-xs text-rose-300">{ff.soulmatesSub}</p>
                         </div>
                       </div>
                       <span className="text-lg font-extrabold text-indigo-400">
@@ -1020,19 +1043,19 @@ export default function FireFunPage() {
 
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
                       <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Soul Connection</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.soulConnection}</span>
                         <div className="text-base font-bold text-indigo-300 mt-0.5">{result.soulmates.soulConnection}%</div>
                       </div>
                       <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Personality Harmony</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.personalityHarmony}</span>
                         <div className="text-base font-bold text-purple-300 mt-0.5">{result.soulmates.personalityHarmony}%</div>
                       </div>
                       <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Heart Sync Score</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.heartSync}</span>
                         <div className="text-base font-bold text-pink-300 mt-0.5">{result.soulmates.heartSyncScore}%</div>
                       </div>
                       <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Destiny Match</span>
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.destinyMatch}</span>
                         <div className="text-base font-bold text-rose-300 mt-0.5">{result.soulmates.destinyMatch}%</div>
                       </div>
                     </div>
@@ -1046,8 +1069,8 @@ export default function FireFunPage() {
                       <div className="flex items-center gap-2.5">
                         <Flame size={20} className="text-orange-400 shrink-0" aria-hidden="true" />
                         <div>
-                          <h3 className="text-sm font-bold text-white">Savage Ex Audit</h3>
-                          <p className="text-xs text-rose-300">Toxicity, Clown Meter &amp; Text Verdict</p>
+                          <h3 className="text-sm font-bold text-white">{ff.exAuditTitle}</h3>
+                          <p className="text-xs text-rose-300">{ff.exAuditSub}</p>
                         </div>
                       </div>
                       {result.rateEx && (
@@ -1060,7 +1083,7 @@ export default function FireFunPage() {
                     {result.roastEx && (
                       <div className="bg-orange-500/15 border border-orange-500/30 rounded-2xl p-3.5 space-y-1">
                         <span className="text-[10px] font-bold uppercase text-orange-300 tracking-wider inline-flex items-center gap-1">
-                          <Flame size={11} aria-hidden="true" /> AI Savage Roast Verdict:
+                          <Flame size={11} aria-hidden="true" /> {ff.savageRoastVerdict}:
                         </span>
                         <p className="text-xs font-medium text-orange-100 italic leading-relaxed">
                           &ldquo;{result.roastEx.aiRoastText}&rdquo;
@@ -1071,19 +1094,19 @@ export default function FireFunPage() {
                     {result.roastEx && (
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
                         <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                          <span className="text-[10px] text-slate-400 uppercase font-semibold">Savage Level</span>
+                          <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.savageLevel}</span>
                           <div className="text-base font-bold text-orange-400 mt-0.5">{result.roastEx.savageLevel}%</div>
                         </div>
                         <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                          <span className="text-[10px] text-slate-400 uppercase font-semibold">Toxicity Meter</span>
+                          <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.toxicityMeter}</span>
                           <div className="text-base font-bold text-red-400 mt-0.5">{result.roastEx.toxicity}%</div>
                         </div>
                         <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                          <span className="text-[10px] text-slate-400 uppercase font-semibold">Clown Meter</span>
+                          <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.clownMeter}</span>
                           <div className="text-base font-bold text-amber-300 mt-0.5">{result.roastEx.clownMeter}%</div>
                         </div>
                         <div className="bg-white/5 p-3 rounded-2xl border border-white/10 text-center">
-                          <span className="text-[10px] text-slate-400 uppercase font-semibold">Walking Red Flag</span>
+                          <span className="text-[10px] text-slate-400 uppercase font-semibold">{ff.walkingRedFlag}</span>
                           <div className="text-base font-bold text-rose-400 mt-0.5">{result.roastEx.walkingRedFlag}%</div>
                         </div>
                       </div>
@@ -1098,35 +1121,35 @@ export default function FireFunPage() {
                       <div className="flex items-center gap-2.5">
                         <Star size={20} className="text-emerald-400 shrink-0" aria-hidden="true" />
                         <div>
-                          <h3 className="text-sm font-bold text-white">Bonus Fun Metrics</h3>
-                          <p className="text-xs text-rose-300">Rizz AI Colorful Trait Cards</p>
+                          <h3 className="text-sm font-bold text-white">{ff.bonusCardsTitle}</h3>
+                          <p className="text-xs text-rose-300">{ff.bonusCardsSub}</p>
                         </div>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
                       <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Star size={12} className="text-emerald-400 shrink-0" aria-hidden="true" /> Lucky Couple</div>
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Star size={12} className="text-emerald-400 shrink-0" aria-hidden="true" /> {ff.luckyCouple}</div>
                         <div className="text-lg font-bold text-emerald-400 mt-1 tabular-nums">{result.bonusMetrics.luckyCoupleScore}%</div>
                       </div>
                       <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Flame size={12} className="text-orange-400 shrink-0" aria-hidden="true" /> Chemistry Level</div>
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Flame size={12} className="text-orange-400 shrink-0" aria-hidden="true" /> {ff.chemistryLevel}</div>
                         <div className="text-lg font-bold text-orange-400 mt-1 tabular-nums">{result.bonusMetrics.chemistryLevel}%</div>
                       </div>
                       <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Smile size={12} className="text-pink-400 shrink-0" aria-hidden="true" /> Happiness</div>
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Smile size={12} className="text-pink-400 shrink-0" aria-hidden="true" /> {ff.happiness}</div>
                         <div className="text-lg font-bold text-pink-400 mt-1 tabular-nums">{result.bonusMetrics.happinessPotential}%</div>
                       </div>
                       <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Zap size={12} className="text-rose-400 shrink-0" aria-hidden="true" /> Attraction</div>
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Zap size={12} className="text-rose-400 shrink-0" aria-hidden="true" /> {ff.attraction}</div>
                         <div className="text-lg font-bold text-rose-400 mt-1 tabular-nums">{result.bonusMetrics.attractionStrength}%</div>
                       </div>
                       <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><MessageCircle size={12} className="text-cyan-400 shrink-0" aria-hidden="true" /> Conversation Vibe</div>
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><MessageCircle size={12} className="text-cyan-400 shrink-0" aria-hidden="true" /> {ff.conversationVibe}</div>
                         <div className="text-lg font-bold text-cyan-400 mt-1 tabular-nums">{result.bonusMetrics.conversationVibe}%</div>
                       </div>
                       <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
-                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Rocket size={12} className="text-zinc-200 shrink-0" aria-hidden="true" /> Future Together</div>
+                        <div className="text-xs font-semibold text-zinc-300 inline-flex items-center gap-1.5"><Rocket size={12} className="text-zinc-200 shrink-0" aria-hidden="true" /> {ff.futureTogether}</div>
                         <div className="text-lg font-bold text-zinc-100 mt-1 tabular-nums">{result.bonusMetrics.futureTogetherScore}%</div>
                       </div>
                     </div>
@@ -1139,18 +1162,18 @@ export default function FireFunPage() {
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
                 <span className="text-xs font-bold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
-                  <Zap size={14} strokeWidth={1.75} className="shrink-0" /> Relationship Synergy Radar
+                  <Zap size={14} strokeWidth={1.75} className="shrink-0" /> {ff.synergyRadar}
                 </span>
-                <span className="text-[11px] text-slate-400">6 Core Dimensions</span>
+                <span className="text-[11px] text-slate-400">{ff.sixDimensions}</span>
               </div>
-              <SvgRadarChart data={result.radarData} />
+              <SvgRadarChart data={result.radarData} ariaLabel={ff.synergyRadar} />
             </div>
 
             {/* AI SUMMARY ACCORDION */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-zinc-800">
                 <Wand2 size={18} strokeWidth={1.75} className="shrink-0 text-rose-400" />
-                <h3 className="text-sm font-bold text-white">AI Deep Insights & Advice</h3>
+                <h3 className="text-sm font-bold text-white">{ff.aiDeepInsights}</h3>
               </div>
 
               <div className="space-y-3 text-xs">
@@ -1162,7 +1185,7 @@ export default function FireFunPage() {
                   {/* Green Flags */}
                   <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-2">
                     <span className="font-bold text-emerald-300 flex items-center gap-1.5 text-xs">
-                      <CheckCircle2 size={14} strokeWidth={1.75} className="shrink-0" /> Key Green Flags
+                      <CheckCircle2 size={14} strokeWidth={1.75} className="shrink-0" /> {ff.greenFlagsTitle}
                     </span>
                     <ul className="space-y-1.5 text-slate-300">
                       {result.aiSummary.greenFlags.map((gf, i) => (
@@ -1176,7 +1199,7 @@ export default function FireFunPage() {
                   {/* Red Flags / Watchouts */}
                   <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-2">
                     <span className="font-bold text-rose-300 flex items-center gap-1.5 text-xs">
-                      <AlertTriangle size={14} strokeWidth={1.75} className="shrink-0" /> Areas to Watch
+                      <AlertTriangle size={14} strokeWidth={1.75} className="shrink-0" /> {ff.redFlagsTitle}
                     </span>
                     <ul className="space-y-1.5 text-slate-300">
                       {result.aiSummary.redFlags.map((rf, i) => (
@@ -1191,7 +1214,7 @@ export default function FireFunPage() {
                 {/* Relationship Advice & Future */}
                 <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-1">
                   <span className="font-bold text-zinc-200 text-xs inline-flex items-center gap-1.5">
-                    <Lightbulb size={13} strokeWidth={1.75} className="shrink-0 text-amber-400" aria-hidden="true" /> Relationship Advice:
+                    <Lightbulb size={13} strokeWidth={1.75} className="shrink-0 text-amber-400" aria-hidden="true" /> {ff.relationshipAdvice}:
                   </span>
                   <p className="text-zinc-300">{result.aiSummary.advice}</p>
                 </div>
@@ -1204,7 +1227,7 @@ export default function FireFunPage() {
                 onClick={() => setResult(null)}
                 className="bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3 rounded-2xl text-xs inline-flex items-center gap-2 border border-white/15 transition-all"
               >
-                <RotateCcw size={16} /> Recalculate or Try Another Mode
+                <RotateCcw size={16} /> {ff.recalculateTryAnother}
               </button>
             </div>
           </div>
@@ -1218,16 +1241,20 @@ export default function FireFunPage() {
             <button
               onClick={() => setIsQuizOpen(false)}
               className="absolute top-4 right-4 text-slate-400 hover:text-white"
+              aria-label={c.close}
             >
               <X size={20} />
             </button>
 
             <div className="space-y-1">
               <span className="text-[11px] font-bold text-rose-400 uppercase tracking-wider">
-                Question {quizStep + 1} of {QUIZ_QUESTIONS.length}
+                {formatMessage(ff.questionOf, {
+                  curr: quizStep + 1,
+                  total: ff.quizQuestions.length,
+                })}
               </span>
               <h3 className="text-base font-bold text-white">
-                {QUIZ_QUESTIONS[quizStep].question}
+                {ff.quizQuestions[quizStep].question}
               </h3>
             </div>
 
@@ -1235,21 +1262,21 @@ export default function FireFunPage() {
             <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-rose-500 transition-all duration-300"
-                style={{ width: `${((quizStep + 1) / QUIZ_QUESTIONS.length) * 100}%` }}
+                style={{ width: `${((quizStep + 1) / ff.quizQuestions.length) * 100}%` }}
               />
             </div>
 
             <div className="space-y-2">
-              {QUIZ_QUESTIONS[quizStep].options.map((opt, i) => (
+              {ff.quizQuestions[quizStep].options.map((opt, i) => (
                 <button
                   key={i}
                   onClick={() => {
                     const updated = {
                       ...quizAnswers,
-                      [QUIZ_QUESTIONS[quizStep].id]: opt.value,
+                      [ff.quizQuestions[quizStep].id]: opt.value,
                     };
                     setQuizAnswers(updated);
-                    if (quizStep < QUIZ_QUESTIONS.length - 1) {
+                    if (quizStep < ff.quizQuestions.length - 1) {
                       setQuizStep(quizStep + 1);
                     } else {
                       setIsQuizOpen(false);
@@ -1273,9 +1300,9 @@ export default function FireFunPage() {
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full max-h-[80vh] flex flex-col p-6 text-white relative">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Clock size={16} className="text-rose-400" /> Previous FireFun Analyses ({history.length})
+                <Clock size={16} className="text-rose-400" /> {ff.previousAnalyses} ({history.length})
               </h3>
-              <button onClick={() => setHistoryOpen(false)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setHistoryOpen(false)} className="text-slate-400 hover:text-white" aria-label={c.close}>
                 <X size={18} />
               </button>
             </div>
@@ -1283,14 +1310,24 @@ export default function FireFunPage() {
             <div className="flex-1 overflow-y-auto py-3 space-y-2.5 scrollbar-thin">
               {history.length === 0 ? (
                 <p className="text-xs text-slate-400 text-center py-8">
-                  No previous analyses saved yet. Try calculating one!
+                  {ff.noPreviousAnalyses}
                 </p>
               ) : (
                 history.map((item) => (
                   <div
                     key={item.id}
                     onClick={() => {
-                      setResult(item);
+                      setResult(
+                        calculateLoveLife(
+                          item.name1,
+                          item.name2,
+                          item.featureMode,
+                          undefined,
+                          undefined,
+                          undefined,
+                          language
+                        )
+                      );
                       setSelectedMode(item.featureMode);
                       setName1(item.name1);
                       setName2(item.name2);
@@ -1301,7 +1338,7 @@ export default function FireFunPage() {
                   >
                     <div>
                       <div className="text-xs font-bold text-white">
-                        {item.name1} & {item.name2 || "Partner"}
+                        {item.name1} &amp; {item.name2 || ll.partner2Fallback}
                       </div>
                       <div className="text-[10px] text-slate-400">
                         {new Date(item.createdAt).toLocaleDateString()} • {item.featureMode}
@@ -1319,7 +1356,7 @@ export default function FireFunPage() {
                   onClick={() => setHistory([])}
                   className="text-xs text-rose-400 hover:text-rose-300 font-semibold flex items-center gap-1 ml-auto"
                 >
-                  <Trash2 size={12} /> Clear History
+                  <Trash2 size={12} /> {ll.clearHistory}
                 </button>
               </div>
             )}
@@ -1331,13 +1368,13 @@ export default function FireFunPage() {
       {shareOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-6 text-white text-center space-y-4 relative">
-            <button onClick={() => setShareOpen(false)} className="absolute top-4 right-4 text-slate-400 hover:text-white">
+            <button onClick={() => setShareOpen(false)} className="absolute top-4 right-4 text-slate-400 hover:text-white" aria-label={c.close}>
               <X size={18} />
             </button>
             <Share2 size={32} className="mx-auto text-rose-400" />
-            <h3 className="text-base font-bold">Share Your FireFun Score</h3>
+            <h3 className="text-base font-bold">{ff.shareModalTitle}</h3>
             <p className="text-xs text-slate-300">
-              Copy your report text or share directly with your partner!
+              {ff.shareModalDesc}
             </p>
             <button
               onClick={() => {
@@ -1346,7 +1383,7 @@ export default function FireFunPage() {
               }}
               className="w-full bg-rose-500 hover:bg-rose-600 font-bold py-3 rounded-2xl text-xs transition-colors"
             >
-              Copy Report Text
+              {ff.copyReport}
             </button>
           </div>
         </div>

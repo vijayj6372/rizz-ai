@@ -1,51 +1,49 @@
+import type { Metadata } from "next";
 import {
-  SITE_URL,
+  buildAbsoluteLocalizedUrl,
   buildBreadcrumbJsonLd,
-  buildPageMetadata,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
   serializeJsonLd,
 } from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-const title = "LoveLife Marriage & Compatibility Test";
-const description =
-  "Test your relationship compatibility with our free LoveLife Calculator! Explore marriage date forecasts, family predictions, and couple chemistry.";
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("lovelife", "/lovelife", {
+    keywords: ["lovelife calculator", "love marriage predictor", "name compatibility"],
+  });
+}
 
-export const metadata = buildPageMetadata({
-  title,
-  description,
-  path: "/lovelife",
-  keywords: [
-    "love life calculator",
-    "marriage prediction",
-    "children prediction",
-    "couple compatibility test",
-    "relationship compatibility",
-    "love percentage",
-  ],
-  ogTitle: "LoveLife Calculator — Marriage & Compatibility Test | Rizz AI",
-});
-
-const appSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "LoveLife Compatibility Calculator",
-  url: `${SITE_URL}/lovelife`,
-  applicationCategory: "EntertainmentApplication",
-  operatingSystem: "Web",
-  isAccessibleForFree: true,
-  description,
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-};
-
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "LoveLife Calculator", path: "/lovelife" },
-]);
-
-export default function LoveLifeLayout({
+export default async function LoveLifeLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const seoEntry = messages.seo.routes.lovelife;
+
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: messages.loveLife.heading,
+    url: buildAbsoluteLocalizedUrl("/lovelife", locale),
+    applicationCategory: "EntertainmentApplication",
+    operatingSystem: "Web",
+    isAccessibleForFree: true,
+    inLanguage: locale,
+    description: seoEntry.description,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.loveLife.headerTitle, path: "/lovelife" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

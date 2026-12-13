@@ -1,45 +1,20 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { Heart, RefreshCw, Copy, SlidersHorizontal, Cpu, MessageSquare, Download, Share2, Lock, RotateCcw, ShieldCheck, Users, Zap } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { CopiedToast } from "@/components/CopiedToast";
 import { useLanguage } from "@/context/LanguageContext";
-import { TRANSLATIONS } from "@/data/translations";
-import { CRUSH_COMMENTS } from "@/data/crushAnalysisData";
+import { formatMessage } from "@/lib/i18n";
+import { getLocalizedCrushComment } from "@/data/crushAnalysisData";
 
-function getRandomItem<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-const BADGES = [
-  "Solid 5 Energy",
-  "Top Tier Rizz",
-  "Wife Material",
-  "Husband Material",
-  "Dangerous Vibe",
-  "Pure Gold"
-];
-
-const RECOMMENDATIONS = [
-  { verdict: "MARRY THEM", text: "Absolute catch. Send that text right now!" },
-  { verdict: "GO FOR IT", text: "High potential. They are definitely interested." },
-  { verdict: "WHY NOT", text: "Decent but you could aim higher." },
-  { verdict: "DANGER ZONE", text: "High risk of heartbreak. Proceed with caution." }
-];
-
-const LOADING_PHRASES = [
-  "Scanning facial keypoints...",
-  "Analyzing facial geometry...",
-  "Computing symmetry & attraction...",
-  "Measuring partner chemistry...",
-  "Formulating final verdict..."
-];
+const LOADING_COUNT = 4;
 
 export default function RateMyCrushPage() {
-  const { language } = useLanguage();
-  const t = TRANSLATIONS[language] || TRANSLATIONS.en;
+  const { language, messages } = useLanguage();
+  const r = messages.rateMyCrush;
+  const c = messages.common;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -53,14 +28,32 @@ export default function RateMyCrushPage() {
   const [toastMsg, setToastMsg] = useState("");
   const [animateBars, setAnimateBars] = useState(false);
 
-  // Result parameters
+  // Result parameters + stable indices so changing UI language re-localizes results live
   const [score, setScore] = useState<number>(7.7);
-  const [badge, setBadge] = useState<string>("Wife Material");
+  const [badgeIdx, setBadgeIdx] = useState<number>(0);
+  const [recIdx, setRecIdx] = useState<number>(1);
   const [datingPotential, setDatingPotential] = useState<number>(70);
-  const [verdict, setVerdict] = useState<string>("GO FOR IT");
-  const [verdictDesc, setVerdictDesc] = useState<string>("High potential. They are definitely interested.");
   const [comment, setComment] = useState<string>("");
-  const [breakdown, setBreakdown] = useState<{ label: string; val: number }[]>([]);
+  const [metricVals, setMetricVals] = useState<number[]>([8.0, 7.6, 8.2, 7.5, 7.9]);
+
+  const badge = r.badges[badgeIdx % r.badges.length];
+  const rec = r.recommendations[recIdx % r.recommendations.length];
+  const verdict = rec.verdict;
+  const verdictDesc = rec.text;
+
+  const breakdown = [
+    { label: r.metrics.attractiveness, val: metricVals[0] },
+    { label: r.metrics.rizzPotential, val: metricVals[1] },
+    { label: r.metrics.partnerEnergy, val: metricVals[2] },
+    { label: r.metrics.faceSymmetry, val: metricVals[3] },
+    { label: r.metrics.vibeScore, val: metricVals[4] },
+  ];
+
+  useEffect(() => {
+    if (hasRated) {
+      setComment(getLocalizedCrushComment(language));
+    }
+  }, [language, hasRated]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -84,38 +77,27 @@ export default function RateMyCrushPage() {
     setIsAnalyzing(true);
     setAnimateBars(false);
 
-    // Simulate cybernetic analyzer sequence
-    for (let i = 0; i < LOADING_PHRASES.length; i++) {
+    for (let i = 0; i < LOADING_COUNT; i++) {
       setLoadingStage(i);
-      await new Promise((r) => setTimeout(r, 550));
+      await new Promise((rWait) => setTimeout(rWait, 550));
     }
 
     const rawScore = parseFloat((Math.random() * (9.5 - 4.5) + 4.5).toFixed(1));
     setScore(rawScore);
-    setBadge(getRandomItem(BADGES));
+    setBadgeIdx(Math.floor(Math.random() * r.badges.length));
     setDatingPotential(Math.min(99, Math.max(15, Math.floor(rawScore * 10 - Math.random() * 8))));
 
-    let rec = RECOMMENDATIONS[2];
-    if (rawScore >= 8.5) rec = RECOMMENDATIONS[0];
-    else if (rawScore >= 7.0) rec = RECOMMENDATIONS[1];
-    else if (rawScore < 5.3) rec = RECOMMENDATIONS[3];
+    let nextRecIdx = 2;
+    if (rawScore >= 8.5) nextRecIdx = 0;
+    else if (rawScore >= 7.0) nextRecIdx = 1;
+    else if (rawScore < 5.3) nextRecIdx = 3;
+    setRecIdx(nextRecIdx);
 
-    setVerdict(rec.verdict);
-    setVerdictDesc(rec.text);
-
-    const generatedBreakdown = [
-      { label: "Attractiveness", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
-      { label: "Rizz Potential", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
-      { label: "Partner Energy", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
-      { label: "Face Symmetry", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
-      { label: "Vibe Score", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
-    ].map(m => ({
-      ...m,
-      val: Math.min(10, Math.max(2, m.val))
-    }));
-
-    setBreakdown(generatedBreakdown);
-    setComment(getRandomItem(CRUSH_COMMENTS));
+    const vals = [0, 1, 2, 3, 4].map(() =>
+      parseFloat(Math.min(10, Math.max(2, rawScore + (Math.random() * 1.6 - 0.8))).toFixed(1))
+    );
+    setMetricVals(vals);
+    setComment(getLocalizedCrushComment(language));
     setIsAnalyzing(false);
     setHasRated(true);
 
@@ -125,12 +107,13 @@ export default function RateMyCrushPage() {
   };
 
   const copyVerdictText = () => {
-    const textToCopy = `Rizz AI Crush Rating: ${score}/10 | Potential: ${datingPotential}%\nRecommendation: ${verdict} - ${verdictDesc}\n"${comment}"`;
+    const shareLine = formatMessage(r.shareTemplate, { score, verdict });
+    const textToCopy = `${shareLine}\n${verdictDesc}\n"${comment}"`;
     try {
       navigator.clipboard.writeText(textToCopy);
-      showToast("Scorecard verdict copied!");
+      showToast(r.toastCopied);
     } catch {
-      showToast("Failed to copy to clipboard.");
+      showToast(r.toastCopyError);
     }
   };
 
@@ -151,7 +134,7 @@ export default function RateMyCrushPage() {
   const downloadCardImage = async () => {
     if (!cardRef.current) return;
     try {
-      showToast("Generating scorecard...");
+      showToast(r.toastGenerating);
       const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
@@ -164,31 +147,28 @@ export default function RateMyCrushPage() {
       link.download = `rizz-ai-crush-card.png`;
       link.href = dataUrl;
       link.click();
-      showToast("Card saved successfully!");
+      showToast(r.toastSaved);
     } catch (err) {
       console.error("Export error:", err);
-      showToast("Failed to save scorecard image.");
+      showToast(r.toastSaveError);
     }
   };
 
-  // Get dynamic colors based on recommendation
-  const getVerdictTheme = (v: string) => {
-    switch (v) {
-      case "MARRY THEM":
+  const getVerdictColor = (idx: number) => {
+    switch (idx) {
+      case 0:
         return { color: "#00CFA8", bg: "rgba(0, 207, 168, 0.04)", border: "rgba(0, 207, 168, 0.25)" };
-      case "GO FOR IT":
+      case 1:
         return { color: "#D946EF", bg: "rgba(217, 70, 239, 0.04)", border: "rgba(217, 70, 239, 0.25)" };
-      case "WHY NOT":
-        return { color: "#FFA726", bg: "rgba(255, 167, 38, 0.04)", border: "rgba(255, 167, 38, 0.25)" };
-      case "DANGER ZONE":
+      case 3:
         return { color: "#F86B6D", bg: "rgba(248, 107, 109, 0.04)", border: "rgba(248, 107, 109, 0.25)" };
       default:
-        return { color: "#D946EF", bg: "rgba(217, 70, 239, 0.04)", border: "rgba(217, 70, 239, 0.25)" };
+        return { color: "#FFA726", bg: "rgba(255, 167, 38, 0.04)", border: "rgba(255, 167, 38, 0.25)" };
     }
   };
 
-  const vTheme = getVerdictTheme(verdict);
-  const progressPercent = Math.min(100, Math.round(((loadingStage + 1) / LOADING_PHRASES.length) * 100));
+  const vTheme = getVerdictColor(recIdx);
+  const progressPercent = Math.min(100, Math.round(((loadingStage + 1) / LOADING_COUNT) * 100));
 
   return (
     <PageLayout
@@ -197,7 +177,7 @@ export default function RateMyCrushPage() {
       variant="dark"
       header={
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 22, fontWeight: 900, color: "#fff", letterSpacing: 0.5, fontFamily: "LilitaOne, var(--font-lilita-one), cursive" }}>Rizz AI</span>
+          <span style={{ fontSize: 22, fontWeight: 900, color: "#fff", letterSpacing: 0.5, fontFamily: "LilitaOne, var(--font-lilita-one), cursive" }}>{c.brandPrimary} {c.brandAccent}</span>
           <div
             style={{
               padding: "3px 10px",
@@ -210,7 +190,7 @@ export default function RateMyCrushPage() {
             }}
           >
             <span style={{ color: "#D946EF", fontWeight: 900, fontSize: 10, letterSpacing: 0.5 }}>
-              CRUSH RATER
+              {r.badge}
             </span>
           </div>
         </div>
@@ -275,7 +255,7 @@ export default function RateMyCrushPage() {
         onChange={handleFileChange}
         style={{ display: "none" }}
         id="crush-file-input"
-        aria-label="Upload photo of your crush"
+        aria-label={r.uploadTitle}
       />
 
       {/* Futuristic analysis loader */}
@@ -318,10 +298,10 @@ export default function RateMyCrushPage() {
             
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               <span style={{ color: "#fff", fontWeight: 900, fontSize: 16, letterSpacing: 0.5 }}>
-                Analyzing Crush...
+                {r.analyzingTitle}
               </span>
               <span style={{ color: "#D946EF", fontWeight: 800, fontSize: 12, opacity: 0.9 }}>
-                {LOADING_PHRASES[loadingStage]}
+                {r.loadingPhrases[loadingStage % r.loadingPhrases.length]}
               </span>
             </div>
 
@@ -350,19 +330,19 @@ export default function RateMyCrushPage() {
                   letterSpacing: 0.3,
                 }}
               >
-                Rate My Crush
+                {r.title}
               </h1>
               <p
                 style={{
                   fontSize: 11,
                   color: "rgba(255,255,255,0.45)",
                   fontWeight: 800,
-                  letterSpacing: 2,
+                  letterSpacing: 1.5,
                   textTransform: "uppercase",
                   margin: 0,
                 }}
               >
-                Honest AI Rater · No Sugarcoating
+                {r.subtitle}
               </p>
             </div>
 
@@ -379,12 +359,12 @@ export default function RateMyCrushPage() {
               }}
             >
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <label style={{ fontSize: 10, fontWeight: 900, color: "rgba(255,255,255,0.5)", letterSpacing: 0.5 }}>{t.yourNameLabel.toUpperCase()}</label>
+                <label style={{ fontSize: 10, fontWeight: 900, color: "rgba(255,255,255,0.5)", letterSpacing: 0.5 }}>{c.yourNameLabel.toUpperCase()}</label>
                 <input
                   type="text"
                   value={yourName}
                   onChange={(e) => setYourName(e.target.value)}
-                  placeholder={t.yourNameLabel}
+                  placeholder={c.yourNameLabel}
                   style={{
                     width: "100%",
                     backgroundColor: "rgba(0,0,0,0.4)",
@@ -398,12 +378,12 @@ export default function RateMyCrushPage() {
                 />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <label style={{ fontSize: 10, fontWeight: 900, color: "rgba(255,255,255,0.5)", letterSpacing: 0.5 }}>{t.crushNameLabel.toUpperCase()}</label>
+                <label style={{ fontSize: 10, fontWeight: 900, color: "rgba(255,255,255,0.5)", letterSpacing: 0.5 }}>{c.crushNameLabel.toUpperCase()}</label>
                 <input
                   type="text"
                   value={crushName}
                   onChange={(e) => setCrushName(e.target.value)}
-                  placeholder={t.crushNameLabel}
+                  placeholder={c.crushNameLabel}
                   style={{
                     width: "100%",
                     backgroundColor: "rgba(0,0,0,0.4)",
@@ -447,7 +427,7 @@ export default function RateMyCrushPage() {
                 <>
                   <Image
                     src={imagePreview}
-                    alt="Crush photo preview"
+                    alt={r.uploadTitle}
                     width={400}
                     height={400}
                     unoptimized
@@ -467,7 +447,7 @@ export default function RateMyCrushPage() {
                     }}
                   >
                     <span style={{ fontSize: 12, fontWeight: 800, color: "#D946EF", letterSpacing: 0.5 }}>
-                      Tap to replace photo
+                      {r.replacePhoto}
                     </span>
                   </div>
                 </>
@@ -480,10 +460,10 @@ export default function RateMyCrushPage() {
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "center", textAlign: "center" }}>
                     <p style={{ fontSize: 17, fontWeight: 900, color: "#FFFFFF", margin: 0, letterSpacing: 0.2 }}>
-                      Upload Photo of Your Crush
+                      {r.uploadTitle}
                     </p>
                     <p style={{ fontSize: 12, color: "rgba(255, 255, 255, 0.45)", margin: 0, fontWeight: 500 }}>
-                      Supports selfies, profile screenshots, or casual pics
+                      {r.uploadSub}
                     </p>
                   </div>
                 </>
@@ -515,19 +495,19 @@ export default function RateMyCrushPage() {
               }}
             >
               <Heart size={16} fill={imagePreview ? "#fff" : "none"} stroke={imagePreview ? "#fff" : "currentColor"} />
-              <span style={{ fontFamily: "LilitaOne, var(--font-lilita-one), cursive", letterSpacing: 0.8 }}>Rate Crush Now</span>
+              <span style={{ fontFamily: "LilitaOne, var(--font-lilita-one), cursive", letterSpacing: 0.8 }}>{r.rateNowBtn}</span>
             </button>
 
             {/* Safety metrics footer */}
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "0 8px", marginTop: "auto", opacity: 0.45 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "0 8px", marginTop: "auto", opacity: 0.45, gap: 6, flexWrap: "wrap" }}>
               <span style={{ fontSize: 10, fontWeight: 800, color: "#fff", letterSpacing: 0.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                <Lock size={11} aria-hidden="true" /> PRIVATE PROCESSING
+                <Lock size={11} aria-hidden="true" /> {r.safetyPrivate}
               </span>
               <span style={{ fontSize: 10, fontWeight: 800, color: "#fff", letterSpacing: 0.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                <Zap size={11} aria-hidden="true" /> INSTANT RUN
+                <Zap size={11} aria-hidden="true" /> {r.safetyInstant}
               </span>
               <span style={{ fontSize: 10, fontWeight: 800, color: "#fff", letterSpacing: 0.5, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                <ShieldCheck size={11} aria-hidden="true" /> SECURE SSL
+                <ShieldCheck size={11} aria-hidden="true" /> {r.safetySsl}
               </span>
             </div>
           </div>
@@ -558,7 +538,7 @@ export default function RateMyCrushPage() {
                     RIZZAI.SPACE
                   </span>
                   <span style={{ fontSize: 9, fontWeight: 900, color: "#D946EF", display: "flex", alignItems: "center", gap: 4 }}>
-                    <Cpu size={10} strokeWidth={1.75} className="shrink-0" /> CRUSH RATER
+                    <Cpu size={10} strokeWidth={1.75} className="shrink-0" /> {r.badge}
                   </span>
                 </div>
 
@@ -577,7 +557,7 @@ export default function RateMyCrushPage() {
                   {imagePreview && (
                     <Image
                       src={imagePreview}
-                      alt="Crush profile display"
+                      alt={r.title}
                       fill
                       unoptimized
                       sizes="400px"
@@ -604,7 +584,7 @@ export default function RateMyCrushPage() {
                   >
                     <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
                       <span style={{ fontSize: 16, fontWeight: 900, color: "#fff", letterSpacing: 0.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {crushName ? crushName.toUpperCase() : "YOUR CRUSH"}
+                        {crushName ? crushName.toUpperCase() : r.yourCrushFallback.toUpperCase()}
                       </span>
                       <span style={{ fontSize: 9, fontWeight: 900, color: "#D946EF", letterSpacing: 1.2 }}>
                         {badge.toUpperCase()}
@@ -612,7 +592,7 @@ export default function RateMyCrushPage() {
                     </div>
 
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0 }}>
-                      <span style={{ fontSize: 8, fontWeight: 900, color: "rgba(255,255,255,0.4)", letterSpacing: 1 }}>RATING</span>
+                      <span style={{ fontSize: 8, fontWeight: 900, color: "rgba(255,255,255,0.4)", letterSpacing: 1 }}>{r.ratingLabel}</span>
                       <div style={{ display: "flex", alignItems: "baseline", gap: 1 }}>
                         <span style={{ fontSize: 22, fontWeight: 950, color: "#D946EF" }}>{score}</span>
                         <span style={{ fontSize: 10, color: "rgba(255,255,255,0.4)", fontWeight: 800 }}>/10</span>
@@ -655,7 +635,7 @@ export default function RateMyCrushPage() {
                     }}
                   >
                     <span style={{ fontSize: 10, fontWeight: 900, color: "rgba(255,255,255,0.45)", letterSpacing: 0.5, flexShrink: 0 }}>
-                      DATING POTENTIAL
+                      {r.datingPotential}
                     </span>
 
                     {/* Progress Slider track */}
@@ -707,7 +687,7 @@ export default function RateMyCrushPage() {
                   onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                 >
                   <RotateCcw size={15} aria-hidden="true" />
-                  Rate Another Crush
+                  {r.rateAnother}
                 </button>
 
                 <div style={{ display: "flex", flexDirection: "row", gap: 10 }}>
@@ -733,7 +713,7 @@ export default function RateMyCrushPage() {
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)")}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.03)")}
                   >
-                    <Download size={15} /> Save Card
+                    <Download size={15} /> {r.saveCard}
                   </button>
 
                   <button
@@ -758,7 +738,7 @@ export default function RateMyCrushPage() {
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)")}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.03)")}
                   >
-                    <Share2 size={15} /> Share Rizz
+                    <Share2 size={15} /> {r.shareRizz}
                   </button>
                 </div>
               </div>
@@ -785,7 +765,7 @@ export default function RateMyCrushPage() {
                 }}
               >
                 <span style={{ fontSize: 10, fontWeight: 900, color: "rgba(255,255,255,0.45)", letterSpacing: 1.5 }}>
-                  AI RECOMMENDATION
+                  {r.aiRecommendation}
                 </span>
                 
                 <h3 
@@ -825,7 +805,7 @@ export default function RateMyCrushPage() {
                 <div style={{ display: "flex", alignItems: "center", gap: 8, borderBottom: "1px solid rgba(255,255,255,0.05)", paddingBottom: 10 }}>
                   <SlidersHorizontal size={15} strokeWidth={1.75} className="shrink-0" color="#D946EF" />
                   <h4 style={{ fontSize: 14, fontWeight: 900, color: "#FFFFFF", margin: 0, letterSpacing: 0.8, textTransform: "uppercase" }}>
-                    CRUSH ATTRACTIVENESS breakdown
+                    {r.breakdownTitle}
                   </h4>
                 </div>
 
@@ -833,7 +813,7 @@ export default function RateMyCrushPage() {
                   {breakdown.map((item) => (
                     <div key={item.label} style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       {/* Label */}
-                      <span style={{ width: 110, fontSize: 12, fontWeight: 900, color: "rgba(255,255,255,0.45)", letterSpacing: 0.2 }}>
+                      <span style={{ minWidth: 110, maxWidth: 145, fontSize: 12, fontWeight: 900, color: "rgba(255,255,255,0.45)", letterSpacing: 0.2 }}>
                         {item.label}
                       </span>
 
@@ -880,14 +860,14 @@ export default function RateMyCrushPage() {
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <MessageSquare size={15} color="rgba(255,255,255,0.4)" />
                     <span style={{ fontSize: 12, fontWeight: 900, color: "rgba(255,255,255,0.45)", letterSpacing: 0.8 }}>
-                      AI CRITIQUE
+                      {r.aiCritique}
                     </span>
                   </div>
 
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(comment);
-                      showToast("Critique copied!");
+                      showToast(r.toastCritiqueCopied);
                     }}
                     style={{
                       border: "1.5px solid rgba(255,255,255,0.1)",
@@ -907,7 +887,7 @@ export default function RateMyCrushPage() {
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.04)")}
                   >
                     <Copy size={10} />
-                    Copy
+                    {c.copy}
                   </button>
                 </div>
 
@@ -920,7 +900,7 @@ export default function RateMyCrushPage() {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, opacity: 0.35, marginTop: 4 }}>
                 <Users size={12} color="#fff" aria-hidden="true" />
                 <span style={{ fontSize: 10.5, fontWeight: 800, color: "#fff", letterSpacing: 0.5 }}>
-                  3,124 PEOPLE RATED THEIR CRUSHES TODAY
+                  {r.socialProof}
                 </span>
               </div>
             </div>

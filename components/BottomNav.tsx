@@ -5,8 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Flame, Heart, HeartHandshake, Home, Plus, ScanFace, type LucideIcon } from "lucide-react";
 import { playClickSound, playHoverSound } from "@/lib/sound";
-import { useLanguage } from "@/context/LanguageContext";
-import { TRANSLATIONS } from "@/data/translations";
+import { stripLocalePrefix, useLanguage } from "@/context/LanguageContext";
 
 interface BottomNavProps {
   currentPath?: string;
@@ -24,11 +23,10 @@ function playNavClickSound() {
 
 export function BottomNav({ currentPath, variant = "dark", inline = false }: BottomNavProps) {
   const pathname = usePathname();
-  const activePath = currentPath || pathname || "";
+  const activePath = stripLocalePrefix(currentPath || pathname || "/");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
-  const { language } = useLanguage();
-  const t = TRANSLATIONS[language] || TRANSLATIONS.en;
+  const { messages, localizeHref } = useLanguage();
 
   const isDark = variant === "dark";
 
@@ -39,18 +37,18 @@ export function BottomNav({ currentPath, variant = "dark", inline = false }: Bot
     isPlus?: boolean;
     id: string;
   }[] = [
-    { href: "/", label: t.navHome || "Home", Icon: Home, id: "nav-home" },
-    { href: "/lovetest", label: t.navLoveTest || "Love Test", Icon: Heart, id: "nav-lovetest" },
-    { href: "/looksmaxing", label: t.navLooksmaxing || "Looksmaxing", Icon: ScanFace, id: "nav-looksmaxing" },
-    { href: "/fun-features", label: t.navFeatures || "Features", isPlus: true, id: "nav-fun-features" },
-    { href: "/firefun", label: t.navFireFun || "FireFun AI", Icon: Flame, id: "nav-firefun" },
-    { href: "/lovelife", label: t.navLoveLife || "LoveLife", Icon: HeartHandshake, id: "nav-lovelife" },
+    { href: "/", label: messages.nav.home, Icon: Home, id: "nav-home" },
+    { href: "/lovetest", label: messages.nav.loveTest, Icon: Heart, id: "nav-lovetest" },
+    { href: "/looksmaxing", label: messages.nav.looksmaxing, Icon: ScanFace, id: "nav-looksmaxing" },
+    { href: "/fun-features", label: messages.footer.allFeaturesHub, isPlus: true, id: "nav-fun-features" },
+    { href: "/firefun", label: messages.footer.firefunAnalyzer, Icon: Flame, id: "nav-firefun" },
+    { href: "/lovelife", label: messages.footer.lovelifePredictor, Icon: HeartHandshake, id: "nav-lovelife" },
   ];
 
   return (
     <nav
       className="app-bottom-nav"
-      aria-label="Bottom Navigation"
+      aria-label={messages.nav.primaryNavAria}
       style={{
         position: inline ? "relative" : "fixed",
         bottom: inline ? "auto" : "max(12px, env(safe-area-inset-bottom, 12px))",
@@ -116,7 +114,7 @@ export function BottomNav({ currentPath, variant = "dark", inline = false }: Bot
           return (
             <Link
               key={item.href}
-              href={item.href}
+              href={localizeHref(item.href)}
               id={item.id}
               aria-label={item.label}
               onMouseEnter={handleMouseEnter}
@@ -186,7 +184,7 @@ export function BottomNav({ currentPath, variant = "dark", inline = false }: Bot
         return (
           <Link
             key={item.href}
-            href={item.href}
+            href={localizeHref(item.href)}
             id={item.id}
             aria-label={item.label}
             onMouseEnter={handleMouseEnter}

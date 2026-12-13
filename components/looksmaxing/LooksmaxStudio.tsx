@@ -34,15 +34,18 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { BellCurveView } from "@/components/looksmaxing/BellCurveView";
+import { LanguageSelector } from "@/components/LanguageSelector";
 import {
   LOOKSMAX_ONBOARDING_KEY,
   type LooksmaxOnboardingState,
 } from "@/components/looksmaxing/LooksmaxOnboarding";
 import { CopiedToast } from "@/components/CopiedToast";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatMessage } from "@/lib/i18n";
+import { translateFaceValue } from "@/locales/datasets/looksmaxing";
 import { LOOKSMAX_VIOLET_PILL_STYLE } from "@/lib/looksmaxing/content";
 import {
   buildLookProfile,
-  LOADING_STAGES,
   type Gender,
   type LookProfile,
 } from "@/lib/looksmaxing/profile";
@@ -66,131 +69,56 @@ const DEFAULT_HABIT_MAP: Record<string, boolean> = {
   hair: true,
 };
 
-const COACH_LEARN_TOPICS: Array<{
-  id: string;
-  title: string;
-  tileClass: string;
-  Icon: LucideIcon;
-  summary: string;
-  steps: string[];
-}> = [
-  {
-    id: "overall",
-    title: "Improve your overall",
+const COACH_VISUALS: Record<string, { tileClass: string; Icon: LucideIcon }> = {
+  hair: {
     tileClass: "bg-[linear-gradient(135deg,#8F18FF_0%,#D438FF_100%)]",
-    Icon: Flame,
-    summary: "Highest-leverage fundamentals across sleep, grooming, posture, and daily skincare.",
-    steps: [
-      "Lock a consistent 7.5–8 hour sleep schedule to reduce eye puffiness.",
-      "Keep hair, eyebrows, and beard neckline neatly shaped every 2–3 weeks.",
-      "Maintain an upright thoracic spine and neutral chin-to-neck posture.",
-      "Stick to gentle cleanser + daily SPF 50 every morning without skipping.",
-    ],
+    Icon: Scissors,
   },
-  {
-    id: "muscle",
-    title: "Gain more muscle",
-    tileClass: "bg-[linear-gradient(135deg,#0D9488_0%,#10B981_100%)]",
-    Icon: Dumbbell,
-    summary: "Structured compound resistance training builds frame width, posture, and collar contrast.",
-    steps: [
-      "Train 3–4 days weekly focusing on progressive overload across compound lifts.",
-      "Prioritize upper back, lateral delts, and neck posture muscles for frame symmetry.",
-      "Hit roughly 1.6g–2.0g protein per kg bodyweight across balanced whole meals.",
-      "Log sets and weights each week so progression stays objective.",
-    ],
-  },
-  {
-    id: "fat",
-    title: "Lose body fat",
-    tileClass: "bg-[linear-gradient(135deg,#F97316_0%,#EC4899_100%)]",
-    Icon: Activity,
-    summary: "Moderate, sustainable caloric deficit reveals underlying cheekbone and lower-third contour.",
-    steps: [
-      "Aim for a mild 300–450 kcal daily deficit instead of crash dieting.",
-      "Walk 8,000–10,000 daily steps to raise expenditure without recovery fatigue.",
-      "Watch hidden sodium and late-night refined carbs if morning facial bloat lingers.",
-      "Drink steady water and eat high-potassium whole foods (greens, avocado, berries).",
-    ],
-  },
-  {
-    id: "skin",
-    title: "Get clear skin",
-    tileClass: "bg-[linear-gradient(135deg,#84CC16_0%,#22C55E_100%)]",
-    Icon: Droplets,
-    summary: "Protect your moisture barrier first — three simple consistent products outperform 8-step clutter.",
-    steps: [
-      "Morning: rinse or gentle cleanser, light moisturiser, broad-spectrum SPF 50.",
-      "Evening: clean off sunscreen thoroughly and apply a ceramide barrier cream.",
-      "Change pillowcases twice a week and avoid resting hands on cheeks.",
-      "Introduce only one new targeted active (like gentle salicylic or retinoid) at a time.",
-    ],
-  },
-  {
-    id: "jawline",
-    title: "Sharpen your jawline",
+  jaw: {
     tileClass: "bg-[linear-gradient(135deg,#3B82F6_0%,#6366F1_100%)]",
     Icon: UserRound,
-    summary: "Lower facial fluid retention, tongue-to-palate rest posture, and cleaner contrast lighting make the lower third read crisper.",
-    steps: [
-      "Reduce submental fold tension by keeping ears stacked over shoulders.",
-      "If wearing stubble/beard, shave ~1 cm above the Adam's apple to lift jaw definition.",
-      "Use natural 45-degree overhead-side window lighting instead of flat flash in photos.",
-      "Stay consistent with overall body-fat management rather than gimmicky jaw chews.",
-    ],
   },
-];
+  skin: {
+    tileClass: "bg-[linear-gradient(135deg,#84CC16_0%,#22C55E_100%)]",
+    Icon: Droplets,
+  },
+  eyes: {
+    tileClass: "bg-[linear-gradient(135deg,#0D9488_0%,#10B981_100%)]",
+    Icon: Sun,
+  },
+};
 
-const COACH_PROMPTS = [
-  "How do I reduce facial puffiness fast?",
-  "Best haircut for my face shape?",
-  "Simple daily skincare order?",
-  "How do I take better profile photos?",
-] as const;
+const DEFAULT_COACH_VISUAL = {
+  tileClass: "bg-[linear-gradient(135deg,#F97316_0%,#EC4899_100%)]",
+  Icon: Flame,
+};
 
-function buildCoachReply(question: string, gender: Gender, profile: LookProfile | null): string {
+function buildCoachReply(
+  question: string,
+  quickPrompts: string[],
+  coachReplies: { bloat: string; hair: string; skin: string; photo: string; defaultReply: string }
+): string {
+  const idx = quickPrompts.indexOf(question);
+  if (idx === 0) return coachReplies.bloat;
+  if (idx === 1) return coachReplies.hair;
+  if (idx === 2) return coachReplies.skin;
+  if (idx === 3) return coachReplies.photo;
+
   const q = question.toLowerCase();
-  const faceNote = profile ? `${profile.faceData.faceShape} face shape` : "your facial balance";
-  const genderLabel = gender === "female" ? "female" : "male";
-
-  if (q.includes("bloat") || q.includes("puff")) {
-    return "Focus on three steady habits over 48 hours: cut salty processed meals, drink 2.5–3L water evenly through the day, elevate your head slightly on a clean pillow, and take morning photos 90+ minutes after waking.";
+  if (/bloat|puff|water|sodium|hincha|aufgebl|gonfl|incha|gonfior|отеч|浮肿|むくみ|sooj|phul/.test(q)) {
+    return coachReplies.bloat;
   }
-  if (q.includes("hair") || q.includes("cut")) {
-    return `Tailored for ${faceNote} (${genderLabel} context): balance width against forehead height. Avoid flat sides if round; add soft texture on top if oval/square; keep the perimeter trimmed every 3–4 weeks.`;
+  if (/hair|cut|curl|fade|pelo|haar|cheveu|cabelo|capell|волос|头发|髪|baal/.test(q)) {
+    return coachReplies.hair;
   }
-  if (q.includes("skin") || q.includes("acne") || q.includes("routine")) {
-    return "Keep it minimal for 6 weeks: AM gentle cleanser + plain moisturiser + SPF 50; PM cleanse + barrier moisturiser (plus one calm active on alternate nights if tolerated).";
+  if (/skin|acne|pore|routine|spf|piel|haut|peau|pele|pelle|кож|皮肤|肌/.test(q)) {
+    return coachReplies.skin;
   }
-  if (q.includes("photo") || q.includes("selfie") || q.includes("angle")) {
-    return "Hold the lens at eye level 2–3 steps back (avoid close wide-angle distortion), face an indirect daylight window, relax your shoulders, and shoot 4–5 calm neutral frames.";
+  if (/photo|selfie|angle|light|foto|bild|фото|照片|写真|selfie/.test(q)) {
+    return coachReplies.photo;
   }
-  return `Starting from your ${genderLabel} preferences${profile ? ` (${faceNote})` : ""}: consistency in sleep (7.5h+), a 3-step AM/PM skin routine, clean eyebrow/hairline grooming, and posture will move overall presentation fastest without costly products.`;
+  return coachReplies.defaultReply;
 }
-
-const SLIDE_CARDS = [
-  {
-    id: "face-scan",
-    headingLine1: "Get your ratings and",
-    headingLine2: "recommendations",
-    cta: "Begin scan",
-    mesh: true,
-  },
-  {
-    id: "ten-preview",
-    headingLine1: "See what you look like",
-    headingLine2: "as a 10/10 profile",
-    cta: "Find out",
-    mesh: false,
-  },
-  {
-    id: "proportions",
-    headingLine1: "Clear ratios, traits &",
-    headingLine2: "daily grooming notes",
-    cta: "Begin scan",
-    mesh: true,
-  },
-] as const;
 
 const MAX_BYTES = 12 * 1024 * 1024;
 
@@ -223,6 +151,10 @@ function resizeThumbnail(dataUrl: string): Promise<string | undefined> {
 }
 
 export function LooksmaxStudio() {
+  const { language, messages, localizeHref } = useLanguage();
+  const s = messages.looksmaxing.studio;
+  const lm = messages.looksmaxing;
+  const c = messages.common;
   const inputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const selfieInputRef = useRef<HTMLInputElement>(null);
@@ -332,23 +264,23 @@ export function LooksmaxStudio() {
   const acceptFile = (file: File) => {
     setUploadError(null);
     if (!file.type.startsWith("image/")) {
-      setUploadError("Select a JPG, PNG, or WEBP image.");
+      setUploadError(s.errFormat);
       return;
     }
     if (file.size > MAX_BYTES) {
-      setUploadError("File exceeds 12 MB. Select a smaller image.");
+      setUploadError(s.errTooLarge);
       return;
     }
     const reader = new FileReader();
     reader.onload = (event) => {
       const result = event.target?.result;
       if (typeof result !== "string") {
-        setUploadError("Unable to read that image.");
+        setUploadError(s.errRead);
         return;
       }
       assignPhotoForCurrentStep(result);
     };
-    reader.onerror = () => setUploadError("Unable to read that image.");
+    reader.onerror = () => setUploadError(s.errRead);
     reader.readAsDataURL(file);
   };
 
@@ -413,13 +345,13 @@ export function LooksmaxStudio() {
 
   const runAnalysis = async () => {
     if (!frontUri) {
-      setUploadError("Add a front selfie first.");
+      setUploadError(s.errFrontFirst);
       return;
     }
     stopWebcam();
     setUploadError(null);
     setPhase("loading");
-    for (let i = 0; i < LOADING_STAGES.length; i++) {
+    for (let i = 0; i < s.loadingStages.length; i++) {
       setLoadStage(i);
       await new Promise((resolve) => setTimeout(resolve, 550));
     }
@@ -444,21 +376,24 @@ export function LooksmaxStudio() {
   const downloadCard = async () => {
     if (!cardRef.current || !profile) return;
     try {
-      showToast("Preparing PNG scorecard...");
+      showToast(s.toastPreparingPng);
       const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(cardRef.current, { cacheBust: true, pixelRatio: 2 });
       const link = document.createElement("a");
       link.download = `rizz-ai-lookscore-${profile.scores.overall}.png`;
       link.href = dataUrl;
       link.click();
-      showToast("Saved PNG scorecard.");
+      showToast(s.toastSavedPng);
     } catch {
-      showToast("Couldn't save the image. Try again.");
+      showToast(s.toastPngError);
     }
   };
 
   const shareText = profile
-    ? `My free RizzAI Look Score is ${profile.scores.overall}/100! Check yours free at https://www.rizzai.space/looksmaxing`
+    ? formatMessage(s.shareTextTemplate, {
+        overall: profile.scores.overall,
+        potential: profile.scores.potential,
+      })
     : "";
 
   const shareScore = async () => {
@@ -466,7 +401,7 @@ export function LooksmaxStudio() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "Rizz AI Look Score",
+          title: s.shareModalTitle,
           text: shareText,
           url: "https://www.rizzai.space/looksmaxing",
         });
@@ -478,21 +413,48 @@ export function LooksmaxStudio() {
     setShareOpen(true);
   };
 
-  const activeCard = SLIDE_CARDS[activeSlide];
+  const slideCards = [
+    {
+      id: "face-scan",
+      headingLine1: s.slide1L1,
+      headingLine2: s.slide1L2,
+      cta: s.slide1Cta,
+      mesh: true,
+    },
+    {
+      id: "ten-preview",
+      headingLine1: s.slide2L1,
+      headingLine2: s.slide2L2,
+      cta: s.slide2Cta,
+      mesh: false,
+    },
+    {
+      id: "proportions",
+      headingLine1: s.slide3L1,
+      headingLine2: s.slide3L2,
+      cta: s.slide3Cta,
+      mesh: true,
+    },
+  ];
+  const activeCard = slideCards[activeSlide];
   const isTenTabActive = activeSlide === 1;
   const activeStepPhoto = scanStep === "side" ? sideUri : frontUri;
   const completedCount = Object.values(dailyDone).filter(Boolean).length;
   const streakDays = completedCount > 0 ? 1 : 0;
 
+  const faceShapeValue = translateFaceValue(
+    profile ? profile.faceData.faceShape : "Oval Balanced",
+    language
+  );
   const routineHabits: Array<{ id: string; title: string; Icon: LucideIcon }> = [
-    { id: "eyebrows", title: "Groom your eyebrows", Icon: Scissors },
+    { id: "eyebrows", title: s.habits.eyebrows, Icon: Scissors },
     {
       id: "face-styling",
-      title: `${profile ? profile.faceData.faceShape : "Heart"} face styling`,
+      title: `${faceShapeValue} ${s.habits.faceStylingSuffix}`,
       Icon: UserRound,
     },
-    { id: "skincare", title: "Start a skincare routine", Icon: Droplets },
-    { id: "hair", title: "Improve your hair", Icon: Sun },
+    { id: "skincare", title: s.habits.skincare, Icon: Droplets },
+    { id: "hair", title: s.habits.hair, Icon: Sun },
   ];
 
   const routineOverall = profile?.scores.overall ?? 86;
@@ -502,13 +464,17 @@ export function LooksmaxStudio() {
     gender === "male" ? "/images/looksmax-male-model.png" : "/images/looksmax-female-model.png";
   const avatarSrc = frontUri ?? savedHistory[0]?.thumbUri ?? modelPreviewSrc;
 
+  const coachTopics = s.coachTopics.map((topic) => ({
+    ...topic,
+    ...(COACH_VISUALS[topic.id] ?? DEFAULT_COACH_VISUAL),
+  }));
   const activeCoachSelection = coachSelection ?? "ask";
-  const activeGuide = COACH_LEARN_TOPICS.find((t) => t.id === activeCoachSelection) ?? null;
+  const activeGuide = coachTopics.find((t) => t.id === activeCoachSelection) ?? null;
 
   const submitCoachQuestion = (text: string) => {
     const clean = text.trim();
     if (!clean) return;
-    const reply = buildCoachReply(clean, gender, profile);
+    const reply = buildCoachReply(clean, s.coachQuickPrompts, s.coachReplies);
     setCoachMessages((prev) => [
       ...prev,
       { id: `${prev.length}-u`, role: "user", text: clean },
@@ -546,7 +512,7 @@ export function LooksmaxStudio() {
         accept="image/jpeg,image/png,image/webp,image/*"
         className="sr-only"
         onChange={onFileChange}
-        aria-label="Upload photo"
+        aria-label={s.uploadPhotoBtn}
       />
       <input
         ref={selfieInputRef}
@@ -555,7 +521,7 @@ export function LooksmaxStudio() {
         capture="user"
         className="sr-only"
         onChange={onFileChange}
-        aria-label="Take a selfie"
+        aria-label={s.useCameraBtn}
       />
 
       {/* Desktop Top App Bar (replaces bottom mobile dock on md+ so short laptop viewports never clip) */}
@@ -563,22 +529,22 @@ export function LooksmaxStudio() {
         <header className="hidden w-full border-b border-white/10 bg-[#0B090E] md:block">
           <div className="mx-auto flex w-full max-w-[1040px] items-center justify-between gap-4 px-6 py-3.5">
             <Link
-              href="/looksmaxing"
+              href={localizeHref("/looksmaxing")}
               className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-zinc-800 bg-[#121116] px-3.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <ArrowLeft size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-              <span>Looksmaxing</span>
+              <span>{messages.nav.looksmaxing}</span>
             </Link>
 
             <nav
-              aria-label="Desktop app navigation"
+              aria-label={messages.nav.primaryNavAria}
               className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#121116] p-1"
             >
               {(
                 [
-                  { id: "scan" as const, label: "Face scan", Icon: Scan },
-                  { id: "daily" as const, label: "Glow up routine", Icon: CircleCheck },
-                  { id: "coach" as const, label: "Coach", Icon: MessageCircleMore },
+                  { id: "scan" as const, label: s.tabFaceScan, Icon: Scan },
+                  { id: "daily" as const, label: s.tabGlowUpRoutine, Icon: CircleCheck },
+                  { id: "coach" as const, label: s.tabCoach, Icon: MessageCircleMore },
                 ] as const
               ).map(({ id, label, Icon }) => {
                 const active = dockTab === id;
@@ -609,9 +575,10 @@ export function LooksmaxStudio() {
                   className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-800 bg-[#121116] px-3.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-zinc-700 hover:text-white"
                 >
                   <Camera size={13} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                  <span>New scan</span>
+                  <span>{s.newScan}</span>
                 </button>
               )}
+              <LanguageSelector variant="dark" compact />
             </div>
           </div>
         </header>
@@ -621,11 +588,11 @@ export function LooksmaxStudio() {
       {scanStep === null && (
         <div className="mx-auto flex w-full max-w-[440px] items-center justify-between gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden">
           <Link
-            href="/looksmaxing"
+            href={localizeHref("/looksmaxing")}
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 text-xs font-medium text-zinc-300 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <ArrowLeft size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-            <span>Looksmaxing</span>
+            <span>{messages.nav.looksmaxing}</span>
           </Link>
 
           <div className="flex items-center gap-2">
@@ -636,9 +603,10 @@ export function LooksmaxStudio() {
                 className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-800 bg-[#121116] px-3 text-[11px] font-semibold text-zinc-200 transition-colors hover:border-zinc-700"
               >
                 <Camera size={12} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                <span>New scan</span>
+                <span>{s.newScan}</span>
               </button>
             )}
+            <LanguageSelector variant="dark" compact />
           </div>
         </div>
       )}
@@ -648,11 +616,11 @@ export function LooksmaxStudio() {
         {dockTab === "scan" && scanStep !== null ? (
           /* ─── TWO-STEP SELFIE FLOW: Upload a front selfie -> Upload a side selfie ─── */
           <section
-            aria-label={scanStep === "front" ? "Upload a front selfie" : "Upload a side selfie"}
+            aria-label={scanStep === "front" ? s.uploadFrontTitle : s.uploadSideTitle}
             className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-between py-2 sm:max-w-[460px]"
           >
             {/* Header Bar matching Image 5 */}
-            <div className="grid grid-cols-[40px_1fr_40px] items-center pt-[env(safe-area-inset-top)]">
+            <div className="grid grid-cols-[40px_1fr_auto] items-center gap-2 pt-[env(safe-area-inset-top)]">
               <button
                 type="button"
                 disabled={phase === "loading"}
@@ -665,7 +633,7 @@ export function LooksmaxStudio() {
                     setScanStep(null);
                   }
                 }}
-                aria-label="Back"
+                aria-label={c.back}
                 className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-zinc-200 transition-colors hover:bg-zinc-900 hover:text-white disabled:opacity-40"
               >
                 <ChevronLeft size={24} strokeWidth={1.85} className="shrink-0" aria-hidden="true" />
@@ -675,10 +643,10 @@ export function LooksmaxStudio() {
                 className="text-center text-base font-bold tracking-tight text-white sm:text-xl"
                 style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
               >
-                {scanStep === "front" ? "Upload a front selfie" : "Upload a side selfie"}
+                {scanStep === "front" ? s.uploadFrontTitle : s.uploadSideTitle}
               </h1>
 
-              <div aria-hidden="true" />
+              <LanguageSelector variant="dark" compact />
             </div>
 
             <div className="my-auto w-full py-4 sm:py-5">
@@ -703,14 +671,14 @@ export function LooksmaxStudio() {
                       onClick={captureSelfie}
                       className={`inline-flex min-h-[52px] sm:min-h-14 flex-1 items-center justify-center px-5 text-sm sm:text-base ${LOOKSMAX_VIOLET_PILL_STYLE}`}
                     >
-                      Capture
+                      {s.captureBtn}
                     </button>
                     <button
                       type="button"
                       onClick={stopWebcam}
                       className="inline-flex min-h-[52px] sm:min-h-14 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-white/70 px-6 text-sm sm:text-base font-semibold text-white transition-colors hover:bg-white/10"
                     >
-                      Cancel
+                      {c.cancel}
                     </button>
                   </div>
                 </div>
@@ -719,7 +687,7 @@ export function LooksmaxStudio() {
                   <div className="relative h-[min(430px,calc(100dvh-265px))] min-h-[240px] w-full overflow-hidden rounded-[24px] border border-white/10 bg-[#111015]">
                     <Image
                       src={activeStepPhoto}
-                      alt={scanStep === "front" ? "Front selfie preview" : "Side selfie preview"}
+                      alt={scanStep === "front" ? s.uploadFrontTitle : s.uploadSideTitle}
                       fill
                       unoptimized
                       className="object-cover"
@@ -731,18 +699,18 @@ export function LooksmaxStudio() {
                         aria-live="polite"
                       >
                         <div className="flex items-center justify-between text-xs font-medium text-zinc-200">
-                          <span>{LOADING_STAGES[loadStage]}</span>
+                          <span>{s.loadingStages[loadStage]}</span>
                           <span
                             className="tabular-nums"
                             style={{ fontFamily: "var(--font-lm-mono), monospace" }}
                           >
-                            {Math.round(((loadStage + 1) / LOADING_STAGES.length) * 100)}%
+                            {Math.round(((loadStage + 1) / s.loadingStages.length) * 100)}%
                           </span>
                         </div>
                         <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-zinc-800">
                           <div
                             className="lm-progress h-full rounded-full bg-[linear-gradient(96deg,#5618FE_0%,#8510FF_52%,#B620FF_100%)]"
-                            style={{ width: `${((loadStage + 1) / LOADING_STAGES.length) * 100}%` }}
+                            style={{ width: `${((loadStage + 1) / s.loadingStages.length) * 100}%` }}
                           />
                         </div>
                       </div>
@@ -764,7 +732,7 @@ export function LooksmaxStudio() {
                       }}
                       className="inline-flex min-h-[52px] sm:min-h-14 w-full cursor-pointer items-center justify-center rounded-full border-[1.5px] border-white/75 bg-transparent px-6 text-base font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-50"
                     >
-                      Use Another
+                      {s.useAnotherBtn}
                     </button>
 
                     <button
@@ -782,10 +750,10 @@ export function LooksmaxStudio() {
                       {phase === "loading" ? (
                         <>
                           <Loader2 size={17} className="animate-spin shrink-0" aria-hidden="true" />
-                          <span>Analyzing...</span>
+                          <span>{s.analyzingBtn}</span>
                         </>
                       ) : (
-                        <span>Continue</span>
+                        <span>{c.continueBtn}</span>
                       )}
                     </button>
                   </div>
@@ -818,16 +786,14 @@ export function LooksmaxStudio() {
                     }}
                     role="button"
                     tabIndex={0}
-                    aria-label={scanStep === "front" ? "Select a front selfie" : "Select a side selfie"}
+                    aria-label={scanStep === "front" ? s.selectFront : s.selectSide}
                   >
                     <ImageIcon size={28} strokeWidth={1.75} className="shrink-0 text-[#B620FF]" aria-hidden="true" />
                     <span className="mt-3 text-base font-semibold text-zinc-100">
-                      {scanStep === "front" ? "Select front selfie" : "Select side selfie"}
+                      {scanStep === "front" ? s.selectFront : s.selectSide}
                     </span>
                     <span className="mt-1 text-xs text-zinc-400">
-                      {scanStep === "front"
-                        ? "Look straight ahead in clear daylight"
-                        : "Turn slightly left or right to show profile"}
+                      {scanStep === "front" ? s.frontHint : s.sideHint}
                     </span>
                   </div>
 
@@ -838,7 +804,7 @@ export function LooksmaxStudio() {
                       className={`inline-flex min-h-[52px] sm:min-h-14 w-full items-center justify-center gap-2 px-6 text-base ${LOOKSMAX_VIOLET_PILL_STYLE}`}
                     >
                       <ImageIcon size={17} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                      <span>Upload Photo</span>
+                      <span>{s.uploadPhotoBtn}</span>
                     </button>
 
                     <button
@@ -847,7 +813,7 @@ export function LooksmaxStudio() {
                       className="inline-flex min-h-[52px] sm:min-h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-white/75 bg-transparent px-6 text-base font-semibold text-white transition-colors hover:bg-white/10"
                     >
                       <Camera size={17} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                      <span>Use Camera</span>
+                      <span>{s.useCameraBtn}</span>
                     </button>
 
                     {scanStep === "side" && (
@@ -857,7 +823,7 @@ export function LooksmaxStudio() {
                         onClick={() => void runAnalysis()}
                         className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center text-sm font-medium text-zinc-400 transition-colors hover:text-white"
                       >
-                        Skip side selfie
+                        {s.skipSideBtn}
                       </button>
                     )}
                   </div>
@@ -894,7 +860,7 @@ export function LooksmaxStudio() {
           /* ─── HOME SCAN SCREEN: Mobile Native Card + Balanced 2-Column Desktop Studio ─── */
           <div className="mx-auto grid w-full max-w-[390px] items-center gap-8 md:max-w-[920px] md:grid-cols-[minmax(320px,380px)_minmax(0,1fr)] md:gap-10 lg:gap-14">
             <div className="mx-auto flex w-full max-w-[380px] flex-col items-center">
-              <nav aria-label="Scan modes" className="mb-3 grid w-full grid-cols-2 items-center text-center sm:mb-4">
+              <nav aria-label={s.tabFaceScan} className="mb-3 grid w-full grid-cols-2 items-center text-center sm:mb-4">
                 <button
                   type="button"
                   onClick={() => setActiveSlide(0)}
@@ -903,7 +869,7 @@ export function LooksmaxStudio() {
                   }`}
                   style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif" }}
                 >
-                  Face scan
+                  {s.faceScanTab}
                 </button>
                 <button
                   type="button"
@@ -913,7 +879,7 @@ export function LooksmaxStudio() {
                   }`}
                   style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif" }}
                 >
-                  You as a 10
+                  {s.youAsA10Tab}
                 </button>
               </nav>
 
@@ -961,9 +927,9 @@ export function LooksmaxStudio() {
               <div
                 className="mt-3 flex items-center justify-center gap-2.5 sm:mt-4"
                 role="tablist"
-                aria-label="Scan preview slides"
+                aria-label={s.tabFaceScan}
               >
-                {SLIDE_CARDS.map((slide, index) => {
+                {slideCards.map((slide, index) => {
                   const slideIndex = index as 0 | 1 | 2;
                   const isCurrent = activeSlide === slideIndex;
                   return (
@@ -972,7 +938,7 @@ export function LooksmaxStudio() {
                       type="button"
                       role="tab"
                       aria-selected={isCurrent}
-                      aria-label={`Slide ${index + 1}`}
+                      aria-label={`${index + 1}`}
                       onClick={() => setActiveSlide(slideIndex)}
                       className={`h-2 w-2 cursor-pointer rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                         isCurrent ? "bg-white" : "bg-zinc-600 hover:bg-zinc-400"
@@ -990,47 +956,31 @@ export function LooksmaxStudio() {
                   className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#B620FF]"
                   style={{ fontFamily: "var(--font-lm-mono), monospace" }}
                 >
-                  IN-BROWSER ENGINE · 100% FREE
+                  {s.inBrowserBadge} · {c.freeForever}
                 </p>
                 <h2
                   className="mt-2 text-3xl font-semibold tracking-tight text-white lg:text-4xl"
                   style={{ fontFamily: "var(--font-lm-serif), Georgia, serif", color: "#FFFFFF" }}
                 >
                   {activeSlide === 1
-                    ? "Preview your 10/10 headroom"
+                    ? s.asideTitle1
                     : activeSlide === 2
-                      ? "Geometry, traits & routine"
-                      : "Ratings and tailored recommendations"}
+                      ? s.asideTitle2
+                      : s.asideTitle0}
                 </h2>
                 <p className="mt-3 max-w-md text-sm leading-6 text-zinc-400">
-                  Add a front and optional side photo in your browser to inspect your overall percentile, six facial scores, structural feature labels, and daily grooming habits.
+                  {s.asideDesc}
                 </p>
               </div>
 
               <ol className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#121116]">
-                {[
-                  {
-                    step: "01",
-                    title: "Upload a front & side selfie",
-                    detail: "Pick JPG, PNG, or WEBP files or capture via webcam.",
-                  },
-                  {
-                    step: "02",
-                    title: "Inspect Ratings & analysis",
-                    detail: "Bell curve placement, six core scores, and six feature traits.",
-                  },
-                  {
-                    step: "03",
-                    title: "Save scorecard & follow routine",
-                    detail: "Download a PNG summary or track daily glow-up habits.",
-                  },
-                ].map((item) => (
+                {s.asideSteps.map((item) => (
                   <li key={item.step} className="flex items-start gap-3.5 px-4 py-3.5">
                     <span
                       className="mt-0.5 text-xs font-semibold tabular-nums text-[#B620FF]"
                       style={{ fontFamily: "var(--font-lm-mono), monospace" }}
                     >
-                      {item.step}
+                      0{item.step}
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-zinc-100">{item.title}</p>
@@ -1050,28 +1000,28 @@ export function LooksmaxStudio() {
                   <span>{activeCard.cta}</span>
                 </button>
                 <Link
-                  href="/looksmaxing/tips"
+                  href={localizeHref("/looksmaxing/tips")}
                   className="inline-flex min-h-12 items-center gap-2 rounded-full border border-zinc-800 bg-[#121116] px-5 text-sm font-semibold text-zinc-200 transition-colors hover:border-zinc-700 hover:text-white"
                 >
-                  <span>200+ Free Tips</span>
+                  <span>{lm.tips200Btn}</span>
                 </Link>
               </div>
             </aside>
           </div>
         ) : dockTab === "daily" ? (
           /* ─── GLOW UP ROUTINE TAB (Exact UI & Proportions from Reference) ─── */
-          <section aria-label="Glow up routine" className="mx-auto w-full max-w-[400px] py-2 sm:max-w-[420px]">
+          <section aria-label={s.glowUpRoutineTitle} className="mx-auto w-full max-w-[400px] py-2 sm:max-w-[420px]">
             {/* Header Row */}
             <div className="flex items-center justify-between gap-3">
               <h1
                 className="text-[22px] font-bold tracking-tight text-white"
                 style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
               >
-                Glow up routine
+                {s.glowUpRoutineTitle}
               </h1>
               <Link
-                href="/looksmaxing/onboarding"
-                aria-label="Routine settings"
+                href={localizeHref("/looksmaxing/onboarding")}
+                aria-label={messages.nav.settings}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-900 hover:text-zinc-200"
               >
                 <Settings size={20} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
@@ -1089,7 +1039,7 @@ export function LooksmaxStudio() {
             >
               <Image
                 src={avatarSrc}
-                alt="Your current profile photo"
+                alt={s.progressPicture}
                 width={68}
                 height={68}
                 unoptimized
@@ -1099,13 +1049,13 @@ export function LooksmaxStudio() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-start gap-6">
                   <div>
-                    <p className="text-[11px] font-medium text-zinc-400">Overall</p>
+                    <p className="text-[11px] font-medium text-zinc-400">{s.overall}</p>
                     <p className="mt-0.5 text-[26px] font-extrabold leading-none tabular-nums text-white">
                       {routineOverall}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-medium text-zinc-400">Potential</p>
+                    <p className="text-[11px] font-medium text-zinc-400">{s.potential}</p>
                     <div className="mt-0.5 flex items-center gap-1.5">
                       <span className="text-[26px] font-extrabold leading-none tabular-nums text-white">
                         {routinePotential}
@@ -1131,9 +1081,8 @@ export function LooksmaxStudio() {
 
             {/* Day Streak */}
             <div className="mt-6 mb-3.5 flex items-center gap-1.5 text-[19px] font-bold tracking-tight text-white">
-              <span className="tabular-nums">{streakDays}</span>
               <Flame size={19} strokeWidth={2} className="shrink-0 text-orange-400" aria-hidden="true" />
-              <span>day streak</span>
+              <span>{formatMessage(s.dayStreak, { count: streakDays })}</span>
             </div>
 
             {/* 4 Full-Capsule Interactive Violet Routine Pills */}
@@ -1178,7 +1127,7 @@ export function LooksmaxStudio() {
                 className="text-[19px] font-bold tracking-tight text-white"
                 style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
               >
-                Progress picture
+                {s.progressPicture}
               </h2>
 
               <button
@@ -1188,7 +1137,7 @@ export function LooksmaxStudio() {
               >
                 <span className="inline-flex items-center gap-3 text-[15px] font-medium text-zinc-100">
                   <Camera size={18} strokeWidth={1.75} className="shrink-0 text-zinc-300" aria-hidden="true" />
-                  <span>View your progress pics</span>
+                  <span>{s.viewProgressPics}</span>
                 </span>
                 <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
                   {savedHistory.length > 0 && (
@@ -1207,13 +1156,13 @@ export function LooksmaxStudio() {
                 <div className="mt-3 rounded-[24px] border border-zinc-800 bg-[#121116] p-4">
                   {savedHistory.length === 0 ? (
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-xs text-zinc-400">No scans saved yet on this device.</p>
+                      <p className="text-xs text-zinc-400">{s.noScansSaved}</p>
                       <button
                         type="button"
                         onClick={startNewScan}
                         className="cursor-pointer rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black"
                       >
-                        Add photo
+                        {s.addPhoto}
                       </button>
                     </div>
                   ) : (
@@ -1226,7 +1175,7 @@ export function LooksmaxStudio() {
                           {snap.thumbUri ? (
                             <Image
                               src={snap.thumbUri}
-                              alt={`Saved scan score ${snap.scores.overall}`}
+                              alt={`${s.overall} ${snap.scores.overall}`}
                               width={96}
                               height={96}
                               unoptimized
@@ -1251,7 +1200,7 @@ export function LooksmaxStudio() {
         ) : (
           /* ─── YOUR COACH TAB (Exact Image 6 UI on mobile + Interactive 2-column Coach Studio on md+) ─── */
           <section
-            aria-label="Your coach"
+            aria-label={s.yourCoachTitle}
             className="mx-auto w-full max-w-[420px] py-2 md:max-w-[900px]"
           >
             <div className="md:grid md:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] md:items-start md:gap-7">
@@ -1262,11 +1211,11 @@ export function LooksmaxStudio() {
                     className="text-xl font-bold tracking-tight text-white sm:text-2xl"
                     style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
                   >
-                    Your coach
+                    {s.yourCoachTitle}
                   </h1>
                   <Link
-                    href="/looksmaxing/onboarding"
-                    aria-label="Coach settings"
+                    href={localizeHref("/looksmaxing/onboarding")}
+                    aria-label={messages.nav.settings}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-900 hover:text-zinc-200"
                   >
                     <Settings size={19} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
@@ -1287,7 +1236,7 @@ export function LooksmaxStudio() {
                     <MessageCircleMore size={22} strokeWidth={1.85} aria-hidden="true" />
                   </span>
                   <span className="flex flex-1 items-center justify-between gap-3 px-4 py-3">
-                    <span className="text-sm font-semibold text-white sm:text-[15px]">Ask me anything</span>
+                    <span className="text-sm font-semibold text-white sm:text-[15px]">{s.askMeAnything}</span>
                     <ChevronRight size={18} strokeWidth={1.75} className="shrink-0 text-zinc-400" aria-hidden="true" />
                   </span>
                 </button>
@@ -1297,11 +1246,11 @@ export function LooksmaxStudio() {
                   className="mt-6 mb-3 text-base font-bold tracking-tight text-white sm:text-lg"
                   style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
                 >
-                  Learn how to...
+                  {s.learnHowTo}
                 </h2>
 
                 <ul className="space-y-3">
-                  {COACH_LEARN_TOPICS.map(({ id, title, tileClass, Icon }) => {
+                  {coachTopics.map(({ id, title, tileClass, Icon }) => {
                     const selected = activeCoachSelection === id && coachSelection !== null;
                     return (
                       <li key={id}>
@@ -1340,7 +1289,7 @@ export function LooksmaxStudio() {
                     className="mb-4 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-800 bg-[#121116] px-3.5 text-xs font-medium text-zinc-200 hover:text-white md:hidden"
                   >
                     <ChevronLeft size={15} strokeWidth={1.85} className="shrink-0" aria-hidden="true" />
-                    <span>Your coach</span>
+                    <span>{s.yourCoachTitle}</span>
                   </button>
                 )}
 
@@ -1355,17 +1304,17 @@ export function LooksmaxStudio() {
                           className="text-base font-bold text-white sm:text-lg"
                           style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
                         >
-                          Ask me anything
+                          {s.askMeAnything}
                         </h2>
                         <p className="text-xs text-zinc-400">
-                          Instant grooming, skincare, styling &amp; photo guidance in your browser.
+                          {s.coachSubtitle}
                         </p>
                       </div>
                     </div>
 
                     {/* Quick Tap Question Chips */}
                     <div className="mt-4 flex flex-wrap gap-2">
-                      {COACH_PROMPTS.map((prompt) => (
+                      {s.coachQuickPrompts.map((prompt) => (
                         <button
                           key={prompt}
                           type="button"
@@ -1404,14 +1353,14 @@ export function LooksmaxStudio() {
                       className="mt-4 flex gap-2"
                     >
                       <label htmlFor="coach-question-input" className="sr-only">
-                        Ask your coach a question
+                        {s.coachInputPlaceholder}
                       </label>
                       <input
                         id="coach-question-input"
                         type="text"
                         value={coachInput}
                         onChange={(event) => setCoachInput(event.target.value)}
-                        placeholder="Ask about jawline, skincare, hair, or photos..."
+                        placeholder={s.coachInputPlaceholder}
                         className="min-h-11 min-w-0 flex-1 rounded-full border border-zinc-800 bg-[#0B090E] px-4 text-sm text-white placeholder:text-zinc-500 focus:border-[#8510FF] focus:outline-none"
                       />
                       <button
@@ -1419,7 +1368,7 @@ export function LooksmaxStudio() {
                         className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 px-5 text-xs sm:text-sm ${LOOKSMAX_VIOLET_PILL_STYLE}`}
                       >
                         <Send size={14} strokeWidth={1.85} className="shrink-0" aria-hidden="true" />
-                        <span>Ask</span>
+                        <span>{s.askBtn}</span>
                       </button>
                     </form>
                   </div>
@@ -1465,13 +1414,13 @@ export function LooksmaxStudio() {
                         onClick={startNewScan}
                         className={`inline-flex min-h-12 flex-1 items-center justify-center px-5 text-sm ${LOOKSMAX_VIOLET_PILL_STYLE}`}
                       >
-                        Begin face scan
+                        {s.beginFaceScan}
                       </button>
                       <Link
-                        href="/looksmaxing/tips"
+                        href={localizeHref("/looksmaxing/tips")}
                         className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-5 text-xs font-semibold text-zinc-200 transition-colors hover:border-zinc-700 hover:text-white"
                       >
-                        <span>200+ Free Tips</span>
+                        <span>{lm.tips200Btn}</span>
                         <ArrowRight size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                       </Link>
                     </div>
@@ -1486,12 +1435,12 @@ export function LooksmaxStudio() {
       {/* Mobile Bottom 3-Item App Navigation Dock (md+ uses the top header bar so bottom never clips on laptop height) */}
       {scanStep === null && (
         <footer className="mx-auto w-full max-w-[420px] border-t border-white/10 px-4 pt-2 pb-[max(0.85rem,env(safe-area-inset-bottom))] md:hidden">
-          <nav aria-label="App navigation" className="grid grid-cols-3 items-center text-center">
+          <nav aria-label={messages.nav.mobileNavAria} className="grid grid-cols-3 items-center text-center">
             {(
               [
-                { id: "scan" as const, label: "scan", Icon: Scan },
-                { id: "daily" as const, label: "daily", Icon: CircleCheck },
-                { id: "coach" as const, label: "coach", Icon: MessageCircleMore },
+                { id: "scan" as const, label: s.navScan, Icon: Scan },
+                { id: "daily" as const, label: s.navDaily, Icon: CircleCheck },
+                { id: "coach" as const, label: s.navCoach, Icon: MessageCircleMore },
               ] as const
             ).map(({ id, label, Icon }) => {
               const active = dockTab === id;
@@ -1530,19 +1479,19 @@ export function LooksmaxStudio() {
           >
             <div className="flex items-center justify-between gap-3 border-b border-zinc-800 pb-3">
               <h3 id="share-title" className="text-lg font-semibold tracking-tight text-zinc-50">
-                Share your free score
+                {s.shareModalTitle}
               </h3>
               <button
                 type="button"
                 className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-100"
-                aria-label="Close share dialog"
+                aria-label={c.close}
                 onClick={() => setShareOpen(false)}
               >
                 <X size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
               </button>
             </div>
             <p className="mt-3 text-sm leading-6 text-zinc-400">
-              Shares only your score text and page link. Your photo stays on your device.
+              {s.shareModalDesc}
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2.5">
               <a
@@ -1552,7 +1501,7 @@ export function LooksmaxStudio() {
                 rel="noreferrer"
               >
                 <MessageCircle size={15} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                <span>WhatsApp</span>
+                <span>{s.shareWhatsapp}</span>
               </a>
               <a
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 px-4 text-xs font-semibold text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800"
@@ -1560,7 +1509,7 @@ export function LooksmaxStudio() {
                 target="_blank"
                 rel="noreferrer"
               >
-                <span>Post on X</span>
+                <span>{s.sharePostX}</span>
               </a>
               <a
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 px-4 text-xs font-semibold text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800"
@@ -1569,19 +1518,19 @@ export function LooksmaxStudio() {
                 rel="noreferrer"
               >
                 <Users size={15} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                <span>Facebook</span>
+                <span>{s.shareFacebook}</span>
               </a>
               <button
                 type="button"
                 className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 px-4 text-xs font-semibold text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800"
                 onClick={async () => {
                   await navigator.clipboard.writeText(shareText);
-                  showToast("Score copied.");
+                  showToast(s.toastScoreCopied);
                   setShareOpen(false);
                 }}
               >
                 <Link2 size={15} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                <span>Copy text</span>
+                <span>{s.shareCopyText}</span>
               </button>
             </div>
           </div>
@@ -1594,6 +1543,20 @@ export function LooksmaxStudio() {
           .lm-progress, .animate-spin { transition: none !important; animation: none !important; }
         }
       `}</style>
+    </div>
+  );
+}
+
+function ScorecardAvatar({ src }: { src: string }) {
+  return (
+    <div className="absolute -top-10 left-1/2 h-20 w-20 -translate-x-1/2 overflow-hidden rounded-full border border-white/20 bg-[#0B090E] ring-4 ring-[#0B090E] sm:-top-12 sm:h-24 sm:w-24">
+      <Image
+        src={src}
+        alt="Analyzed face avatar"
+        fill
+        unoptimized
+        className="object-cover"
+      />
     </div>
   );
 }
@@ -1621,39 +1584,47 @@ function RatingsCarousel({
   onTouchStart: (x: number) => void;
   onTouchEnd: (x: number) => void;
 }) {
-  const { scores, faceData, geometry, glowTips, percentile } = profile;
-  const genderLabel = gender === "female" ? "Femininity" : "Masculinity";
+  const { language, messages, localizeHref } = useLanguage();
+  const s = messages.looksmaxing.studio;
+  const lm = messages.looksmaxing;
+  const c = messages.common;
+  const { scores, faceData, geometry, percentile } = profile;
+  const genderLabel = gender === "female" ? s.femininity : s.masculinity;
+  const avatarSrc =
+    frontUri ??
+    (gender === "male" ? "/images/looksmax-male-model.png" : "/images/looksmax-female-model.png");
 
   const metrics = [
-    { label: "Overall", score: scores.overall },
-    { label: "Potential", score: scores.potential },
+    { label: s.overall, score: scores.overall },
+    { label: s.potential, score: scores.potential },
     { label: genderLabel, score: scores.masculinity },
-    { label: "Skin Quality", score: scores.skinQuality },
-    { label: "Jawline", score: scores.jawline },
-    { label: "Cheekbones", score: scores.cheekBones },
+    { label: s.skinQuality, score: scores.skinQuality },
+    { label: s.jawline, score: scores.jawline },
+    { label: s.cheekbones, score: scores.cheekBones },
   ];
 
   const analysisRows = [
-    { label: "Canthal Tilt", value: faceData.canthalTilt },
-    { label: "Eye Shape", value: faceData.eyeShape },
-    { label: "Eye Type", value: faceData.eyeType },
-    { label: "Face Shape", value: faceData.faceShape },
-    { label: "Maxilla Development", value: faceData.maxillaDevelopment },
-    { label: "Nose Shape", value: faceData.noseShape },
+    { label: s.canthalTilt, value: translateFaceValue(faceData.canthalTilt, language) },
+    { label: s.eyeShape, value: translateFaceValue(faceData.eyeShape, language) },
+    { label: s.eyeType, value: translateFaceValue(faceData.eyeType, language) },
+    { label: s.faceShape, value: translateFaceValue(faceData.faceShape, language) },
+    { label: s.maxillaDev, value: translateFaceValue(faceData.maxillaDevelopment, language) },
+    { label: s.noseShape, value: translateFaceValue(faceData.noseShape, language) },
   ];
 
   const geometryRows = [
-    { label: "Face W / H", value: geometry.faceWidthHeight },
-    { label: "Symmetry", value: geometry.symmetryOffset },
-    { label: "Canthal tilt", value: geometry.canthalTiltDeg },
-    { label: "Jaw / cheek", value: geometry.jawToCheek },
+    { label: s.faceWH, value: geometry.faceWidthHeight },
+    { label: s.symmetry, value: geometry.symmetryOffset },
+    { label: s.canthalTilt, value: geometry.canthalTiltDeg },
+    { label: s.jawCheek, value: geometry.jawToCheek },
   ];
 
   const isAnalysisHeading = ratingSlide >= 2;
+  const localizedGlowTips = s.glowTips.slice(0, 3);
 
   return (
     <section
-      aria-label={isAnalysisHeading ? "your analysis" : "Ratings"}
+      aria-label={isAnalysisHeading ? s.yourAnalysisHeading : s.ratingsHeading}
       className="mx-auto flex w-full max-w-[410px] flex-col items-center py-2 md:max-w-[460px] lg:max-w-[920px]"
       onTouchStart={(event) => onTouchStart(event.touches[0].clientX)}
       onTouchEnd={(event) => onTouchEnd(event.changedTouches[0].clientX)}
@@ -1662,8 +1633,8 @@ function RatingsCarousel({
         className="text-center text-2xl font-bold tracking-tight text-white lg:text-3xl"
         style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
       >
-        <span className="lg:hidden">{isAnalysisHeading ? "your analysis" : "Ratings"}</span>
-        <span className="hidden lg:inline">Ratings &amp; Analysis</span>
+        <span className="lg:hidden">{isAnalysisHeading ? s.yourAnalysisHeading : s.ratingsHeading}</span>
+        <span className="hidden lg:inline">{s.ratingsAnalysisHeading}</span>
       </h1>
 
       {/* Exportable Rating Cards (1-up carousel on mobile/tablet, side-by-side 2-column showcase on desktop) */}
@@ -1671,55 +1642,13 @@ function RatingsCarousel({
         className="w-full rounded-[28px] bg-[#0B090E] lg:mt-4 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-6"
         ref={cardRef}
       >
-        {/* Card 0: Overlapping Circular Avatar + Overall Score + Bell Curve */}
+        {/* Card 0: Overlapping Circular Avatar + 2x3 Metric Progress Bars */}
         <div
-          className={`relative mt-14 flex flex-col justify-between rounded-[28px] border border-white/15 bg-[#121116] px-4 pt-14 pb-6 text-center sm:mt-16 sm:px-5 sm:pt-16 ${
+          className={`relative mt-14 flex flex-col justify-between rounded-[28px] border border-white/15 bg-[#121116] px-5 pt-14 pb-5 sm:mt-16 sm:px-6 sm:pt-16 ${
             ratingSlide === 0 ? "block" : "hidden lg:flex"
           }`}
         >
-          <div className="absolute -top-10 left-1/2 h-20 w-20 -translate-x-1/2 overflow-hidden rounded-full border border-white/20 bg-[#0B090E] ring-4 ring-[#0B090E] sm:-top-12 sm:h-24 sm:w-24">
-            <Image
-              src={
-                frontUri ??
-                (gender === "male" ? "/images/looksmax-male-model.png" : "/images/looksmax-female-model.png")
-              }
-              alt="Analyzed face avatar"
-              fill
-              unoptimized
-              className="object-cover"
-            />
-          </div>
-
-          <div>
-            <p className="text-base font-medium text-zinc-200">Overall</p>
-            <p className="mt-0.5 text-[52px] font-extrabold leading-none tracking-tight tabular-nums text-white sm:text-[60px]">
-              {scores.overall}
-            </p>
-          </div>
-
-          <div className="mt-4">
-            <BellCurveView variant="violet" score={scores.overall} percentile={percentile} />
-          </div>
-        </div>
-
-        {/* Card 1: Overlapping Circular Avatar + 2x3 Metric Progress Bars */}
-        <div
-          className={`relative mt-14 flex flex-col justify-between rounded-[28px] border border-white/15 bg-[#121116] px-5 pt-14 pb-5 sm:mt-16 sm:px-6 sm:pt-16 ${
-            ratingSlide === 1 ? "block" : "hidden lg:flex"
-          }`}
-        >
-          <div className="absolute -top-10 left-1/2 h-20 w-20 -translate-x-1/2 overflow-hidden rounded-full border border-white/20 bg-[#0B090E] ring-4 ring-[#0B090E] sm:-top-12 sm:h-24 sm:w-24">
-            <Image
-              src={
-                frontUri ??
-                (gender === "male" ? "/images/looksmax-male-model.png" : "/images/looksmax-female-model.png")
-              }
-              alt="Analyzed face avatar"
-              fill
-              unoptimized
-              className="object-cover"
-            />
-          </div>
+          <ScorecardAvatar src={avatarSrc} />
 
           <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-5">
             {metrics.map((metric) => (
@@ -1734,7 +1663,10 @@ function RatingsCarousel({
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={metric.score}
-                  aria-label={`${metric.label} ${metric.score} out of 100`}
+                  aria-label={formatMessage(s.scoreOutOf100Aria, {
+                    label: metric.label,
+                    value: metric.score,
+                  })}
                 >
                   <div
                     className="lm-progress h-full rounded-full bg-[linear-gradient(90deg,#5618FE,#8B18FF)]"
@@ -1746,8 +1678,38 @@ function RatingsCarousel({
           </div>
 
           <p className="mt-5 text-center text-xs font-medium tracking-wide text-zinc-600">
-            rizz ai
+            {c.brandPrimary.toLowerCase()} {c.brandAccent.toLowerCase()}
           </p>
+        </div>
+
+        {/* Card 1: Overlapping Circular Avatar + Overall Score + Bell Curve */}
+        <div
+          className={`relative mt-14 flex flex-col justify-between rounded-[28px] border border-white/15 bg-[#121116] px-4 pt-14 pb-6 text-center sm:mt-16 sm:px-5 sm:pt-16 ${
+            ratingSlide === 1 ? "block" : "hidden lg:flex"
+          }`}
+        >
+          <ScorecardAvatar src={avatarSrc} />
+
+          <div>
+            <p className="text-base font-medium text-zinc-200">{s.overall}</p>
+            <p className="mt-0.5 text-[52px] font-extrabold leading-none tracking-tight tabular-nums text-white sm:text-[60px]">
+              {scores.overall}
+            </p>
+          </div>
+
+          <div className="mt-4">
+            <BellCurveView
+              variant="violet"
+              score={scores.overall}
+              percentile={percentile}
+              youreHereLabel={s.youreHere}
+              betterThanLabel={formatMessage(s.betterThanText, { pct: percentile })}
+              ariaLabel={formatMessage(s.scoreOutOf100Aria, {
+                label: s.overall,
+                value: scores.overall,
+              })}
+            />
+          </div>
         </div>
       </div>
 
@@ -1762,7 +1724,7 @@ function RatingsCarousel({
           onClick={onSave}
           className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black transition-colors hover:bg-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          <span>Save</span>
+          <span>{c.save}</span>
           <Download size={16} strokeWidth={2} className="shrink-0" aria-hidden="true" />
         </button>
 
@@ -1771,7 +1733,7 @@ function RatingsCarousel({
           onClick={onShare}
           className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black transition-colors hover:bg-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          <span>Share</span>
+          <span>{c.share}</span>
           <Send size={15} strokeWidth={2} className="shrink-0" aria-hidden="true" />
         </button>
       </div>
@@ -1784,7 +1746,7 @@ function RatingsCarousel({
             className="hidden text-lg font-bold tracking-tight text-white lg:block"
             style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
           >
-            your analysis
+            {s.yourAnalysisHeading}
           </h2>
           {analysisRows.map((row) => (
             <div
@@ -1801,7 +1763,7 @@ function RatingsCarousel({
             onClick={onShare}
             className="mt-2 block w-full cursor-pointer py-2 text-center text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-200"
           >
-            tap to share with your friends
+            {s.tapToShareFriends}
           </button>
         </div>
 
@@ -1811,14 +1773,14 @@ function RatingsCarousel({
             className="hidden text-lg font-bold tracking-tight text-white lg:block"
             style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FFFFFF" }}
           >
-            Ratios &amp; focus
+            {s.ratiosFocusHeading}
           </h2>
           <div className="rounded-[24px] border border-white/15 bg-[#121116] p-4 sm:p-5">
             <p
               className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400"
               style={{ fontFamily: "var(--font-lm-mono), monospace" }}
             >
-              FACIAL GEOMETRY READOUT
+              {s.geometryReadoutLabel}
             </p>
             <dl className="mt-3 grid grid-cols-2 gap-3">
               {geometryRows.map((row) => (
@@ -1837,16 +1799,16 @@ function RatingsCarousel({
 
           <div className="rounded-[24px] border border-white/15 bg-[#121116] p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-bold text-white">Focus recommendations</p>
+              <p className="text-sm font-bold text-white">{s.focusRecs}</p>
               <Link
-                href="/looksmaxing/tips"
+                href={localizeHref("/looksmaxing/tips")}
                 className="text-xs font-semibold text-[#B620FF] hover:text-white"
               >
-                200+ tips
+                {lm.tips200Btn}
               </Link>
             </div>
             <ul className="mt-3 space-y-2.5">
-              {glowTips.map((tip) => (
+              {localizedGlowTips.map((tip) => (
                 <li key={tip.id} className="rounded-xl border border-zinc-800 bg-[#0B090E] px-3.5 py-2.5">
                   <p className="text-xs font-semibold text-white">{tip.title}</p>
                   <p className="mt-0.5 text-xs leading-5 text-zinc-400">{tip.detail}</p>
@@ -1863,13 +1825,13 @@ function RatingsCarousel({
           type="button"
           onClick={() => onChangeSlide(Math.max(0, ratingSlide - 1) as 0 | 1 | 2 | 3)}
           disabled={ratingSlide === 0}
-          aria-label="Previous ratings slide"
+          aria-label={c.previous}
           className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-white disabled:opacity-25"
         >
           <ChevronLeft size={16} strokeWidth={1.85} aria-hidden="true" />
         </button>
 
-        <div className="flex items-center gap-2" role="tablist" aria-label="Ratings slides">
+        <div className="flex items-center gap-2" role="tablist" aria-label={s.ratingsHeading}>
           {[0, 1, 2, 3].map((idx) => {
             const slideIdx = idx as 0 | 1 | 2 | 3;
             const active = ratingSlide === slideIdx;
@@ -1879,7 +1841,7 @@ function RatingsCarousel({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                aria-label={`Ratings slide ${idx + 1}`}
+                aria-label={`${idx + 1}`}
                 onClick={() => onChangeSlide(slideIdx)}
                 className={`h-2 w-2 cursor-pointer rounded-full transition-colors ${
                   active ? "bg-white" : "bg-zinc-600 hover:bg-zinc-400"
@@ -1893,7 +1855,7 @@ function RatingsCarousel({
           type="button"
           onClick={() => onChangeSlide(Math.min(3, ratingSlide + 1) as 0 | 1 | 2 | 3)}
           disabled={ratingSlide === 3}
-          aria-label="Next ratings slide"
+          aria-label={c.next}
           className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-white disabled:opacity-25"
         >
           <ChevronRight size={16} strokeWidth={1.85} aria-hidden="true" />
@@ -1985,7 +1947,7 @@ function HeroFacePreview({
     <div className={`pointer-events-none absolute inset-x-0 ${preset.boxClass}`}>
       <Image
         src={modelSrc}
-        alt={`${gender === "male" ? "Male" : "Female"} facial analysis scan preview`}
+        alt="Look preview"
         fill
         priority
         sizes="(max-width: 440px) 100vw, 420px"

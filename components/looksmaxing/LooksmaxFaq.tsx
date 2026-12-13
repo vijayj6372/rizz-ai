@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { LOOKSMAX_FAQS } from "@/lib/looksmaxing/content";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function LooksmaxFaq() {
-  const [openId, setOpenId] = useState<string>(LOOKSMAX_FAQS[0].id);
+  const { messages } = useLanguage();
+  const lm = messages.looksmaxing;
+  const faqs = lm.faqs;
+  const [openId, setOpenId] = useState<string>(faqs[0]?.id ?? "");
 
   return (
     <section id="faq" className="mt-20 scroll-mt-28" aria-labelledby="faq-heading">
@@ -15,15 +18,15 @@ export function LooksmaxFaq() {
           className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-50"
           style={{ fontFamily: "var(--font-lm-serif), Georgia, serif" }}
         >
-          Frequently asked questions
+          {lm.faqHeading}
         </h2>
         <span className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-500">
-          Free &amp; Browser-Local
+          {lm.faqBadge}
         </span>
       </div>
 
       <div className="mt-5 divide-y divide-zinc-800 overflow-hidden rounded-2xl border border-zinc-800 bg-[#111114]">
-        {LOOKSMAX_FAQS.map((item) => {
+        {faqs.map((item) => {
           const open = openId === item.id;
           return (
             <div key={item.id}>

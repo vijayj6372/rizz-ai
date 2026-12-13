@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { coupleGames } from "@/data/coupleGamesData";
-import { SITE_URL } from "@/lib/seo";
+import { LANGUAGES } from "@/lib/i18n";
+import { buildAbsoluteLocalizedUrl, buildHreflangAlternates } from "@/lib/seo";
 
-const LAST_MODIFIED = new Date("2026-12-12T00:00:00.000Z");
+const LAST_MODIFIED = new Date("2026-12-13T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const primaryToolRoutes = [
@@ -26,39 +27,40 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const infoRoutes = ["/about", "/contact", "/privacy", "/terms", "/cookies"];
 
+  const buildLocalizedEntries = (
+    routePath: string,
+    changeFrequency: "daily" | "weekly" | "monthly",
+    priority: number
+  ): MetadataRoute.Sitemap => {
+    const alternates = { languages: buildHreflangAlternates(routePath) };
+    return LANGUAGES.map((lang) => ({
+      url: buildAbsoluteLocalizedUrl(routePath, lang.code),
+      lastModified: LAST_MODIFIED,
+      changeFrequency,
+      priority: lang.code === "en" ? priority : Math.max(0.4, Number((priority - 0.1).toFixed(1))),
+      alternates,
+    }));
+  };
+
   const coreEntries: MetadataRoute.Sitemap = [
-    {
-      url: SITE_URL,
-      lastModified: LAST_MODIFIED,
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    ...primaryToolRoutes.map((route) => ({
-      url: `${SITE_URL}${route}`,
-      lastModified: LAST_MODIFIED,
-      changeFrequency: "daily" as const,
-      priority: 0.9,
-    })),
-    ...secondaryRoutes.map((route) => ({
-      url: `${SITE_URL}${route}`,
+    ...buildLocalizedEntries("/", "daily", 1.0),
+    ...primaryToolRoutes.flatMap((r) => buildLocalizedEntries(r, "daily", 0.9)),
+    ...secondaryRoutes.flatMap((r) => buildLocalizedEntries(r, "weekly", 0.8)),
+    ...infoRoutes.flatMap((r) => buildLocalizedEntries(r, "monthly", 0.5)),
+  ];
+
+  const coupleGameEntries: MetadataRoute.Sitemap = coupleGames.map((game) => {
+    const gamePath = `/couple-games/${game.slug}`;
+    return {
+      url: buildAbsoluteLocalizedUrl(gamePath, "en"),
       lastModified: LAST_MODIFIED,
       changeFrequency: "weekly" as const,
       priority: 0.8,
-    })),
-    ...infoRoutes.map((route) => ({
-      url: `${SITE_URL}${route}`,
-      lastModified: LAST_MODIFIED,
-      changeFrequency: "monthly" as const,
-      priority: 0.5,
-    })),
-  ];
-
-  const coupleGameEntries: MetadataRoute.Sitemap = coupleGames.map((game) => ({
-    url: `${SITE_URL}/couple-games/${game.slug}`,
-    lastModified: LAST_MODIFIED,
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
+      alternates: {
+        languages: buildHreflangAlternates(gamePath),
+      },
+    };
+  });
 
   return [...coreEntries, ...coupleGameEntries];
 }

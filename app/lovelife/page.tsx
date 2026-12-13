@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
-import Link from "next/link";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   Wand2,
   RotateCcw,
-  Share2,
   Clock,
   Trash2,
   X,
@@ -14,7 +12,6 @@ import {
   Calendar,
   Baby,
   Copy,
-  ChevronRight,
   ChevronDown,
   ChevronUp,
   BarChart2,
@@ -22,14 +19,12 @@ import {
   Flame,
   MessageCircle,
   User,
-  Check,
 } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { CopiedToast } from "@/components/CopiedToast";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useLanguage } from "@/context/LanguageContext";
-import { TRANSLATIONS } from "@/data/translations";
 import { calculateLoveLife, LoveLifeResult } from "@/data/loveLifeData";
 
 const PRESET_COUPLES = [
@@ -40,8 +35,8 @@ const PRESET_COUPLES = [
 ];
 
 export default function LoveLifePage() {
-  const { language } = useLanguage();
-  const t = TRANSLATIONS[language] || TRANSLATIONS.en;
+  const { language, messages } = useLanguage();
+  const ll = messages.loveLife;
   // Input States - Empty by default with clear hint placeholders
   const [name1, setName1] = useState("");
   const [name2, setName2] = useState("");
@@ -60,7 +55,16 @@ export default function LoveLifePage() {
   );
   const [historyOpen, setHistoryOpen] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
-  const [toastMsg, setToastMsg] = useState("Copied to clipboard!");
+
+  // Live re-localize current result when language changes
+  useEffect(() => {
+    if (result) {
+      setResult(
+        calculateLoveLife(result.name1, result.name2, "rate-couple", undefined, undefined, undefined, language)
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language]);
 
   // Score Count Up Animation
   const animateScore = (target: number) => {
@@ -91,12 +95,12 @@ export default function LoveLifePage() {
 
   // Calculate Action
   const handleCalculate = useCallback(() => {
-    const calcName1 = name1.trim() || "Partner 1";
-    const calcName2 = name2.trim() || "Partner 2";
+    const calcName1 = name1.trim() || ll.partner1Fallback;
+    const calcName2 = name2.trim() || ll.partner2Fallback;
 
     setIsCalculating(true);
     setTimeout(() => {
-      const res = calculateLoveLife(calcName1, calcName2, "rate-couple");
+      const res = calculateLoveLife(calcName1, calcName2, "rate-couple", undefined, undefined, undefined, language);
       setResult(res);
       setIsCalculating(false);
       setActiveStepTab("score");
@@ -114,14 +118,13 @@ export default function LoveLifePage() {
         return [res, ...filtered].slice(0, 30);
       });
     }, 600);
-  }, [name1, name2, setHistory]);
+  }, [name1, name2, language, ll.partner1Fallback, ll.partner2Fallback, setHistory]);
 
   // Copy Summary
   const handleCopySummary = () => {
     if (!result) return;
-    const summaryText = `LoveLife Marriage & Children Prediction\n${result.name1} & ${result.name2}\nOverall Match: ${result.score}%\n\nWedding: ${result.marriageText}\nChildren: ${result.childrenText}\n\nCalculated on LoveLife Calculator!`;
+    const summaryText = `${ll.headerTitle}\n${result.name1} & ${result.name2}\n${ll.compatibility}: ${result.score}%\n\n${ll.weddingPredictionTitle}: ${result.marriageText}\n${ll.childrenForecastTitle}: ${result.childrenText}`;
     navigator.clipboard.writeText(summaryText);
-    setToastMsg("Prediction copied to clipboard!");
     setToastVisible(true);
   };
 
@@ -130,12 +133,12 @@ export default function LoveLifePage() {
       showBack={true}
       backHref="/"
       variant="dark"
-      header={<HeaderTitle title="LoveLife Calculator" />}
+      header={<HeaderTitle title={ll.headerTitle} />}
       rightAction={
         <button
           onClick={() => setHistoryOpen(true)}
           className="relative p-2 text-white/80 hover:text-white transition-colors bg-white/10 hover:bg-white/20 rounded-full"
-          title="Prediction History"
+          title={ll.savedHistoryTitle}
         >
           <Clock size={20} />
           {history.length > 0 && (
@@ -148,23 +151,23 @@ export default function LoveLifePage() {
     >
       <CopiedToast
         visible={toastVisible}
-        message={toastMsg}
+        message={ll.reportCopiedToast}
         onHide={() => setToastVisible(false)}
       />
 
       {/* Main Container */}
       <div className="w-full max-w-xl mx-auto space-y-6 pb-20 text-white font-sans">
         <section className="text-center pt-1">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white">LoveLife Compatibility Calculator</h1>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-white">{ll.heading}</h1>
           <p className="text-sm text-slate-300 max-w-lg mx-auto mt-2">
-            Explore a playful compatibility score, marriage forecast, and future family prediction for two names. This calculator is for entertainment and conversation starters.
+            {ll.intro}
           </p>
         </section>
 
         {/* Header Tagline */}
         <div className="text-center pt-1 pb-1">
           <p className="text-xs md:text-sm text-slate-300 max-w-sm mx-auto">
-            Test your compatibility, forecast your wedding date, and predict your future children!
+            {ll.tagline}
           </p>
         </div>
 
@@ -174,8 +177,8 @@ export default function LoveLifePage() {
             <div className="flex items-center gap-2.5">
               <Heart size={20} className="text-rose-400 shrink-0" aria-hidden="true" />
               <div>
-                <h2 className="text-sm md:text-base font-bold text-white">Couple Compatibility</h2>
-                <p className="text-xs text-rose-300">Enter names to calculate marriage &amp; family</p>
+                <h2 className="text-sm md:text-base font-bold text-white">{ll.coupleCompatibility}</h2>
+                <p className="text-xs text-rose-300">{ll.coupleCompSub}</p>
               </div>
             </div>
           </div>
@@ -184,13 +187,13 @@ export default function LoveLifePage() {
             {/* Person 1 Name */}
             <div className="space-y-1.5 bg-white/5 p-3.5 rounded-2xl border border-white/10">
               <label className="text-xs font-semibold text-slate-300 flex items-center gap-1">
-                <User size={14} className="text-rose-400" /> Person 1
+                <User size={14} className="text-rose-400" /> {ll.person1}
               </label>
               <input
                 type="text"
                 value={name1}
                 onChange={(e) => setName1(e.target.value)}
-                placeholder="Enter your name"
+                placeholder={ll.enterYourName}
                 className="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-rose-400 transition-colors"
               />
             </div>
@@ -199,7 +202,7 @@ export default function LoveLifePage() {
             <button
               onClick={handleSwapNames}
               className="w-10 h-10 mx-auto rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-rose-300 transition-transform hover:scale-110 active:scale-95"
-              title="Swap names"
+              title={ll.swapNames}
             >
               <ArrowUpDown size={18} />
             </button>
@@ -207,13 +210,13 @@ export default function LoveLifePage() {
             {/* Person 2 Name */}
             <div className="space-y-1.5 bg-white/5 p-3.5 rounded-2xl border border-white/10">
               <label className="text-xs font-semibold text-slate-300 flex items-center gap-1">
-                <Heart size={14} className="text-pink-400" /> Person 2
+                <Heart size={14} className="text-pink-400" /> {ll.person2}
               </label>
               <input
                 type="text"
                 value={name2}
                 onChange={(e) => setName2(e.target.value)}
-                placeholder="Enter your partner's name"
+                placeholder={ll.enterPartnerName}
                 className="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-rose-400 transition-colors"
               />
             </div>
@@ -221,7 +224,7 @@ export default function LoveLifePage() {
 
           {/* Quick Preset Couples */}
           <div className="pt-1">
-            <span className="text-[11px] font-semibold text-slate-400">Try Popular Couples:</span>
+            <span className="text-[11px] font-semibold text-slate-400">{ll.tryPopularCouples}</span>
             <div className="flex flex-wrap gap-1.5 mt-1.5">
               {PRESET_COUPLES.map((c, i) => (
                 <button
@@ -247,12 +250,12 @@ export default function LoveLifePage() {
             {isCalculating ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Calculating Marriage & Children...
+                {ll.calculatingBtn}
               </>
             ) : (
               <>
                 <Wand2 size={18} strokeWidth={1.75} className="shrink-0" />
-                Calculate Love & Marriage Prediction
+                {ll.calculateBtn}
               </>
             )}
           </button>
@@ -307,7 +310,7 @@ export default function LoveLifePage() {
                     {displayScore}%
                   </span>
                   <span className="text-[10px] uppercase font-bold text-rose-300/80 tracking-widest mt-0.5">
-                    Compatibility
+                    {ll.compatibility}
                   </span>
                 </div>
               </div>
@@ -320,7 +323,7 @@ export default function LoveLifePage() {
                 onClick={handleCopySummary}
                 className="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-4 py-2 rounded-xl inline-flex items-center gap-1.5 transition-colors"
               >
-                <Copy size={14} /> Copy Marriage Report
+                <Copy size={14} /> {ll.copyMarriageReport}
               </button>
             </div>
 
@@ -335,7 +338,7 @@ export default function LoveLifePage() {
                 }`}
               >
                 <Calendar size={14} className="shrink-0" aria-hidden="true" />
-                Wedding Forecast
+                {ll.weddingForecastTab}
               </button>
               <button
                 onClick={() => setActiveStepTab("children")}
@@ -346,7 +349,7 @@ export default function LoveLifePage() {
                 }`}
               >
                 <Baby size={14} className="shrink-0" aria-hidden="true" />
-                Children Forecast
+                {ll.childrenForecastTab}
               </button>
               <button
                 onClick={() => setActiveStepTab("metrics")}
@@ -357,7 +360,7 @@ export default function LoveLifePage() {
                 }`}
               >
                 <BarChart2 size={14} className="shrink-0" aria-hidden="true" />
-                Chemistry Stats
+                {ll.chemistryStatsTab}
               </button>
             </div>
 
@@ -369,15 +372,15 @@ export default function LoveLifePage() {
                   <div className="flex items-center gap-2.5 pb-2.5 border-b border-zinc-800">
                     <Calendar size={20} className="text-rose-400 shrink-0" aria-hidden="true" />
                     <div>
-                      <h3 className="text-sm font-bold text-white">Wedding Date Prediction</h3>
-                      <p className="text-xs text-rose-300">Destiny Marriage Timeline</p>
+                      <h3 className="text-sm font-bold text-white">{ll.weddingPredictionTitle}</h3>
+                      <p className="text-xs text-rose-300">{ll.weddingPredictionSub}</p>
                     </div>
                   </div>
 
                   <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-rose-300 flex items-center gap-1.5">
-                        <Calendar size={15} /> Expected Ceremony Date
+                        <Calendar size={15} /> {ll.expectedCeremonyDate}
                       </span>
                       <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-500/30">
                         {result.marriageMonthYear}
@@ -396,18 +399,18 @@ export default function LoveLifePage() {
                   <div className="flex items-center gap-2.5 pb-2.5 border-b border-zinc-800">
                     <Baby size={20} className="text-pink-400 shrink-0" aria-hidden="true" />
                     <div>
-                      <h3 className="text-sm font-bold text-white">Future Children Forecast</h3>
-                      <p className="text-xs text-pink-300">Family Growth &amp; Baby Timeline</p>
+                      <h3 className="text-sm font-bold text-white">{ll.childrenForecastTitle}</h3>
+                      <p className="text-xs text-pink-300">{ll.childrenForecastSub}</p>
                     </div>
                   </div>
 
                   <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-pink-300 flex items-center gap-1.5">
-                        <Baby size={15} /> Total Expected Children
+                        <Baby size={15} /> {ll.totalExpectedChildren}
                       </span>
                       <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-200 border border-pink-500/30">
-                        {result.childrenCount} {result.childrenCount === 1 ? "Child" : "Children"}
+                        {result.childrenCount} {result.childrenCount === 1 ? ll.childSingular : ll.childrenPlural}
                       </span>
                     </div>
                     <p className="text-sm font-semibold text-white leading-relaxed pt-1">
@@ -423,14 +426,14 @@ export default function LoveLifePage() {
                   <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
                     <div className="flex items-center gap-2">
                       <BarChart2 size={18} className="text-purple-400" />
-                      <h3 className="text-sm font-bold text-white">Chemistry Breakdown</h3>
+                      <h3 className="text-sm font-bold text-white">{ll.chemistryBreakdown}</h3>
                     </div>
                     <button
                       onClick={() => setShowMetrics(!showMetrics)}
                       className="text-xs text-purple-300 hover:text-purple-200 font-medium flex items-center gap-1"
                     >
                       {showMetrics ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                      {showMetrics ? "Hide Details" : "Show Details"}
+                      {showMetrics ? ll.hideDetails : ll.showDetails}
                     </button>
                   </div>
 
@@ -440,7 +443,7 @@ export default function LoveLifePage() {
                         <div className="flex justify-between text-slate-300">
                           <span className="inline-flex items-center gap-1.5">
                             <Heart size={13} className="text-rose-400 shrink-0" aria-hidden="true" />
-                            Romance Level
+                            {ll.romanceLevel}
                           </span>
                           <span className="font-bold text-white">{result.metrics.romance}%</span>
                         </div>
@@ -453,7 +456,7 @@ export default function LoveLifePage() {
                         <div className="flex justify-between text-slate-300">
                           <span className="inline-flex items-center gap-1.5">
                             <MessageCircle size={13} className="text-pink-400 shrink-0" aria-hidden="true" />
-                            Communication Match
+                            {ll.communicationMatch}
                           </span>
                           <span className="font-bold text-white">{result.metrics.communication}%</span>
                         </div>
@@ -466,7 +469,7 @@ export default function LoveLifePage() {
                         <div className="flex justify-between text-slate-300">
                           <span className="inline-flex items-center gap-1.5">
                             <Flame size={13} className="text-orange-400 shrink-0" aria-hidden="true" />
-                            Passion Spark
+                            {ll.passionSpark}
                           </span>
                           <span className="font-bold text-white">{result.metrics.passion}%</span>
                         </div>
@@ -479,7 +482,7 @@ export default function LoveLifePage() {
                         <div className="flex justify-between text-slate-300">
                           <span className="inline-flex items-center gap-1.5">
                             <Compass size={13} className="text-indigo-400 shrink-0" aria-hidden="true" />
-                            Harmony Score
+                            {ll.harmonyScore}
                           </span>
                           <span className="font-bold text-white">{result.metrics.harmony}%</span>
                         </div>
@@ -499,7 +502,7 @@ export default function LoveLifePage() {
                 onClick={() => setResult(null)}
                 className="bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3 rounded-2xl text-xs inline-flex items-center gap-2 border border-white/15 transition-all"
               >
-                <RotateCcw size={16} /> Recalculate LoveLife Prediction
+                <RotateCcw size={16} /> {ll.recalculateBtn}
               </button>
             </div>
           </div>
@@ -512,9 +515,9 @@ export default function LoveLifePage() {
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full max-h-[80vh] flex flex-col p-6 text-white relative">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Clock size={16} className="text-rose-400" /> Saved LoveLife Calculations ({history.length})
+                <Clock size={16} className="text-rose-400" /> {ll.savedHistoryTitle} ({history.length})
               </h3>
-              <button onClick={() => setHistoryOpen(false)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setHistoryOpen(false)} className="text-slate-400 hover:text-white" aria-label={messages.common.close}>
                 <X size={18} />
               </button>
             </div>
@@ -522,14 +525,16 @@ export default function LoveLifePage() {
             <div className="flex-1 overflow-y-auto py-3 space-y-2.5 scrollbar-thin">
               {history.length === 0 ? (
                 <p className="text-xs text-slate-400 text-center py-8">
-                  No previous calculations saved yet. Try entering two names!
+                  {ll.noSavedHistory}
                 </p>
               ) : (
                 history.map((item) => (
                   <div
                     key={item.id}
                     onClick={() => {
-                      setResult(item);
+                      setResult(
+                        calculateLoveLife(item.name1, item.name2, "rate-couple", undefined, undefined, undefined, language)
+                      );
                       setName1(item.name1);
                       setName2(item.name2);
                       setHistoryOpen(false);
@@ -539,7 +544,7 @@ export default function LoveLifePage() {
                   >
                     <div>
                       <div className="text-xs font-bold text-white">
-                        {item.name1} & {item.name2}
+                        {item.name1} &amp; {item.name2}
                       </div>
                       <div className="text-[10px] text-slate-400">
                         {new Date(item.createdAt).toLocaleDateString()} • {item.marriageMonthYear}
@@ -557,7 +562,7 @@ export default function LoveLifePage() {
                   onClick={() => setHistory([])}
                   className="text-xs text-rose-400 hover:text-rose-300 font-semibold flex items-center gap-1 ml-auto"
                 >
-                  <Trash2 size={12} /> Clear History
+                  <Trash2 size={12} /> {ll.clearHistory}
                 </button>
               </div>
             )}

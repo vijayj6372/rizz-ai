@@ -1,51 +1,56 @@
+import type { Metadata } from "next";
 import {
-  SITE_URL,
+  buildAbsoluteLocalizedUrl,
   buildBreadcrumbJsonLd,
-  buildPageMetadata,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
   serializeJsonLd,
 } from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-const title = "AI Chat Screenshot Reply Generator";
-const description =
-  "Upload chat screenshots from Tinder, Hinge, Bumble, or Instagram to get instant Rizz AI replies, clever openers, and dating wingman suggestions.";
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("uploadScreenshot", "/upload-screenshot", {
+    keywords: [
+      "Rizz AI screenshot",
+      "AI wingman",
+      "Tinder reply generator",
+      "Hinge reply assistant",
+      "Bumble chat replies",
+      "dating chat coach",
+    ],
+  });
+}
 
-export const metadata = buildPageMetadata({
-  title,
-  description,
-  path: "/upload-screenshot",
-  keywords: [
-    "Rizz AI screenshot",
-    "AI wingman",
-    "Tinder reply generator",
-    "Hinge reply assistant",
-    "Bumble chat replies",
-    "dating chat coach",
-  ],
-  ogTitle: "AI Wingman: Chat Screenshot Reply Generator | Rizz AI",
-});
-
-const appSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Rizz AI Screenshot Reply Generator",
-  url: `${SITE_URL}/upload-screenshot`,
-  applicationCategory: "LifestyleApplication",
-  operatingSystem: "Web",
-  isAccessibleForFree: true,
-  description,
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-};
-
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "AI Wingman", path: "/upload-screenshot" },
-]);
-
-export default function UploadScreenshotLayout({
+export default async function UploadScreenshotLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const seoEntry = messages.seo.routes.uploadScreenshot;
+
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: messages.wingman.title,
+    url: buildAbsoluteLocalizedUrl("/upload-screenshot", locale),
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Web",
+    isAccessibleForFree: true,
+    inLanguage: locale,
+    description: seoEntry.description,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.nav.aiWingman, path: "/upload-screenshot" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

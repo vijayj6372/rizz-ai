@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { Flame, Heart, Globe, ArrowUp, Award, Shield, Zap, MessageSquare, Users, Gamepad2 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { TRANSLATIONS } from "@/data/translations";
 import { playClickSound } from "@/lib/sound";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -14,8 +13,8 @@ interface SiteFooterProps {
 }
 
 export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
-  const { language, currentLanguageOption } = useLanguage();
-  const t = TRANSLATIONS[language] || TRANSLATIONS.en;
+  const { currentLanguageOption, messages, localizeHref } = useLanguage();
+  void onOpenSettings;
 
   const scrollToTop = () => {
     playClickSound();
@@ -23,34 +22,30 @@ export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
   };
 
   const tools = [
-    { icon: MessageSquare, label: "Chat Assistant", href: "/upload-screenshot", color: "primary" },
-    { icon: Award, label: "Looksmaxing", href: "/looksmaxing", color: "accent" },
-    { icon: Users, label: "Couple Games", href: "/couple-games", color: "secondary" },
-    { icon: Heart, label: "Pickup Lines", href: "/pickup-line", color: "destructive" },
-    { icon: Flame, label: "Love Test", href: "/lovetest", color: "secondary" },
-    { icon: Gamepad2, label: "Fun Features", href: "/fun-features", color: "success" },
+    { icon: MessageSquare, label: messages.footer.aiWingmanScreenshot, href: "/upload-screenshot", color: "primary" },
+    { icon: Award, label: messages.footer.looksmaxingRating, href: "/looksmaxing", color: "accent" },
+    { icon: Users, label: messages.footer.coupleGamesQuizzes, href: "/couple-games", color: "secondary" },
+    { icon: Heart, label: messages.footer.pickupLineGenerator, href: "/pickup-line", color: "destructive" },
+    { icon: Flame, label: messages.footer.loveTestCompatibility, href: "/lovetest", color: "secondary" },
+    { icon: Gamepad2, label: messages.footer.allFeaturesHub, href: "/fun-features", color: "success" },
   ];
 
   const footerLinks = {
     company: [
-      { label: "About RizzAI", href: "/about" },
-      { label: "Contact & Support", href: "/contact" },
-      { label: "Blog", href: "/blog" },
-      { label: "Careers", href: "/careers" },
-      { label: "Press Kit", href: "/press" },
+      { label: messages.footer.aboutRizzAi, href: "/about" },
+      { label: messages.footer.contactSupport, href: "/contact" },
     ],
     legal: [
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Terms of Service", href: "/terms" },
-      { label: "Cookie Policy", href: "/cookies" },
-      { label: "Data Deletion", href: "/data-deletion" },
+      { label: messages.footer.privacyPolicy, href: "/privacy" },
+      { label: messages.footer.termsOfService, href: "/terms" },
+      { label: messages.footer.cookiePolicy, href: "/cookies" },
     ],
     resources: [
-      { label: "Help Center", href: "/help" },
-      { label: "API Docs", href: "/api-docs" },
-      { label: "Community", href: "/community" },
-      { label: "Feature Requests", href: "/feedback" },
-      { label: "Status Page", href: "/status" },
+      { label: messages.footer.looksmaxingTips, href: "/looksmaxing/tips" },
+      { label: messages.footer.rateMyCrush, href: "/rate-my-crush" },
+      { label: messages.footer.roastMySelfie, href: "/roast-my-selfie" },
+      { label: messages.footer.firefunAnalyzer, href: "/firefun" },
+      { label: messages.footer.lovelifePredictor, href: "/lovelife" },
     ],
   };
 
@@ -61,21 +56,23 @@ export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
         <div className="grid grid-cols-2 lg:grid-cols-6 gap-8 lg:gap-12 mb-16">
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-6">
-            <Link href="/" className="inline-flex items-center gap-2" aria-label="RizzAI Home">
+            <Link href={localizeHref("/")} className="inline-flex items-center gap-2" aria-label={`${messages.common.brandPrimary} ${messages.common.brandAccent}`}>
               <Flame size={22} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
-              <span className="text-heading-lg font-extrabold text-foreground">RizzAI</span>
+              <span className="text-heading-lg font-extrabold text-foreground">
+                {messages.common.brandPrimary} {messages.common.brandAccent}
+              </span>
             </Link>
 
             <p className="text-body-md text-foreground-muted leading-relaxed max-w-xs m-0">
-              Your AI dating wingman & style coach. Free, private, instant. Level up your dating game with 15+ tools.
+              {messages.footer.brandDesc}
             </p>
 
             {/* Social Links */}
-            <div className="flex items-center gap-4" role="list" aria-label="Social media links">
+            <div className="flex items-center gap-4" role="list">
               <Link
                 href="https://twitter.com/rizzai"
                 className="w-10 h-10 rounded-xl bg-background-alt border border-border flex items-center justify-center text-foreground-muted hover:text-primary hover:border-primary/50 transition-colors"
-                aria-label="Twitter"
+                aria-label="X / Twitter"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -91,34 +88,34 @@ export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
             </div>
 
             {/* Trust Badges */}
-            <div className="flex flex-wrap gap-2" role="list" aria-label="Trust badges">
+            <div className="flex flex-wrap gap-2" role="list">
               <Badge variant="outline" size="sm">
                 <Shield className="w-3 h-3 mr-1" />
-                100% Private
+                {messages.footer.trustPrivate}
               </Badge>
               <Badge variant="outline" size="sm">
                 <Zap className="w-3 h-3 mr-1" />
-                Instant
+                {messages.footer.trustInstant}
               </Badge>
               <Badge variant="outline" size="sm">
                 <Globe className="w-3 h-3 mr-1" />
-                50+ Languages
+                {messages.footer.trustLanguages}
               </Badge>
               <Badge variant="outline" size="sm">
                 <Heart className="w-3 h-3 mr-1" />
-                Free Forever
+                {messages.common.freeForever}
               </Badge>
             </div>
           </div>
 
           {/* Product Tools */}
           <div>
-            <h4 className="text-label-lg font-extrabold text-foreground mb-4">AI Tools</h4>
+            <h4 className="text-label-lg font-extrabold text-foreground mb-4">{messages.footer.colAiTools}</h4>
             <ul className="space-y-3" role="list">
               {tools.map((tool) => (
-                <li key={tool.label}>
+                <li key={tool.href}>
                   <Link
-                    href={tool.href}
+                    href={localizeHref(tool.href)}
                     className="flex items-center gap-3 text-body-md text-foreground-muted hover:text-primary transition-colors group"
                   >
                     <div className="w-8 h-8 rounded-lg bg-background-alt flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -133,13 +130,13 @@ export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
 
           {/* Company */}
           <div>
-            <h4 className="text-label-lg font-extrabold text-foreground mb-4">Company</h4>
-            <nav aria-label="Company links">
+            <h4 className="text-label-lg font-extrabold text-foreground mb-4">{messages.footer.colPlatformLegal}</h4>
+            <nav aria-label={messages.footer.colPlatformLegal}>
               <ul className="space-y-3">
                 {footerLinks.company.map((link) => (
                   <li key={link.href}>
                     <Link
-                      href={link.href}
+                      href={localizeHref(link.href)}
                       className="text-body-md text-foreground-muted hover:text-primary transition-colors"
                     >
                       {link.label}
@@ -152,13 +149,13 @@ export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
 
           {/* Legal */}
           <div>
-            <h4 className="text-label-lg font-extrabold text-foreground mb-4">Legal</h4>
-            <nav aria-label="Legal links">
+            <h4 className="text-label-lg font-extrabold text-foreground mb-4">{messages.footer.colLegal}</h4>
+            <nav aria-label={messages.footer.colLegal}>
               <ul className="space-y-3">
                 {footerLinks.legal.map((link) => (
                   <li key={link.href}>
                     <Link
-                      href={link.href}
+                      href={localizeHref(link.href)}
                       className="text-body-md text-foreground-muted hover:text-primary transition-colors"
                     >
                       {link.label}
@@ -171,13 +168,13 @@ export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
 
           {/* Resources */}
           <div>
-            <h4 className="text-label-lg font-extrabold text-foreground mb-4">Resources</h4>
-            <nav aria-label="Resource links">
+            <h4 className="text-label-lg font-extrabold text-foreground mb-4">{messages.footer.colLooksAppearance}</h4>
+            <nav aria-label={messages.footer.colLooksAppearance}>
               <ul className="space-y-3">
                 {footerLinks.resources.map((link) => (
                   <li key={link.href}>
                     <Link
-                      href={link.href}
+                      href={localizeHref(link.href)}
                       className="text-body-md text-foreground-muted hover:text-primary transition-colors"
                     >
                       {link.label}
@@ -189,34 +186,20 @@ export function SiteFooter({ onOpenSettings }: SiteFooterProps) {
           </div>
         </div>
 
-        {/* Semantic SEO & Keyword Overview */}
-        <div className="border-t border-border pt-8 pb-8 text-xs text-foreground-muted leading-relaxed">
-          <p className="mb-2">
-            <strong>Rizz AI (rizzai.space)</strong> is the leading free online AI dating assistant,
-            conversation reply generator, and flirting companion. Generate high-response pickup lines
-            for Tinder, Hinge, and Bumble, calculate PSL facial harmony with Looksmaxing AI, test name
-            compatibility, and play couple games.
-          </p>
-          <p className="m-0 text-[11px] text-foreground-subtle">
-            Disclaimer: RizzAI is an independent entertainment platform. Tinder, Bumble, Hinge, and
-            WhatsApp are registered trademarks of their respective owners.
-          </p>
-        </div>
-
         {/* Bottom Bar: Copyright & Back to Top */}
         <div className="border-t border-border pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-body-sm text-foreground-muted">
           <div>
-            &copy; {new Date().getFullYear()} RizzAI (rizzai.space). All rights reserved.
+            {messages.footer.copyright}
           </div>
 
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-foreground-muted">
               <Globe className="w-4 h-4" />
-              <span>English</span>
+              <span>{currentLanguageOption.nativeName}</span>
               <span>•</span>
-              <span>50+ languages</span>
+              <span>{messages.footer.trustLanguages}</span>
             </div>
-            <Button variant="ghost" size="sm" className="rounded-full p-2" onClick={scrollToTop} aria-label="Back to top">
+            <Button variant="ghost" size="sm" className="rounded-full p-2" onClick={scrollToTop} aria-label={messages.common.backToTop}>
               <ArrowUp className="w-4 h-4" />
             </Button>
           </div>

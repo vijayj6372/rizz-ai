@@ -1,3 +1,6 @@
+import { resolveLanguageCode, type LanguageCode } from "@/lib/i18n";
+import { LOVE_LIFE_LOCALE_PACKS } from "@/locales/datasets/loveLife";
+
 export type FeatureMode =
   | "rate-bf"
   | "rate-gf"
@@ -153,7 +156,7 @@ export interface RateExMetrics {
   greenFlagsCount: number;
   redFlagsCount: number;
   regretProbability: number;
-  shouldYouTextThem: "NEVER!" | "NO WAY 🚫" | "MAYBE FRIENDS 🤝" | "SLIGHT REGRET 😅";
+  shouldYouTextThem: string;
   moveOnScore: number;
 }
 
@@ -265,14 +268,35 @@ const ROAST_QUOTES = [
   "Main character syndrome level: 99.9%. They treat relationships like an audition for a reality TV show 📺.",
 ];
 
+export function getLocalizedFeatureModes(language: LanguageCode | string = "en"): FeatureModeConfig[] {
+  const norm = resolveLanguageCode(language);
+  const pack = LOVE_LIFE_LOCALE_PACKS[norm] || LOVE_LIFE_LOCALE_PACKS.en;
+  return FEATURE_MODES.map((base) => {
+    const ov = pack.modes[base.id];
+    if (!ov) return base;
+    return {
+      ...base,
+      title: ov.title,
+      subtitle: ov.subtitle,
+      badge: ov.badge,
+      person1Label: ov.person1Label,
+      person2Label: ov.person2Label,
+    };
+  });
+}
+
 export function calculateLoveLife(
   name1: string,
   name2: string = "",
   mode: FeatureMode = "rate-couple",
   photo1?: string,
   photo2?: string,
-  quizAnswers?: Record<string, string>
+  quizAnswers?: Record<string, string>,
+  language: LanguageCode | string = "en"
 ): LoveLifeResult {
+  const normLang = resolveLanguageCode(language);
+  const pack = LOVE_LIFE_LOCALE_PACKS[normLang] || LOVE_LIFE_LOCALE_PACKS.en;
+
   const n1 = name1.trim().toLowerCase() || "person a";
   const n2 = name2.trim().toLowerCase() || "person b";
   const combined = [n1, n2, mode].sort().join("+");
@@ -284,41 +308,32 @@ export function calculateLoveLife(
   }
   const absHash = Math.abs(hash);
 
-  // Score boost from quiz if answered
   const quizBonus = quizAnswers ? Object.keys(quizAnswers).length * 2 : 0;
-  
-  // Base overall score
   const baseMin = mode === "roast-ex" ? 42 : mode === "rate-ex" ? 55 : 76;
   const scoreRange = mode === "roast-ex" ? 50 : mode === "rate-ex" ? 40 : 23;
   const rawScore = baseMin + (absHash % scoreRange) + (quizBonus % 5);
   const score = Math.min(99, Math.max(35, rawScore));
 
   const matchDesc =
-    COMPATIBILITY_DESCRIPTIONS.find((d) => score >= d.threshold) ||
-    COMPATIBILITY_DESCRIPTIONS[COMPATIBILITY_DESCRIPTIONS.length - 1];
+    pack.compatDescriptions.find((d) => score >= d.threshold) ||
+    pack.compatDescriptions[pack.compatDescriptions.length - 1];
 
-  // Marriage Month/Year
   const startYear = 2028 + (absHash % 6);
   const monthIndex = absHash % 12;
-  const monthYear = `${MONTHS[monthIndex]} ${startYear}`;
-  const marriageTemplate = MARRIAGE_TEMPLATES[absHash % MARRIAGE_TEMPLATES.length];
+  const monthYear = `${pack.months[monthIndex]} ${startYear}`;
+  const marriageTemplate = pack.marriageTemplates[absHash % pack.marriageTemplates.length];
   const marriageText = marriageTemplate.replace("{monthYear}", monthYear);
 
-  // Children calculation
   const childrenCount = 1 + ((absHash >> 3) % 4);
-  const childEmojis = ["👶", "👧", "👦"];
   const childEntries: string[] = [];
   for (let i = 0; i < childrenCount; i++) {
-    const emoji = childEmojis[(absHash + i) % childEmojis.length];
-    const year = startYear + 1 + i * 2;
-    childEntries.push(`one ${emoji} in ${year}`);
+    childEntries.push(pack.childEntry(startYear + 1 + i * 2));
   }
   const childrenText =
     childrenCount === 1
-      ? `You will have 1 child! ${childEntries[0]}! 🍼`
-      : `You will have ${childrenCount} children! ${childEntries.join(", ")}! 🍼`;
+      ? pack.childSingle(startYear + 1)
+      : pack.childMulti(childrenCount, childEntries);
 
-  // Super Feature 1: Marriage Compatibility
   const marriageComp = Math.min(99, Math.max(50, score + ((absHash % 7) - 3)));
   const marriage: MarriageMetrics = {
     compatibility: marriageComp,
@@ -328,12 +343,14 @@ export function calculateLoveLife(
     communicationMatch: 70 + ((absHash * 7) % 28),
     trustLevel: 80 + ((absHash * 11) % 19),
     longTermStability: 76 + ((absHash * 13) % 23),
-    advice: "Focus on open weekly heart-to-hearts and shared long-term financial planning.",
+    advice: pack.marriageAdvice,
   };
 
-  // Super Feature 2: Who Falls First?
+  const p1 = name1.trim() || pack.partnerFallbacks[0];
+  const p2 = name2.trim() || pack.partnerFallbacks[1];
+
   const fallsFirstProb = 65 + (absHash % 34);
-  const winnerName = fallsFirstProb > 80 ? (name1 || "You") : (name2 || "Your Partner");
+  const winnerName = fallsFirstProb > 80 ? p1 : p2;
   const whoFallsFirst: FallsFirstMetrics = {
     fallsFirstProbability: fallsFirstProb,
     emotionalAttachment: 72 + ((absHash * 4) % 27),
@@ -343,11 +360,10 @@ export function calculateLoveLife(
     initiatesContactScore: 79 + ((absHash * 9) % 20),
     obsessionMeter: 70 + ((absHash * 14) % 29),
     attachmentSpeed: 77 + ((absHash * 10) % 22),
-    verdict: `${winnerName} fell hard first! Couldn't keep their eyes off you! 😍🔥`,
+    verdict: pack.fallsFirstVerdict(winnerName),
   };
 
-  // Super Feature 3: Who Loves More?
-  const loverName = (absHash % 2 === 0) ? (name1 || "You") : (name2 || "Your Partner");
+  const loverName = absHash % 2 === 0 ? p1 : p2;
   const whoLovesMore: LovesMoreMetrics = {
     loveIntensity: 84 + ((absHash * 3) % 15),
     effortScore: 78 + ((absHash * 5) % 21),
@@ -357,10 +373,9 @@ export function calculateLoveLife(
     giftGiving: 73 + ((absHash * 13) % 25),
     timeInvestment: 80 + ((absHash * 15) % 19),
     actsOfService: 86 + ((absHash * 17) % 13),
-    verdict: `${loverName} shows slightly higher emotional investment & daily effort! 👑💖`,
+    verdict: pack.lovesMoreVerdict(loverName),
   };
 
-  // Super Feature 4: Are We Soulmates?
   const soulmates: SoulmateMetrics = {
     soulConnection: Math.min(99, Math.max(60, score + ((absHash % 9) - 4))),
     personalityHarmony: 75 + ((absHash * 4) % 24),
@@ -372,8 +387,7 @@ export function calculateLoveLife(
     universeAlignment: 91 + ((absHash * 24) % 8),
   };
 
-  // Roast Ex metrics
-  const roastQuoteIndex = absHash % ROAST_QUOTES.length;
+  const roastQuoteIndex = absHash % pack.roastQuotes.length;
   const roastEx: RoastExMetrics = {
     savageLevel: 85 + (absHash % 14),
     toxicity: 60 + ((absHash * 3) % 35),
@@ -383,10 +397,9 @@ export function calculateLoveLife(
     gaslightingProbability: 55 + ((absHash * 11) % 40),
     clownMeter: 88 + ((absHash * 13) % 11),
     entertainmentRating: 95,
-    aiRoastText: ROAST_QUOTES[roastQuoteIndex],
+    aiRoastText: pack.roastQuotes[roastQuoteIndex],
   };
 
-  // Rate Ex metrics
   const rateEx: RateExMetrics = {
     overallRating: Math.max(30, score - 25),
     loyalty: 55 + ((absHash * 2) % 40),
@@ -395,11 +408,10 @@ export function calculateLoveLife(
     greenFlagsCount: 1 + (absHash % 3),
     redFlagsCount: 3 + (absHash % 5),
     regretProbability: 78 + (absHash % 20),
-    shouldYouTextThem: absHash % 4 === 0 ? "SLIGHT REGRET 😅" : absHash % 4 === 1 ? "MAYBE FRIENDS 🤝" : absHash % 4 === 2 ? "NO WAY 🚫" : "NEVER!",
+    shouldYouTextThem: pack.shouldTextVerdicts[absHash % 4],
     moveOnScore: 88 + (absHash % 11),
   };
 
-  // Bonus Metrics
   const bonusMetrics: BonusMetrics = {
     luckyCoupleScore: 80 + ((absHash * 2) % 19),
     chemistryLevel: 85 + ((absHash * 4) % 14),
@@ -414,42 +426,23 @@ export function calculateLoveLife(
     perfectMatchScore: score,
   };
 
-  // Radar Data
   const radarData: RadarPoint[] = [
-    { subject: "Romance 🌹", A: bonusMetrics.romanceLevel, fullMark: 100 },
-    { subject: "Communication 💬", A: marriage.communicationMatch, fullMark: 100 },
-    { subject: "Passion 🔥", A: bonusMetrics.chemistryLevel, fullMark: 100 },
-    { subject: "Harmony 🧘", A: soulmates.personalityHarmony, fullMark: 100 },
-    { subject: "Trust 🤝", A: marriage.trustLevel, fullMark: 100 },
-    { subject: "Future 🚀", A: bonusMetrics.futureTogetherScore, fullMark: 100 },
+    { subject: pack.radarSubjects[0], A: bonusMetrics.romanceLevel, fullMark: 100 },
+    { subject: pack.radarSubjects[1], A: marriage.communicationMatch, fullMark: 100 },
+    { subject: pack.radarSubjects[2], A: bonusMetrics.chemistryLevel, fullMark: 100 },
+    { subject: pack.radarSubjects[3], A: soulmates.personalityHarmony, fullMark: 100 },
+    { subject: pack.radarSubjects[4], A: marriage.trustLevel, fullMark: 100 },
+    { subject: pack.radarSubjects[5], A: bonusMetrics.futureTogetherScore, fullMark: 100 },
   ];
 
-  // AI Summary & Insights
-  const p1 = name1 || "Partner 1";
-  const p2 = name2 || "Partner 2";
   const aiSummary = {
-    overview: `Analysis reveals a powerful synergy between ${p1} and ${p2}. With an overall match index of ${score}%, your emotional frequency aligns remarkably well across key lifestyle indicators.`,
-    strengths: [
-      "High emotional security and intuitive communication style",
-      "Shared sense of humor and mutual support during challenges",
-      "Strong attraction spark backed by genuine care and friendship",
-    ],
-    weaknesses: [
-      "Occasional miscommunication when discussing long-term plans",
-      "Needing more scheduled quality dates during busy weeks",
-    ],
-    greenFlags: [
-      "Actively listens without interrupting",
-      "Celebrates small achievements together",
-      "Respects personal boundaries and growth space",
-    ],
-    redFlags: [
-      "Tendency to procrastinate conflict resolution",
-      "Overanalyzing late texts",
-    ],
-    advice:
-      "Nurture your connection with small daily acts of appreciation and plan a quarterly getaway together!",
-    futurePrediction: `High probability of long-term milestone achievements by ${startYear}! Keep building your shared dreams!`,
+    overview: pack.aiOverview(p1, p2, score),
+    strengths: pack.aiStrengths,
+    weaknesses: pack.aiWeaknesses,
+    greenFlags: pack.aiGreenFlags,
+    redFlags: pack.aiRedFlags,
+    advice: pack.aiAdvice,
+    futurePrediction: pack.aiFuturePrediction(startYear),
   };
 
   return {
@@ -475,8 +468,8 @@ export function calculateLoveLife(
     whoFallsFirst,
     whoLovesMore,
     soulmates,
-    roastEx: (mode === "roast-ex" || mode === "rate-ex") ? roastEx : undefined,
-    rateEx: (mode === "rate-ex") ? rateEx : undefined,
+    roastEx: mode === "roast-ex" || mode === "rate-ex" ? roastEx : undefined,
+    rateEx: mode === "rate-ex" ? rateEx : undefined,
     bonusMetrics,
     radarData,
     aiSummary,

@@ -1,3 +1,7 @@
+import { resolveLanguageCode, type LanguageCode } from "@/lib/i18n";
+import { LOVE_TEST_EU, type LocalizedLoveTestBundle } from "@/locales/datasets/loveTestEu";
+import { LOVE_TEST_INTL } from "@/locales/datasets/loveTestIntl";
+
 export interface LoveVibe {
   name: string;
   description: string;
@@ -200,3 +204,31 @@ export const FUTURE_FORECASTS: FutureForecast[] = [
     tenYears: "A deep, soul-level friendship that remains vibrant, warm, and absolutely secure."
   }
 ];
+
+export type { LocalizedLoveTestBundle };
+
+export function getLoveTestData(language: LanguageCode | string = "en"): LocalizedLoveTestBundle {
+  const norm = resolveLanguageCode(language);
+  if (norm === "es" || norm === "de" || norm === "fr" || norm === "pt-BR" || norm === "it") {
+    return LOVE_TEST_EU[norm];
+  }
+  if (norm === "ru" || norm === "zh-CN" || norm === "ja" || norm === "en-IN-x-hinglish") {
+    return LOVE_TEST_INTL[norm];
+  }
+  return {
+    vibes: LOVE_VIBES,
+    statuses: LOVE_STATUSES,
+    colors: LOVE_COLORS,
+    days: LOVE_DAYS,
+    symbols: LOVE_SYMBOLS,
+    sunSigns: SUN_SIGNS,
+    moonSigns: MOON_SIGNS,
+    risingSigns: RISING_SIGNS,
+    firstMeetingIdeas: FIRST_MEETING_IDEAS,
+    marriageTimelines: MARRIAGE_TIMELINES,
+    perfectDateLocations: PERFECT_DATE_LOCATIONS,
+    perfectDateIdeas: PERFECT_DATE_IDEAS,
+    commonInterests: COMMON_INTERESTS,
+    futureForecasts: FUTURE_FORECASTS,
+  };
+}

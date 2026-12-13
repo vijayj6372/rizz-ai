@@ -5,20 +5,20 @@ import Link from "next/link";
 import { PageLayout } from "@/components/PageLayout";
 import { ShieldCheck, Lock, EyeOff, Server } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { TRANSLATIONS } from "@/data/translations";
 
 export default function PrivacyPage() {
-  const { language } = useLanguage();
-  const t = TRANSLATIONS[language] || TRANSLATIONS.en;
+  const { messages, localizeHref } = useLanguage();
+  const p = messages.pages.privacy;
+  const c = messages.common;
 
   return (
     <PageLayout
       showBack
       backHref="/"
-      backLabel="Home"
+      backLabel={c.home}
       narrow
-      title={t.privacyPolicy || "Privacy Policy"}
-      subtitle="How RizzAI protects your conversations, photos, and personal data"
+      title={p.title}
+      subtitle={p.subtitle}
     >
       <div className="flex flex-col gap-6 pb-12 text-[14px] text-[var(--foreground-secondary)] leading-relaxed">
         <div className="bg-white border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-xs flex flex-col gap-6">
@@ -27,51 +27,51 @@ export default function PrivacyPage() {
               <ShieldCheck size={22} />
             </div>
             <div>
-              <h2 className="text-[17px] font-bold text-[var(--foreground)] m-0">Zero Permanent Storage Guarantee</h2>
-              <span className="text-[12px] text-[var(--muted)]">Effective & updated: 2026</span>
+              <h2 className="text-[17px] font-bold text-[var(--foreground)] m-0">{p.guaranteeTitle}</h2>
+              <span className="text-[12px] text-[var(--muted)]">{p.effectiveDate}</span>
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
             <h3 className="text-[16px] font-bold text-[var(--foreground)] flex items-center gap-2 m-0">
               <Lock size={16} className="text-[#FF5B72]" />
-              <span>1. Commitment to Privacy</span>
+              <span>{p.s1Title}</span>
             </h3>
             <p className="m-0 text-[13.5px]">
-              RizzAI operates under a strict privacy-first principle. We believe that dating advice, flirting practice, and screenshot analyses should remain completely confidential.
+              {p.s1Body}
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
             <h3 className="text-[16px] font-bold text-[var(--foreground)] flex items-center gap-2 m-0">
               <EyeOff size={16} className="text-[#A18BFF]" />
-              <span>2. Local Processing of Screenshots & Photos</span>
+              <span>{p.s2Title}</span>
             </h3>
             <p className="m-0 text-[13.5px]">
-              When you upload a chat screenshot or facial photo to tools such as AI Wingman, Looksmaxing, Roast My Selfie, or Hot or Not, your images are rendered and analyzed in temporary browser memory. We do not store, archive, or sell your personal images or chat logs.
+              {p.s2Body}
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
             <h3 className="text-[16px] font-bold text-[var(--foreground)] flex items-center gap-2 m-0">
               <Server size={16} className="text-[#F59E0B]" />
-              <span>3. Local Storage for Preferences</span>
+              <span>{p.s3Title}</span>
             </h3>
             <p className="m-0 text-[13.5px]">
-              We use your browser's standard <code>localStorage</code> to store non-sensitive preferences (such as your chosen language and past game high scores) so your settings persist between sessions. This data never leaves your device and can be cleared anytime in your browser settings.
+              {p.s3Body}
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
             <h3 className="text-[16px] font-bold text-[var(--foreground)] m-0">
-              4. Contact Regarding Privacy
+              {p.s4Title}
             </h3>
             <p className="m-0 text-[13.5px]">
-              If you have any questions regarding data handling or privacy protocols, feel free to contact us via our{" "}
-              <Link href="/contact" className="text-[#FF5B72] hover:underline font-bold">
-                Contact page
+              {p.s4BodyPrefix}{" "}
+              <Link href={localizeHref("/contact")} className="text-[#FF5B72] hover:underline font-bold">
+                {p.s4ContactLink}
               </Link>
-              .
+              {p.s4BodySuffix}
             </p>
           </div>
         </div>

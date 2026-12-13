@@ -1,3 +1,6 @@
+import { resolveLanguageCode, type LanguageCode } from "@/lib/i18n";
+import { pickLocalizedCrushComment } from "@/locales/datasets/crushComments";
+
 export const CRUSH_COMMENTS: string[] = [
   "Your crush is giving main character energy. Slide into those DMs ASAP!",
   "They've got a vibe that screams 'hard to get but 100% worth it.'",
@@ -298,3 +301,7 @@ export const CRUSH_COMMENTS: string[] = [
   "The AI confirmed: your crush belongs in the 'once in a while' category. Don't let once in a while pass.",
   "Your crush radiates 'I'll be worth every draft message you deleted before sending the real one' energy. ✉️",
 ];
+
+export function getLocalizedCrushComment(language: LanguageCode | string = "en"): string {
+  return pickLocalizedCrushComment(resolveLanguageCode(language), CRUSH_COMMENTS);
+}

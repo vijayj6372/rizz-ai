@@ -1,50 +1,55 @@
+import type { Metadata } from "next";
 import {
-  SITE_URL,
+  buildAbsoluteLocalizedUrl,
   buildBreadcrumbJsonLd,
-  buildPageMetadata,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
   serializeJsonLd,
 } from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-const title = "Love Test by Name & Compatibility Quiz";
-const description =
-  "Take the free love test by name! Calculate love match compatibility, emotional chemistry dimensions, and date ideas in seconds.";
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("lovetest", "/lovetest", {
+    keywords: [
+      "love test",
+      "love compatibility test",
+      "name love calculator",
+      "crush compatibility",
+      "soulmate test",
+    ],
+  });
+}
 
-export const metadata = buildPageMetadata({
-  title,
-  description,
-  path: "/lovetest",
-  keywords: [
-    "love test name",
-    "love match test",
-    "name compatibility quiz",
-    "love meter",
-    "love calculator names",
-  ],
-  ogTitle: "Love Test by Name & Love Match Calculator | Rizz AI",
-});
-
-const appSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Love Test by Name Compatibility Calculator",
-  url: `${SITE_URL}/lovetest`,
-  applicationCategory: "EntertainmentApplication",
-  operatingSystem: "Web",
-  isAccessibleForFree: true,
-  description,
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-};
-
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "Love Test", path: "/lovetest" },
-]);
-
-export default function LoveTestLayout({
+export default async function LoveTestLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const seoEntry = messages.seo.routes.lovetest;
+
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: `${messages.loveTest.headlineStart}${messages.loveTest.headlineAccent}`,
+    url: buildAbsoluteLocalizedUrl("/lovetest", locale),
+    applicationCategory: "EntertainmentApplication",
+    operatingSystem: "Web",
+    isAccessibleForFree: true,
+    inLanguage: locale,
+    description: seoEntry.description,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.nav.loveTest, path: "/lovetest" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

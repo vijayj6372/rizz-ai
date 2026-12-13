@@ -2,136 +2,233 @@
 
 import React, {
   createContext,
-  useContext,
   useCallback,
+  useContext,
   useEffect,
+  useMemo,
   useSyncExternalStore,
 } from "react";
-import { TRANSLATIONS, Translations } from "@/data/translations";
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGE_STORAGE_KEY,
+  LANGUAGES,
+  extractLocaleFromPathname,
+  formatMessage,
+  getLanguageOption,
+  localizePath,
+  resolveLanguageCode,
+  stripLocalePrefix,
+  type LanguageCode,
+  type LanguageOption,
+} from "@/lib/i18n";
+import { getMessages, type LocaleMessages } from "@/locales";
 
-export type LanguageCode =
-  | "en"
-  | "zh"
-  | "ja"
-  | "pt"
-  | "it"
-  | "ru"
-  | "fr"
-  | "de"
-  | "es"
-  | "hi";
+export type { LanguageCode, LanguageOption };
+export {
+  DEFAULT_LANGUAGE,
+  LANGUAGE_STORAGE_KEY,
+  LANGUAGES,
+  formatMessage,
+  getLanguageOption,
+  localizePath,
+  resolveLanguageCode,
+  stripLocalePrefix,
+};
 
-export interface LanguageOption {
-  code: LanguageCode;
-  name: string;
-  nativeName: string;
-  flag: string;
-  countryCode: string;
-}
+export const STORAGE_KEY = LANGUAGE_STORAGE_KEY;
 
-export const LANGUAGES: LanguageOption[] = [
-  { code: "en", name: "English", nativeName: "English", flag: "🇺🇸", countryCode: "us" },
-  { code: "zh", name: "Mandarin Chinese", nativeName: "中文", flag: "🇨🇳", countryCode: "cn" },
-  { code: "ja", name: "Japanese", nativeName: "日本語", flag: "🇯🇵", countryCode: "jp" },
-  { code: "pt", name: "Portuguese", nativeName: "Português", flag: "🇧🇷", countryCode: "br" },
-  { code: "it", name: "Italian", nativeName: "Italiano", flag: "🇮🇹", countryCode: "it" },
-  { code: "ru", name: "Russian", nativeName: "Русский", flag: "🇷🇺", countryCode: "ru" },
-  { code: "fr", name: "French", nativeName: "Français", flag: "🇫🇷", countryCode: "fr" },
-  { code: "de", name: "German", nativeName: "Deutsch", flag: "🇩🇪", countryCode: "de" },
-  { code: "es", name: "Spanish", nativeName: "Español", flag: "🇪🇸", countryCode: "es" },
-  { code: "hi", name: "Hinglish", nativeName: "Hinglish", flag: "🇮🇳", countryCode: "in" },
+const ROUTE_SEO_KEYS: Array<[string, keyof LocaleMessages["seo"]["routes"]]> = [
+  ["/", "home"],
+  ["/upload-screenshot", "uploadScreenshot"],
+  ["/pickup-line", "pickupLine"],
+  ["/looksmaxing", "looksmaxing"],
+  ["/looksmaxing/app", "looksmaxingApp"],
+  ["/looksmaxing/onboarding", "looksmaxingOnboarding"],
+  ["/looksmaxing/tips", "looksmaxingTips"],
+  ["/couple-games", "coupleGames"],
+  ["/lovetest", "lovetest"],
+  ["/lovelife", "lovelife"],
+  ["/firefun", "firefun"],
+  ["/rate-my-crush", "rateMyCrush"],
+  ["/roast-my-selfie", "roastMySelfie"],
+  ["/hot-or-not", "hotOrNot"],
+  ["/fun-features", "funFeatures"],
+  ["/about", "about"],
+  ["/contact", "contact"],
+  ["/privacy", "privacy"],
+  ["/terms", "terms"],
+  ["/cookies", "cookies"],
 ];
-
-export const STORAGE_KEY = "rizz_app_language";
-export const LANGUAGE_STORAGE_KEY = STORAGE_KEY;
-
-const defaultLanguage: LanguageCode = "en";
-const defaultOption: LanguageOption = LANGUAGES[0];
-const defaultTranslations: Translations = TRANSLATIONS.en;
 
 interface LanguageContextType {
   language: LanguageCode;
-  setLanguage: (lang: LanguageCode) => void;
+  setLanguage: (lang: LanguageCode | string) => void;
   currentLanguageOption: LanguageOption;
-  t: Translations;
+  messages: LocaleMessages;
+  localizeHref: (path: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
-  language: defaultLanguage,
+  language: DEFAULT_LANGUAGE,
   setLanguage: () => {},
-  currentLanguageOption: defaultOption,
-  t: defaultTranslations,
+  currentLanguageOption: LANGUAGES[0],
+  messages: getMessages(DEFAULT_LANGUAGE),
+  localizeHref: (path) => path,
 });
 
+const listeners = new Set<() => void>();
+
+function emitChange() {
+  listeners.forEach((listener) => listener());
+}
+
+function readStoredLanguage(): LanguageCode | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (!raw) return null;
+    return resolveLanguageCode(raw);
+  } catch {
+    return null;
+  }
+}
+
+function syncDocumentSeo(pathname: string, messages: LocaleMessages) {
+  if (typeof document === "undefined") return;
+  const clean = stripLocalePrefix(pathname);
+  const found = ROUTE_SEO_KEYS.find(([routePath]) => routePath === clean);
+  if (found) {
+    const seoEntry = messages.seo.routes[found[1]];
+    if (seoEntry?.title) {
+      document.title = seoEntry.title;
+    }
+    if (seoEntry?.description) {
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) {
+        metaDesc.setAttribute("content", seoEntry.description);
+      }
+    }
+  }
+}
+
 function subscribe(callback: () => void) {
-  if (typeof window === "undefined") return () => {};
-  window.addEventListener("storage", callback);
-  window.addEventListener("rizz_language_change", callback);
+  listeners.add(callback);
+  const onStorageOrPop = (e?: Event) => {
+    if (!e || e.type === "popstate" || (e instanceof StorageEvent && e.key === LANGUAGE_STORAGE_KEY)) {
+      callback();
+    }
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorageOrPop);
+    window.addEventListener("popstate", onStorageOrPop);
+  }
   return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener("rizz_language_change", callback);
+    listeners.delete(callback);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", onStorageOrPop);
+      window.removeEventListener("popstate", onStorageOrPop);
+    }
   };
 }
 
-function getSnapshot(): LanguageCode {
-  if (typeof window === "undefined") return defaultLanguage;
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && LANGUAGES.some((l) => l.code === saved)) {
-      return saved as LanguageCode;
+export function LanguageProvider({
+  children,
+  initialLanguage = DEFAULT_LANGUAGE,
+  hasUrlLocale = false,
+}: {
+  children: React.ReactNode;
+  initialLanguage?: LanguageCode;
+  hasUrlLocale?: boolean;
+}) {
+  const safeInitial = resolveLanguageCode(initialLanguage);
+
+  const getSnapshot = useCallback((): LanguageCode => {
+    if (typeof window === "undefined") return safeInitial;
+    const urlLocale = extractLocaleFromPathname(window.location.pathname);
+    if (urlLocale) {
+      return urlLocale;
     }
-  } catch {
-    // Ignore localStorage errors
-  }
-  return defaultLanguage;
-}
+    const stored = readStoredLanguage();
+    return stored ?? safeInitial;
+  }, [safeInitial]);
 
-function getServerSnapshot(): LanguageCode {
-  return defaultLanguage;
-}
+  const getServerSnapshot = useCallback((): LanguageCode => {
+    return safeInitial;
+  }, [safeInitial]);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const language = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  const messages = useMemo(() => getMessages(language), [language]);
+  const currentLanguageOption = useMemo(() => getLanguageOption(language), [language]);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.documentElement.lang = language;
+      if (typeof window !== "undefined") {
+        syncDocumentSeo(window.location.pathname, messages);
+      }
     }
-  }, [language]);
+  }, [language, messages]);
 
-  const setLanguage = useCallback((lang: LanguageCode) => {
-    if (!LANGUAGES.some((l) => l.code === lang)) return;
-
-    try {
-      localStorage.setItem(STORAGE_KEY, lang);
-    } catch {
-      // Ignore errors
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (hasUrlLocale) {
+      const urlLocale = extractLocaleFromPathname(window.location.pathname);
+      if (urlLocale) {
+        try {
+          window.localStorage.setItem(LANGUAGE_STORAGE_KEY, urlLocale);
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
     }
+  }, [hasUrlLocale]);
 
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = lang;
-    }
-
+  const setLanguage = useCallback((langInput: LanguageCode | string) => {
+    const next = resolveLanguageCode(langInput);
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("rizz_language_change"));
-      window.dispatchEvent(
-        new CustomEvent("languagechange", { detail: { language: lang } })
-      );
+      try {
+        window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage unavailability
+      }
+
+      const currentPath = window.location.pathname || "/";
+      const nextPath = localizePath(currentPath, next);
+      const nextUrl = `${nextPath}${window.location.search || ""}${window.location.hash || ""}`;
+      if (`${currentPath}${window.location.search || ""}${window.location.hash || ""}` !== nextUrl) {
+        try {
+          window.history.replaceState(null, "", nextUrl);
+        } catch {
+          // Ignore history errors in constrained sandboxes
+        }
+      }
+
+      if (typeof document !== "undefined") {
+        document.documentElement.lang = next;
+        syncDocumentSeo(nextPath, getMessages(next));
+      }
     }
+    emitChange();
   }, []);
 
-  const currentLanguageOption =
-    LANGUAGES.find((l) => l.code === language) || defaultOption;
-
-  const t: Translations = TRANSLATIONS[language] || defaultTranslations;
-
-  return (
-    <LanguageContext.Provider
-      value={{ language, setLanguage, currentLanguageOption, t }}
-    >
-      {children}
-    </LanguageContext.Provider>
+  const localizeHref = useCallback(
+    (path: string) => localizePath(path, language),
+    [language]
   );
+
+  const value = useMemo(
+    () => ({
+      language,
+      setLanguage,
+      currentLanguageOption,
+      messages,
+      localizeHref,
+    }),
+    [language, setLanguage, currentLanguageOption, messages, localizeHref]
+  );
+
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

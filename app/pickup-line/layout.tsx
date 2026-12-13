@@ -1,53 +1,55 @@
+import type { Metadata } from "next";
 import {
-  SITE_URL,
+  buildAbsoluteLocalizedUrl,
   buildBreadcrumbJsonLd,
-  buildPageMetadata,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
   serializeJsonLd,
 } from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-const title = "Pickup Lines & Rizz Lines Generator";
-const description =
-  "Generate smooth rizz lines, funny flirting openers, and cute pickup lines for Tinder, Hinge, and Bumble in seconds — free and ready to copy.";
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("pickupLine", "/pickup-line", {
+    keywords: [
+      "pickup line generator",
+      "smooth pickup lines",
+      "flirty lines",
+      "dating openers",
+      "rizz lines",
+    ],
+  });
+}
 
-export const metadata = buildPageMetadata({
-  title,
-  description,
-  path: "/pickup-line",
-  keywords: [
-    "pick up lines",
-    "rizz lines",
-    "flirting pick up lines",
-    "funny pick up lines",
-    "smooth rizz lines",
-    "Tinder openers",
-    "Hinge pickup lines",
-    "rizz generator",
-  ],
-  ogTitle: "Best Pickup Lines & Rizz Lines Generator | Rizz AI",
-});
-
-const appSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Rizz AI Pickup Line Generator",
-  url: `${SITE_URL}/pickup-line`,
-  applicationCategory: "LifestyleApplication",
-  operatingSystem: "Web",
-  isAccessibleForFree: true,
-  description,
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-};
-
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "Pickup Lines", path: "/pickup-line" },
-]);
-
-export default function PickupLineLayout({
+export default async function PickupLineLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const seoEntry = messages.seo.routes.pickupLine;
+
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: messages.pickupLine.title,
+    url: buildAbsoluteLocalizedUrl("/pickup-line", locale),
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Web",
+    isAccessibleForFree: true,
+    inLanguage: locale,
+    description: seoEntry.description,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.nav.pickupLines, path: "/pickup-line" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

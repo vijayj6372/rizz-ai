@@ -1,44 +1,48 @@
+import type { Metadata } from "next";
 import {
-  SITE_URL,
+  buildAbsoluteLocalizedUrl,
   buildBreadcrumbJsonLd,
-  buildPageMetadata,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
   serializeJsonLd,
 } from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-const title = "About Rizz AI — Free AI Dating Wingman";
-const description =
-  "Learn about Rizz AI, a privacy-first AI dating assistant for pickup lines, chat replies, looksmaxing guides, and interactive couple games.";
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("about", "/about");
+}
 
-export const metadata = buildPageMetadata({
-  title,
-  description,
-  path: "/about",
-});
-
-const aboutSchema = {
-  "@context": "https://schema.org",
-  "@type": "AboutPage",
-  name: "About Rizz AI",
-  url: `${SITE_URL}/about`,
-  description,
-  mainEntity: { "@id": `${SITE_URL}/#organization` },
-};
-
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "About", path: "/about" },
-]);
-
-export default function AboutLayout({
+export default async function AboutLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const seoEntry = messages.seo.routes.about;
+
+  const pageSchema = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: messages.pages.about.title,
+    url: buildAbsoluteLocalizedUrl("/about", locale),
+    inLanguage: locale,
+    description: seoEntry.description,
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.footer.aboutRizzAi, path: "/about" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(aboutSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageSchema) }}
       />
       <script
         type="application/ld+json"

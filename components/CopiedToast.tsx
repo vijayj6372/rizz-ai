@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface CopiedToastProps {
   visible: boolean;
@@ -12,8 +13,10 @@ interface CopiedToastProps {
 export const CopiedToast: React.FC<CopiedToastProps> = ({
   visible,
   onHide,
-  message = "Copied to clipboard!",
+  message,
 }) => {
+  const { messages } = useLanguage();
+  const displayMessage = message || messages.common.copiedToClipboard;
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -38,7 +41,7 @@ export const CopiedToast: React.FC<CopiedToastProps> = ({
         <div className="w-5 h-5 rounded-full bg-[#2E9B71] flex items-center justify-center text-white shrink-0">
           <Check size={12} strokeWidth={3} />
         </div>
-        <span>{message}</span>
+        <span>{displayMessage}</span>
         <ArrowUpRight size={14} strokeWidth={1.75} className="shrink-0 text-[#FFD166]" aria-hidden="true" />
       </div>
     </div>

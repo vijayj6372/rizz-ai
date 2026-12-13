@@ -1,21 +1,23 @@
 .wrapper {
   --qz-ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --qz-serif: var(--lp-serif, "Cormorant Garamond", Georgia, serif);
-  --qz-sans: var(--lp-sans, "Geist", -apple-system, BlinkMacSystemFont, sans-serif);
+  --qz-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Geist", Helvetica, Arial, sans-serif;
   --qz-coral: #f66668;
   --qz-coral-deep: #e03f52;
   --qz-ink: #17192e;
   --qz-muted: #505878;
-  --qz-surface: rgba(255, 255, 255, 0.96);
+  --qz-surface: #ffffff;
   --qz-border: #d5dff8;
 
   position: relative;
   width: 100%;
   font-family: var(--qz-sans);
   color: var(--qz-ink);
-  border-radius: 20px;
-  background: #ffffff;
-  border: 1px solid #e4e4e7;
+  border-radius: 28px;
+  background: var(--qz-surface);
+  border: 1px solid var(--qz-border);
+  box-shadow:
+    0 20px 50px -12px rgba(72, 95, 168, 0.14),
+    0 4px 12px rgba(23, 25, 46, 0.04);
   overflow: hidden;
   text-align: left;
 }
@@ -27,14 +29,30 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 20px 28px;
-  border-bottom: 1px solid rgba(213, 223, 248, 0.72);
-  background: rgba(255, 255, 255, 0.65);
+  padding: 18px 28px;
+  border-bottom: 1px solid #e6edfc;
+  background: linear-gradient(180deg, #f8faff 0%, #ffffff 100%);
+}
+
+.quizBrandBadge {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff0f2;
+  border: 1px solid rgba(246, 102, 104, 0.22);
+  color: #c8253a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .quizBackBtn {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 999px;
   border: 1px solid var(--qz-border);
   background: #ffffff;
@@ -51,18 +69,13 @@
     color 160ms var(--qz-ease);
 }
 
-.quizBackBtn:active:not(:disabled) {
+.quizBackBtn:active {
   transform: scale(0.95);
 }
 
 .quizBackBtn:focus-visible {
-  outline: 2px solid rgb(248, 107, 109);
+  outline: 2px solid var(--qz-coral);
   outline-offset: 2px;
-}
-
-.quizBackBtn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
 }
 
 .progressCluster {
@@ -77,7 +90,7 @@
   flex: 1;
   height: 8px;
   border-radius: 999px;
-  background: #e5ecfc;
+  background: #e9effe;
   overflow: hidden;
 }
 
@@ -91,10 +104,16 @@
 }
 
 .stepCounter {
-  font-size: 0.8125rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #f1f5ff;
+  border: 1px solid #dde6fc;
+  font-size: 0.78rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--qz-muted);
+  color: #3e4463;
   white-space: nowrap;
 }
 
@@ -102,62 +121,81 @@
    QUIZ BODY & OPTIONS
    ============================================================================ */
 .quizBody {
-  padding: 32px 32px 36px;
-  max-width: 740px;
+  padding: 36px 32px 42px;
+  max-width: 600px;
   margin: 0 auto;
-  animation: qzStepEnter 240ms var(--qz-ease) both;
+  animation: qzStepEnter 220ms var(--qz-ease) both;
 }
 
 .questionBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  margin-bottom: 26px;
+  margin-bottom: 28px;
 }
 
-.questionTitle {
+.questionIconBadge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff1f3 0%, #ffe4e8 100%);
+  border: 1px solid rgba(246, 102, 104, 0.24);
+  color: #e03f52;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  font-family: var(--qz-serif);
-  font-size: clamp(1.65rem, 3.4vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 16px -4px rgba(246, 102, 104, 0.22);
+}
+
+.questionTitle {
+  font-family: var(--qz-sans);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
   color: var(--qz-ink);
-  margin: 0 0 8px;
+  max-width: 24ch;
+  text-wrap: balance;
+  margin: 0 0 10px;
 }
 
 .questionDesc {
   font-size: 0.95rem;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--qz-muted);
-  max-width: 500px;
-  margin: 0 auto;
+  max-width: 46ch;
+  text-wrap: balance;
+  margin: 0;
 }
 
 .optionsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto;
 }
 
 .optionCard {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding: 14px 16px;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
   border-radius: 16px;
   border: 1.5px solid #dce4f7;
   background: #ffffff;
   color: var(--qz-ink);
   font-family: var(--qz-sans);
-  font-size: 0.925rem;
+  font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.35;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(23, 25, 46, 0.03);
+  box-shadow: 0 2px 6px rgba(23, 25, 46, 0.03);
   transition:
     transform 140ms var(--qz-ease),
     background-color 160ms var(--qz-ease),
@@ -166,39 +204,42 @@
 }
 
 .optionCard:active {
-  transform: scale(0.97);
+  transform: scale(0.985);
 }
 
 .optionCard:focus-visible {
-  outline: 2px solid rgb(248, 107, 109);
+  outline: 2px solid var(--qz-coral);
   outline-offset: 2px;
 }
 
 .optionCardSelected {
-  background: #fff5f6;
+  background: #fff4f5;
   border-color: #e03f52;
-  box-shadow: 0 6px 18px rgba(224, 63, 82, 0.12);
+  box-shadow: 0 8px 20px -6px rgba(224, 63, 82, 0.22);
 }
 
 .optionKey {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: #eef2ff;
-  color: #465072;
-  font-size: 0.78rem;
-  font-weight: 700;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: #eef3ff;
+  border: 1px solid #dce5fb;
+  color: #3e4463;
+  font-size: 0.8rem;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   transition:
     background-color 160ms var(--qz-ease),
+    border-color 160ms var(--qz-ease),
     color 160ms var(--qz-ease);
 }
 
 .optionCardSelected .optionKey {
   background: #e03f52;
+  border-color: #e03f52;
   color: #ffffff;
 }
 
@@ -208,10 +249,10 @@
 }
 
 .optionRadio {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 999px;
-  border: 1.5px solid #c5d1ef;
+  border: 1.5px solid #cbd6f2;
   background: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -247,7 +288,7 @@
   color: var(--qz-ink);
   font-family: var(--qz-sans);
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
   text-align: center;
   transition:
     border-color 160ms var(--qz-ease),
@@ -270,7 +311,7 @@
   padding: 13px 22px;
   border-radius: 14px;
   border: none;
-  background: #e03f52;
+  background: linear-gradient(135deg, #f66668 0%, #e03f52 100%);
   color: #ffffff;
   font-family: var(--qz-sans);
   font-size: 0.975rem;
@@ -281,9 +322,11 @@
   justify-content: center;
   gap: 8px;
   cursor: pointer;
+  box-shadow: 0 8px 20px -6px rgba(224, 63, 82, 0.36);
   transition:
     transform 140ms var(--qz-ease),
-    background-color 180ms var(--qz-ease);
+    background-color 180ms var(--qz-ease),
+    box-shadow 180ms var(--qz-ease);
 }
 
 .primaryBtn:active:not(:disabled) {
@@ -305,8 +348,8 @@
    RESULT ARCHETYPE REPORT
    ============================================================================ */
 .resultPage {
-  padding: 34px 32px 36px;
-  animation: qzStepEnter 260ms var(--qz-ease) both;
+  padding: 36px 32px 38px;
+  animation: qzStepEnter 240ms var(--qz-ease) both;
 }
 
 .resultHero {
@@ -326,22 +369,22 @@
   color: #c8253a;
   font-size: 0.8125rem;
   font-weight: 700;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .resultTitle {
-  font-family: var(--qz-serif);
-  font-size: clamp(1.85rem, 3.8vw, 2.55rem);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-family: var(--qz-sans);
+  font-size: clamp(1.75rem, 3.4vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.028em;
   color: var(--qz-ink);
+  text-wrap: balance;
   margin: 0 0 12px;
 }
 
 .resultTitleAccent {
-  font-style: italic;
-  color: #d62d42;
+  color: #e03f52;
 }
 
 .resultDesc {
@@ -383,18 +426,19 @@
 }
 
 .secondaryBtn:focus-visible {
-  outline: 2px solid rgb(248, 107, 109);
+  outline: 2px solid var(--qz-coral);
   outline-offset: 2px;
 }
 
 .sectionBlock {
-  margin-top: 26px;
+  margin-top: 28px;
 }
 
 .sectionHeading {
-  font-family: var(--qz-serif);
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-family: var(--qz-sans);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--qz-ink);
   margin: 0 0 14px;
 }
@@ -407,9 +451,9 @@
 
 .insightCard {
   padding: 18px;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid #e4e4e7;
+  border-radius: 18px;
+  background: #f9fbff;
+  border: 1px solid #e1e8fa;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -437,8 +481,8 @@
   min-height: 52px;
   padding: 14px 20px;
   border-radius: 14px;
-  border: 1px dashed #e4e4e7;
-  background: #fafafa;
+  border: 1px dashed #c8d4f4;
+  background: #f7f9ff;
   color: #c8253a;
   font-family: var(--qz-sans);
   font-size: 0.925rem;
@@ -459,7 +503,7 @@
 }
 
 .revealInsightsBtn:focus-visible {
-  outline: 2px solid rgb(248, 107, 109);
+  outline: 2px solid var(--qz-coral);
   outline-offset: 2px;
 }
 
@@ -473,9 +517,14 @@
 .highlightCardCoral,
 .highlightCardIndigo {
   padding: 20px;
-  border-radius: 16px;
-  background: #fafafa;
-  border: 1px solid #e4e4e7;
+  border-radius: 18px;
+  background: #fff7f8;
+  border: 1px solid #fad7dc;
+}
+
+.highlightCardIndigo {
+  background: #f4f6ff;
+  border-color: #d8e0fb;
 }
 
 .highlightTag {
@@ -514,7 +563,7 @@
 
 .planCard {
   padding: 16px;
-  border-radius: 16px;
+  border-radius: 18px;
   background: #ffffff;
   border: 1px solid #dce4f7;
   text-decoration: none;
@@ -533,7 +582,7 @@
 }
 
 .planCard:focus-visible {
-  outline: 2px solid rgb(248, 107, 109);
+  outline: 2px solid var(--qz-coral);
   outline-offset: 2px;
 }
 
@@ -587,33 +636,46 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .quizBackBtn:hover:not(:disabled) {
-    border-color: rgb(248, 107, 109);
-    color: rgb(248, 107, 109);
+  .quizBackBtn:hover {
+    border-color: var(--qz-coral);
+    color: var(--qz-coral-deep);
+    background: #fff5f6;
   }
 
   .optionCard:hover:not(.optionCardSelected) {
-    border-color: #b4c4ef;
-    background: #fcfdff;
-    box-shadow: 0 6px 16px rgba(23, 25, 46, 0.06);
+    border-color: rgba(246, 102, 104, 0.55);
+    background: #fff9fa;
+    box-shadow: 0 8px 18px -6px rgba(23, 25, 46, 0.08);
+  }
+
+  .optionCard:hover:not(.optionCardSelected) .optionKey {
+    background: #ffe8eb;
+    border-color: rgba(246, 102, 104, 0.35);
+    color: #c8253a;
+  }
+
+  .optionCard:hover:not(.optionCardSelected) .optionRadio {
+    border-color: rgba(246, 102, 104, 0.65);
   }
 
   .primaryBtn:hover:not(:disabled) {
     background: #c8253a;
+    box-shadow: 0 10px 24px -6px rgba(200, 37, 58, 0.45);
   }
 
   .secondaryBtn:hover {
-    border-color: #d4d4d8;
-    background: #fafafa;
+    border-color: #b4c4ef;
+    background: #f8faff;
   }
 
   .revealInsightsBtn:hover {
-    background: #f4f4f5;
-    border-color: #d4d4d8;
+    background: #eef3ff;
+    border-color: #9eb3ec;
   }
 
   .planCard:hover {
     border-color: #e03f52;
+    box-shadow: 0 8px 20px -8px rgba(224, 63, 82, 0.18);
   }
 }
 
@@ -624,16 +686,19 @@
 }
 
 @media (max-width: 640px) {
+  .wrapper {
+    border-radius: 22px;
+  }
+
   .quizHeader {
-    padding: 16px 18px;
+    padding: 14px 18px;
   }
 
   .quizBody,
   .resultPage {
-    padding: 24px 18px 28px;
+    padding: 26px 18px 30px;
   }
 
-  .optionsGrid,
   .insightsGrid,
   .highlightSplit,
   .planGrid {
@@ -644,7 +709,7 @@
 @keyframes qzStepEnter {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.985);
+    transform: translateY(6px) scale(0.99);
   }
   to {
     opacity: 1;

@@ -1,3 +1,6 @@
+import { resolveLanguageCode, type LanguageCode } from "@/lib/i18n";
+import { LOCALIZED_ROASTS, pickLocalizedGlowUpTip } from "@/locales/datasets/roasts";
+
 export type RoastMode = "savage" | "mild" | "brutal";
 
 export const ROASTS: Record<RoastMode, string[]> = {
@@ -619,3 +622,13 @@ export const ROASTS: Record<RoastMode, string[]> = {
     "Bro, your face made the AI wonder if it had been miscalibrated this entire time. It hadn't. 💀",
   ],
 };
+
+export function getLocalizedRoast(mode: RoastMode, language: LanguageCode | string = "en"): string {
+  const norm = resolveLanguageCode(language);
+  const pool = norm === "en" ? ROASTS[mode] : LOCALIZED_ROASTS[norm][mode];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+export function getLocalizedGlowUpTip(language: LanguageCode | string = "en"): string {
+  return pickLocalizedGlowUpTip(resolveLanguageCode(language));
+}

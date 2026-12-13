@@ -1,51 +1,44 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Camera, RefreshCw, Copy, MessageSquare, Flame, Users } from "lucide-react";
 import { PageLayout } from "@/components/PageLayout";
 import { CopiedToast } from "@/components/CopiedToast";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { useLanguage } from "@/context/LanguageContext";
-import { TRANSLATIONS } from "@/data/translations";
-import { ROASTS, RoastMode } from "@/data/roastData";
+import { getLocalizedRoast, getLocalizedGlowUpTip, RoastMode } from "@/data/roastData";
 
-function getRandomItem<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-const GLOW_UP_TIPS = [
-  "Cold shower in the morning — reduces puffiness and boosts energy.",
-  "Fix your posture — keeping your shoulders back instantly boosts attractiveness by 20%.",
-  "Hydrate more — swap one soda for water daily to clear up your skin.",
-  "Get a modern haircut — a high skin fade or textured crop works wonders.",
-  "Invest in a basic skincare routine — cleanser, moisturizer, sunscreen.",
-  "Start gua sha or face rolling — defines your jawline and reduces swelling."
-];
-
-const MODES = [
-  { id: "mild" as RoastMode, label: "Mild", color: "#F59E0B", shadow: "#D97706" },
-  { id: "savage" as RoastMode, label: "Savage", color: "#FF5A36", shadow: "#C83C1C" },
-  { id: "brutal" as RoastMode, label: "Brutal", color: "#8B5CF6", shadow: "#6D28D9" }
+const MODE_META = [
+  { id: "mild" as RoastMode, color: "#F59E0B", shadow: "#D97706" },
+  { id: "savage" as RoastMode, color: "#FF5A36", shadow: "#C83C1C" },
+  { id: "brutal" as RoastMode, color: "#8B5CF6", shadow: "#6D28D9" }
 ];
 
 export default function RoastMySelfiePage() {
-  const { language } = useLanguage();
-  const t = TRANSLATIONS[language] || TRANSLATIONS.en;
+  const { language, messages } = useLanguage();
+  const rm = messages.roastMySelfie;
+  const c = messages.common;
+  const MODES = MODE_META.map((m) => ({ ...m, label: rm.modes[m.id] }));
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [selectedMode, setSelectedMode] = useState<RoastMode>("savage");
   const [isRoasting, setIsRoasting] = useState(false);
   const [hasRoasted, setHasRoasted] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
-  const [copiedText, setCopiedText] = useState("");
   const [animateBars, setAnimateBars] = useState(false);
 
   // Result parameters
   const [score, setScore] = useState<number>(3.1);
   const [roastText, setRoastText] = useState<string>("");
   const [glowUpTip, setGlowUpTip] = useState<string>("");
-  const [breakdown, setBreakdown] = useState<{ label: string; val: number }[]>([]);
+  const [breakdown, setBreakdown] = useState<{ label: keyof typeof rm.metrics; val: number }[]>([]);
+
+  useEffect(() => {
+    if (!hasRoasted) return;
+    setRoastText(getLocalizedRoast(selectedMode, language));
+    setGlowUpTip(getLocalizedGlowUpTip(language));
+  }, [hasRoasted, language, selectedMode]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -77,13 +70,13 @@ export default function RoastMySelfiePage() {
 
       setScore(rawScore);
 
-      const generatedBreakdown = [
-        { label: "Jawline", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
-        { label: "Eyes", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
-        { label: "Skin", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
-        { label: "Hair", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
-        { label: "Style", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
-        { label: "Vibe", val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) }
+      const generatedBreakdown: { label: keyof typeof rm.metrics; val: number }[] = [
+        { label: "jawline" as const, val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
+        { label: "eyes" as const, val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
+        { label: "skin" as const, val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
+        { label: "hair" as const, val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
+        { label: "style" as const, val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) },
+        { label: "vibe" as const, val: parseFloat((rawScore + (Math.random() * 1.6 - 0.8)).toFixed(1)) }
       ].map(m => ({
         ...m,
         val: Math.min(10, Math.max(1, m.val))
@@ -91,10 +84,8 @@ export default function RoastMySelfiePage() {
 
       setBreakdown(generatedBreakdown);
 
-      // Select roast list based on mode
-      const list = ROASTS[selectedMode];
-      setRoastText(getRandomItem(list));
-      setGlowUpTip(getRandomItem(GLOW_UP_TIPS));
+      setRoastText(getLocalizedRoast(selectedMode, language));
+      setGlowUpTip(getLocalizedGlowUpTip(language));
 
       setIsRoasting(false);
       setHasRoasted(true);
@@ -106,7 +97,7 @@ export default function RoastMySelfiePage() {
     }, 1500);
   };
 
-  const handleCopyText = useCallback(async (textToCopy: string) => {
+  const handleCopyText = async (textToCopy: string) => {
     try {
       await navigator.clipboard.writeText(textToCopy);
     } catch {
@@ -117,9 +108,8 @@ export default function RoastMySelfiePage() {
       document.execCommand("copy");
       document.body.removeChild(ta);
     }
-    setCopiedText(textToCopy);
     setToastVisible(true);
-  }, []);
+  };
 
   const triggerUpload = () => {
     if (fileInputRef.current) {
@@ -142,7 +132,7 @@ export default function RoastMySelfiePage() {
       showBack
       backHref="/fun-features"
       variant="dark"
-      header={<HeaderTitle title="Rizz AI" />}
+      header={<HeaderTitle title={`${c.brandPrimary} ${c.brandAccent}`} />}
     >
       {/* Keyframe Injection */}
       <style dangerouslySetInnerHTML={{ __html: `
@@ -169,7 +159,7 @@ export default function RoastMySelfiePage() {
         onChange={handleFileChange}
         style={{ display: "none" }}
         id="roast-file-input"
-        aria-label="Upload photo to roast"
+        aria-label={rm.uploadTitle}
       />
 
       {/* simulated loader dialog */}
@@ -202,7 +192,7 @@ export default function RoastMySelfiePage() {
             }}
           >
             <RefreshCw size={36} color={activeModeDetails.color} style={{ animation: "spin 1.2s linear infinite" }} />
-            <span style={{ color: "#fff", fontWeight: 700, fontSize: 16 }}>Generating roast...</span>
+            <span style={{ color: "#fff", fontWeight: 700, fontSize: 16 }}>{rm.generatingRoast}</span>
           </div>
         </div>
       )}
@@ -220,7 +210,7 @@ export default function RoastMySelfiePage() {
             letterSpacing: 0.3,
           }}
         >
-          Roast My Selfie
+          {rm.title}
         </h1>
 
         {/* Roast Intensity Selector (Always visible at the top) */}
@@ -306,7 +296,7 @@ export default function RoastMySelfiePage() {
                     }}
                   >
                     <span style={{ fontSize: 12, fontWeight: 700, color: "#fff" }}>
-                      Tap to change photo
+                      {rm.changePhoto}
                     </span>
                   </div>
                 </>
@@ -317,10 +307,10 @@ export default function RoastMySelfiePage() {
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "center" }}>
                     <p style={{ fontSize: 16, fontWeight: 800, color: "#FFFFFF", margin: 0, textAlign: "center" }}>
-                      Upload Your Selfie
+                      {rm.uploadTitle}
                     </p>
                     <p style={{ fontSize: 13, color: "rgba(255, 255, 255, 0.45)", margin: 0, textAlign: "center" }}>
-                      Tap to pick a photo
+                      {rm.uploadSub}
                     </p>
                   </div>
                 </>
@@ -360,7 +350,7 @@ export default function RoastMySelfiePage() {
               }}
             >
               <Flame size={16} fill={imagePreview ? "#fff" : "none"} stroke={imagePreview ? "#fff" : "currentColor"} />
-              {t.roastBtn}
+              {rm.roastBtn}
             </button>
 
             {/* Bottom info row labels */}
@@ -368,12 +358,12 @@ export default function RoastMySelfiePage() {
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <Flame size={13} color={activeModeDetails.color} fill={activeModeDetails.color} />
                 <span style={{ fontSize: 12, fontWeight: 800, color: activeModeDetails.color }}>
-                  We will not hold back.
+                  {rm.wontHoldBack}
                 </span>
               </div>
               <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(255, 255, 255, 0.3)", display: "inline-flex", alignItems: "center", gap: 4 }}>
                 <Users size={12} className="shrink-0" aria-hidden="true" />
-                256 unique roasts ready
+                {rm.uniqueRoastsReady}
               </span>
             </div>
           </div>
@@ -401,15 +391,15 @@ export default function RoastMySelfiePage() {
                   }}
                 >
                   <Flame size={11} fill={activeModeDetails.color} stroke={activeModeDetails.color} />
-                  {selectedMode.toUpperCase()} MODE
+                  {activeModeDetails.label.toUpperCase()} {rm.modeSuffix}
                 </div>
                 <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.3)", display: "inline-flex", alignItems: "center", gap: 4 }}>
                   <Users size={12} className="shrink-0" aria-hidden="true" />
-                  1,935 roasted today
+                  {rm.roastedToday}
                 </span>
               </div>
 
-              {/* Picture Display with Attractiveness Overlay */}
+              {/* Picture Display with {rm.attractiveness} Overlay */}
               <div
                 style={{
                   position: "relative",
@@ -429,7 +419,7 @@ export default function RoastMySelfiePage() {
                   />
                 )}
                 
-                {/* Attractiveness rating overlay at bottom-left */}
+                {/* {rm.attractiveness} rating overlay at bottom-left */}
                 <div
                   style={{
                     position: "absolute",
@@ -441,7 +431,7 @@ export default function RoastMySelfiePage() {
                   }}
                 >
                   <span style={{ fontSize: 10, fontWeight: 800, color: "#FFFFFF", opacity: 0.75, letterSpacing: 0.5, textTransform: "uppercase" }}>
-                    Attractiveness
+                    {rm.attractiveness}
                   </span>
                   
                   <div style={{ display: "flex", alignItems: "baseline", gap: 2, marginTop: 1 }}>
@@ -468,7 +458,7 @@ export default function RoastMySelfiePage() {
 
               {/* Actions dual buttons */}
               <div style={{ display: "flex", flexDirection: "row", gap: 12, marginTop: 4 }}>
-                {/* New Selfie */}
+                {/* {rm.newSelfie} */}
                 <button
                   onClick={reset}
                   style={{
@@ -487,10 +477,10 @@ export default function RoastMySelfiePage() {
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)")}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.04)")}
                 >
-                  New Selfie
+                  {rm.newSelfie}
                 </button>
 
-                {/* Roast Again */}
+                {/* {rm.roastAgain} */}
                 <button
                   onClick={handleRoast}
                   style={{
@@ -510,14 +500,14 @@ export default function RoastMySelfiePage() {
                   onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
                   onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
                 >
-                  Roast Again
+                  {rm.roastAgain}
                 </button>
               </div>
             </div>
 
             {/* Right Column: Breakdown & Roast details */}
             <div className="flex-1 w-full flex flex-col gap-4">
-              {/* Card 1: Face Breakdown */}
+              {/* Card 1: {rm.faceBreakdown} */}
               <div
                 className="interactive-card"
                 style={{
@@ -531,15 +521,15 @@ export default function RoastMySelfiePage() {
                 }}
               >
                 <h4 style={{ fontSize: 15, fontWeight: 900, color: "#FFFFFF", margin: 0 }}>
-                  Face Breakdown
+                  {rm.faceBreakdown}
                 </h4>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                   {breakdown.map((item) => (
                     <div key={item.label} style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       {/* Label */}
-                      <span style={{ width: 80, fontSize: 12, fontWeight: 700, color: "rgba(255,255,255,0.45)" }}>
-                        {item.label}
+                      <span style={{ minWidth: 86, maxWidth: 125, fontSize: 12, fontWeight: 700, color: "rgba(255,255,255,0.45)" }}>
+                        {rm.metrics[item.label]}
                       </span>
 
                       {/* Progress Fill bar */}
@@ -581,7 +571,7 @@ export default function RoastMySelfiePage() {
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <MessageSquare size={15} color="rgba(255,255,255,0.45)" />
                     <span style={{ fontSize: 12, fontWeight: 800, color: "rgba(255,255,255,0.45)", letterSpacing: 0.2 }}>
-                      AI Roast
+                      {rm.aiRoast}
                     </span>
                   </div>
 
@@ -606,7 +596,7 @@ export default function RoastMySelfiePage() {
                     onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
                   >
                     <Copy size={10} />
-                    Tap to copy
+                    {rm.tapToCopy}
                   </button>
                 </div>
 
@@ -632,7 +622,7 @@ export default function RoastMySelfiePage() {
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <Flame size={15} color="#FF9F1C" fill="#FF9F1C" />
                     <span style={{ fontSize: 12, fontWeight: 800, color: "#FF9F1C", letterSpacing: 0.2 }}>
-                      Glow-Up Tip:
+                      {rm.glowUpTip}:
                     </span>
                   </div>
 
@@ -657,7 +647,7 @@ export default function RoastMySelfiePage() {
                     onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
                   >
                     <Copy size={10} />
-                    Tap to copy
+                    {rm.tapToCopy}
                   </button>
                 </div>
 

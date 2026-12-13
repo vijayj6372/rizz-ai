@@ -5,35 +5,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown, Globe, Menu, Settings, X } from "lucide-react";
-import { useLanguage } from "@/context/LanguageContext";
+import { stripLocalePrefix, useLanguage } from "@/context/LanguageContext";
 import { playClickSound } from "@/lib/sound";
+import { CountryFlag } from "./CountryFlag";
+import { LanguageSelector } from "./LanguageSelector";
 import styles from "./Navbar.module.css";
 
 interface NavbarProps {
   onOpenSettings?: () => void;
 }
 
-const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/looksmaxing", label: "Looksmaxing" },
-  { href: "/lovetest", label: "Love Test" },
-  { href: "/couple-games", label: "Couple Games" },
-];
-
-const AI_TOOLS = [
-  { href: "/upload-screenshot", label: "AI Wingman" },
-  { href: "/pickup-line", label: "Pickup Lines" },
-  { href: "/roast-my-selfie", label: "Roast My Selfie" },
-  { href: "/rate-my-crush", label: "Rate My Crush" },
-  { href: "/hot-or-not", label: "Hot or Not" },
-];
-
 export function Navbar({ onOpenSettings }: NavbarProps) {
   const pathname = usePathname();
+  const cleanPath = stripLocalePrefix(pathname || "/");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const { currentLanguageOption } = useLanguage();
+  const { currentLanguageOption, messages, localizeHref } = useLanguage();
+
+  const navLinks = [
+    { href: "/", label: messages.nav.home },
+    { href: "/looksmaxing", label: messages.nav.looksmaxing },
+    { href: "/lovetest", label: messages.nav.loveTest },
+    { href: "/couple-games", label: messages.nav.coupleGames },
+  ];
+
+  const aiTools = [
+    { href: "/upload-screenshot", label: messages.nav.aiWingman },
+    { href: "/pickup-line", label: messages.nav.pickupLines },
+    { href: "/roast-my-selfie", label: messages.nav.roastMySelfie },
+    { href: "/rate-my-crush", label: messages.nav.rateMyCrush },
+    { href: "/hot-or-not", label: messages.nav.hotOrNot },
+  ];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -64,36 +67,37 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
           <div className={styles.navInner}>
             {/* Top-Left Brand Logo */}
             <Link
-              href="/"
+              href={localizeHref("/")}
               onClick={() => {
                 playClickSound();
                 setMobileMenuOpen(false);
               }}
               className={styles.brandLink}
-              aria-label="Rizz AI Home"
+              aria-label="Rizz AI"
             >
               <Image
                 src="/images/rizz-logo.png"
-                alt="Rizz AI logo"
+                alt="Rizz AI"
                 width={38}
                 height={38}
                 priority
                 className={styles.brandIcon}
               />
               <span className={styles.brandText}>
-                Rizz <span className={styles.brandAccent}>AI</span>
+                {messages.common.brandPrimary}{" "}
+                <span className={styles.brandAccent}>{messages.common.brandAccent}</span>
               </span>
             </Link>
 
             {/* Center Frosted Pill Dock (Desktop) */}
-            <nav aria-label="Primary navigation" className={styles.desktopDock}>
+            <nav aria-label={messages.nav.primaryNavAria} className={styles.desktopDock}>
               <Link
-                href="/"
+                href={localizeHref("/")}
                 onClick={() => playClickSound()}
-                aria-current={pathname === "/" ? "page" : undefined}
-                className={`${styles.navItem} ${pathname === "/" ? styles.navItemActive : ""}`}
+                aria-current={cleanPath === "/" ? "page" : undefined}
+                className={`${styles.navItem} ${cleanPath === "/" ? styles.navItemActive : ""}`}
               >
-                Home
+                {messages.nav.home}
               </Link>
               <div
                 className={styles.toolsMenu}
@@ -102,27 +106,27 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
               >
                 <button
                   type="button"
-                  className={`${styles.navItem} ${AI_TOOLS.some((tool) => pathname === tool.href) ? styles.navItemActive : ""}`}
+                  className={`${styles.navItem} ${aiTools.some((tool) => cleanPath === tool.href) ? styles.navItemActive : ""}`}
                   aria-expanded={toolsOpen}
                   aria-controls="ai-tools-menu"
                   onClick={() => setToolsOpen((open) => !open)}
                 >
-                  AI Tools
+                  {messages.nav.aiTools}
                   <ChevronDown size={14} aria-hidden="true" />
                 </button>
                 {toolsOpen && (
                   <div id="ai-tools-menu" className={styles.toolsPanel} role="menu">
-                    {AI_TOOLS.map((tool) => (
+                    {aiTools.map((tool) => (
                       <Link
                         key={tool.href}
-                        href={tool.href}
+                        href={localizeHref(tool.href)}
                         role="menuitem"
                         onClick={() => {
                           playClickSound();
                           setToolsOpen(false);
                         }}
                         className={styles.toolsLink}
-                        aria-current={pathname === tool.href ? "page" : undefined}
+                        aria-current={cleanPath === tool.href ? "page" : undefined}
                       >
                         {tool.label}
                       </Link>
@@ -130,24 +134,28 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
                   </div>
                 )}
               </div>
-              {NAV_LINKS.filter((link) => link.href !== "/").map((link) => {
-                const isActive = pathname === link.href;
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => playClickSound()}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`${styles.navItem} ${isActive ? styles.navItemActive : ""}`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
+              {navLinks
+                .filter((link) => link.href !== "/")
+                .map((link) => {
+                  const isActive = cleanPath === link.href;
+                  return (
+                    <Link
+                      key={link.href}
+                      href={localizeHref(link.href)}
+                      onClick={() => playClickSound()}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`${styles.navItem} ${isActive ? styles.navItemActive : ""}`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
             </nav>
 
-            {/* Right Actions (Settings / Mobile Trigger) */}
+            {/* Right Actions: Language Selector + Settings + Mobile Menu */}
             <div className={styles.rightActions}>
+              <LanguageSelector variant="light" align="right" compact={false} />
+
               {onOpenSettings && (
                 <button
                   type="button"
@@ -155,9 +163,9 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
                     playClickSound();
                     onOpenSettings();
                   }}
-                  aria-label="Open settings"
-                  title="Settings"
-                  className={styles.iconTrigger}
+                  aria-label={messages.nav.openSettings}
+                  title={messages.nav.settings}
+                  className={`${styles.iconTrigger} hidden sm:inline-flex`}
                 >
                   <Settings size={18} strokeWidth={2.1} aria-hidden="true" />
                 </button>
@@ -169,7 +177,7 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
                   playClickSound();
                   setMobileMenuOpen((prev) => !prev);
                 }}
-                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-label={mobileMenuOpen ? messages.nav.closeMenu : messages.nav.openMenu}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-nav-drawer"
                 className={`${styles.iconTrigger} ${styles.mobileMenuTrigger}`}
@@ -191,7 +199,7 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
           id="mobile-nav-drawer"
           role="dialog"
           aria-modal="true"
-          aria-label="Mobile Navigation"
+          aria-label={messages.nav.mobileNavAria}
           className="fixed inset-0 z-40 lg:hidden flex flex-col justify-end"
         >
           <div
@@ -203,7 +211,7 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
           <div className={styles.drawerSheet}>
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#e7ecf8]">
               <Link
-                href="/"
+                href={localizeHref("/")}
                 onClick={() => {
                   playClickSound();
                   setMobileMenuOpen(false);
@@ -212,33 +220,34 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
               >
                 <Image
                   src="/images/rizz-logo.png"
-                  alt="Rizz AI logo"
+                  alt="Rizz AI"
                   width={32}
                   height={32}
                   className="w-8 h-8 rounded-[9px] object-contain"
                 />
                 <span className="font-extrabold text-[18px] tracking-tight text-[#17192e]">
-                  Rizz <span className="text-[#e63e4e]">AI</span>
+                  {messages.common.brandPrimary}{" "}
+                  <span className="text-[#e63e4e]">{messages.common.brandAccent}</span>
                 </span>
               </Link>
 
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close menu"
+                aria-label={messages.nav.closeMenu}
                 className={styles.iconTrigger}
               >
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
 
-            <nav aria-label="Mobile tools" className="flex flex-col gap-2 mb-5">
-              {[...NAV_LINKS, ...AI_TOOLS].map((link) => {
-                const isActive = pathname === link.href;
+            <nav aria-label={messages.nav.mobileToolsAria} className="flex flex-col gap-2 mb-5">
+              {[...navLinks, ...aiTools].map((link) => {
+                const isActive = cleanPath === link.href;
                 return (
                   <Link
                     key={link.href}
-                    href={link.href}
+                    href={localizeHref(link.href)}
                     onClick={() => {
                       playClickSound();
                       setMobileMenuOpen(false);
@@ -267,11 +276,11 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
               >
                 <span className="inline-flex items-center gap-2">
                   <Globe size={16} className="text-[#565f7d]" aria-hidden="true" />
-                  <span>Language</span>
+                  <span>{messages.common.language}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-[#565f7d]">
-                  <span aria-hidden="true">{currentLanguageOption.flag}</span>
-                  <span>{currentLanguageOption.name}</span>
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-[#565f7d]">
+                  <CountryFlag countryCode={currentLanguageOption.countryCode} size={18} />
+                  <span>{currentLanguageOption.nativeName}</span>
                 </span>
               </button>
             )}

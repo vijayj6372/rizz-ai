@@ -1,3 +1,6 @@
+import { resolveLanguageCode } from "@/lib/i18n";
+import { LOCALIZED_PICKUP_POOLS } from "@/locales/datasets/pickupLines";
+
 export const flirtyLines = [
   "Are you a magician? Because whenever I look at you, everyone else disappears.",
   "Do you have a map? I keep getting lost in your eyes.",
@@ -944,7 +947,7 @@ export const localizedPickupLines: Record<string, { flirty: string[]; poetic: st
     flirty: [
       "Kya tum Wi-Fi ho? Kyunki hamara connection ekdum solid hai!",
       "Aapke paas map hai kya? Main aapki aankhon mein kho gaya hoon.",
-      "Kya aap magician ho? Kyunki jabse aapko dekha hai baaki sab गायब ho gaye!",
+      "Kya aap magician ho? Kyunki jabse aapko dekha hai baaki sab gayab ho gaye!",
       "Kya aap doctor ho? Kyunki mera dil aapko dekh kar fast dhadak raha hai!",
       "Kya aapka naam Google hai? Kyunki jo bhi main dhoondh raha tha, wo sab aap mein hai!",
     ],
@@ -966,15 +969,18 @@ export const localizedPickupLines: Record<string, { flirty: string[]; poetic: st
 };
 
 export function getRandomPickupLines(lang: string = "en"): string[] {
-  if (lang !== "en" && localizedPickupLines[lang]) {
-    const loc = localizedPickupLines[lang];
-    const flirtyLine = loc.flirty[Math.floor(Math.random() * loc.flirty.length)];
-    const poeticLine = loc.poetic[Math.floor(Math.random() * loc.poetic.length)];
-    const boldSexyLine = loc.boldSexy[Math.floor(Math.random() * loc.boldSexy.length)];
-    return [flirtyLine, poeticLine, boldSexyLine];
+  const norm = resolveLanguageCode(lang);
+  if (norm !== "en") {
+    const pool = LOCALIZED_PICKUP_POOLS[norm];
+    if (pool) {
+      return [
+        pool.mild[Math.floor(Math.random() * pool.mild.length)],
+        pool.smooth[Math.floor(Math.random() * pool.smooth.length)],
+        pool.bold[Math.floor(Math.random() * pool.bold.length)],
+      ];
+    }
   }
 
-  // Fallback to English lines
   const flirtyLine = flirtyLines[Math.floor(Math.random() * flirtyLines.length)];
   const poeticLine = poeticLines[Math.floor(Math.random() * poeticLines.length)];
   const boldSexyLine = boldSexyLines[Math.floor(Math.random() * boldSexyLines.length)];

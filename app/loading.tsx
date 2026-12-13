@@ -1,11 +1,16 @@
+"use client";
+
 import React from "react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Loading() {
+  const { messages } = useLanguage();
+
   return (
     <div
       className="min-h-screen w-full bg-zinc-50 text-zinc-900 px-4 sm:px-6 pt-28 pb-16"
       aria-busy="true"
-      aria-label="Loading page content"
+      aria-label={messages.common.loadingPage}
     >
       <div className="max-w-5xl mx-auto space-y-8">
         <div className="space-y-3 max-w-2xl">

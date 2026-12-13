@@ -1,50 +1,54 @@
+import type { Metadata } from "next";
 import {
-  SITE_URL,
+  buildAbsoluteLocalizedUrl,
   buildBreadcrumbJsonLd,
-  buildPageMetadata,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
   serializeJsonLd,
 } from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-const title = "AI Roast My Selfie & Ex Generator";
-const description =
-  "Upload a selfie for instant, hilarious, or savage AI roasts and glow-up banter. Choose your roast intensity — 100% free with no sign-up.";
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("roastMySelfie", "/roast-my-selfie", {
+    keywords: [
+      "roast my selfie",
+      "roast me ai",
+      "funny ai roasts",
+      "ai photo roast",
+    ],
+  });
+}
 
-export const metadata = buildPageMetadata({
-  title,
-  description,
-  path: "/roast-my-selfie",
-  keywords: [
-    "roast my selfie",
-    "roast my ex",
-    "roast me",
-    "funny AI roasts",
-    "ai photo roast",
-  ],
-  ogTitle: "AI Roast My Selfie & Roast My Ex | Rizz AI",
-});
-
-const appSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "AI Roast My Selfie Generator",
-  url: `${SITE_URL}/roast-my-selfie`,
-  applicationCategory: "EntertainmentApplication",
-  operatingSystem: "Web",
-  isAccessibleForFree: true,
-  description,
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-};
-
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "Roast My Selfie", path: "/roast-my-selfie" },
-]);
-
-export default function RoastMySelfieLayout({
+export default async function RoastMySelfieLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const seoEntry = messages.seo.routes.roastMySelfie;
+
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: messages.roastMySelfie.title,
+    url: buildAbsoluteLocalizedUrl("/roast-my-selfie", locale),
+    applicationCategory: "EntertainmentApplication",
+    operatingSystem: "Web",
+    isAccessibleForFree: true,
+    inLanguage: locale,
+    description: seoEntry.description,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.nav.roastMySelfie, path: "/roast-my-selfie" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

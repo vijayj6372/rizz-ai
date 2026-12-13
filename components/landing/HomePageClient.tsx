@@ -62,9 +62,9 @@ export function HomePageClient() {
         <main className="flex-1 w-full">
           <HeroSection />
           <SocialProofSection />
-          <section className="py-16 lg:py-24 bg-white border-b border-zinc-200 dark:border-zinc-800">
+          <section className="py-16 lg:py-24 bg-[linear-gradient(180deg,#EEF3FF_0%,#F8FAFF_55%,#FFFFFF_100%)] border-b border-[#D5DFF8]">
             <div className="container-default">
-              <div className="max-w-4xl mx-auto">
+              <div className="max-w-3xl mx-auto">
                 <AssessmentQuizWidget />
               </div>
             </div>

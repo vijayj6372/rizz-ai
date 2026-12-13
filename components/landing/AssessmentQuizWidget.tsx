@@ -25,38 +25,11 @@ import {
   Zap,
 } from "lucide-react";
 import { playClickSound } from "@/lib/sound";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatMessage } from "@/lib/i18n";
 import styles from "./AssessmentQuizWidget.module.css";
 
 const STORAGE_KEY = "rizz_app_v2";
-
-interface QuizOption {
-  text: string;
-}
-
-interface QuizQuestion {
-  icon: LucideIcon;
-  title: string;
-  desc: string;
-  options?: QuizOption[];
-  isNameInput?: boolean;
-}
-
-interface PersonalityInsight {
-  icon: LucideIcon;
-  title: string;
-  desc: string;
-}
-
-interface PersonalityProfile {
-  title: string;
-  desc: string;
-  superpowerTitle: string;
-  superpowerDesc: string;
-  growthTitle: string;
-  growthDesc: string;
-  insight1: PersonalityInsight;
-  insight2: PersonalityInsight;
-}
 
 interface ToastItem {
   id: number;
@@ -65,233 +38,27 @@ interface ToastItem {
 
 const OPTION_KEYS = ["A", "B", "C", "D", "E", "F"];
 
-const QUIZ_QUESTIONS: QuizQuestion[] = [
-  {
-    icon: Shield,
-    title: "How confident do you feel in social situations?",
-    desc: "Be honest — your answers tailor the coaching tone and opener suggestions.",
-    options: [
-      { text: "Not confident at all" },
-      { text: "Somewhat shy" },
-      { text: "Depends on the situation" },
-      { text: "Pretty confident" },
-      { text: "Extremely confident" },
-    ],
-  },
-  {
-    icon: BatteryCharging,
-    title: "How do you feel after spending time with people?",
-    desc: "We match conversation pacing to how you naturally recharge.",
-    options: [
-      { text: "Usually drained — I need alone time to recharge" },
-      { text: "It depends on who I'm with" },
-      { text: "Pretty neutral either way" },
-      { text: "Usually energized — I love being around people" },
-    ],
-  },
-  {
-    icon: MessageCircle,
-    title: "What brings you here today?",
-    desc: "Pick the main goal you want to prioritize first.",
-    options: [
-      { text: "Get better at texting" },
-      { text: "Talk to people I just met" },
-      { text: "Get better at flirting" },
-      { text: "Improve my dating life" },
-      { text: "Deepen my current relationship" },
-    ],
-  },
-  {
-    icon: Wand2,
-    title: "How do you typically start conversations?",
-    desc: "Choose the opener style that feels most natural to you.",
-    options: [
-      { text: "I wait for others to approach me" },
-      { text: "A simple hello or hi" },
-      { text: "I ask a question about something around us" },
-      { text: "I give a genuine compliment" },
-      { text: "I lead with humor" },
-    ],
-  },
-  {
-    icon: Heart,
-    title: "What's your natural social strength?",
-    desc: "Lean into what already comes effortlessly.",
-    options: [
-      { text: "I'm a great listener" },
-      { text: "I understand how others feel" },
-      { text: "I can make people laugh" },
-      { text: "I tell great stories" },
-      { text: "I ask thoughtful questions" },
-      { text: "I'm still figuring it out" },
-    ],
-  },
-  {
-    icon: Target,
-    title: "What's your biggest social challenge?",
-    desc: "We'll highlight the tools that directly solve this hurdle.",
-    options: [
-      { text: "Social anxiety" },
-      { text: "Fear of rejection" },
-      { text: "Running out of things to say" },
-      { text: "Reading social cues" },
-      { text: "Being my authentic self" },
-      { text: "Following up and keeping momentum" },
-    ],
-  },
-  {
-    icon: Compass,
-    title: "When does hesitation hit you hardest?",
-    desc: "Pinpointing the moment helps us suggest better timing.",
-    options: [
-      { text: "Walking up to someone new" },
-      { text: "When all eyes are on me" },
-      { text: "Awkward pauses in conversation" },
-      { text: "Fear of being rejected" },
-      { text: "Making small talk" },
-      { text: "I rarely feel hesitant" },
-    ],
-  },
-  {
-    icon: Flame,
-    title: "Imagine your ideal social self — what changes most?",
-    desc: "Pick the outcome that matters most to you.",
-    options: [
-      { text: "Conversations would feel effortless" },
-      { text: "I'd leave lasting impressions" },
-      { text: "I'd build deeper connections" },
-      { text: "I'd walk into any room with confidence" },
-      { text: "I'd be unapologetically myself" },
-    ],
-  },
-  {
-    icon: Clock,
-    title: "How much time can you dedicate each day?",
-    desc: "Choose a cadence that fits your actual schedule.",
-    options: [
-      { text: "5 minutes a day" },
-      { text: "15 minutes a day" },
-      { text: "30 minutes a day" },
-      { text: "Flexible — whenever I can" },
-    ],
-  },
-  {
-    icon: User,
-    title: "What should we call you?",
-    desc: "Final step — personalize your communication profile.",
-    isNameInput: true,
-  },
+const QUESTION_ICONS: LucideIcon[] = [
+  Shield,
+  BatteryCharging,
+  MessageCircle,
+  Wand2,
+  Heart,
+  Target,
+  Compass,
+  Flame,
+  Clock,
+  User,
 ];
 
-const PERSONALITIES: PersonalityProfile[] = [
-  {
-    title: "The Thoughtful Observer",
-    desc: "You process deeply before speaking and catch nuances others miss. Your next leap is turning those sharp observations into low-pressure, confident openers.",
-    superpowerTitle: "Emotional Intelligence",
-    superpowerDesc:
-      "You read room energy naturally. Validate the other person's tone before steering the thread forward.",
-    growthTitle: "Translating Thought Into Action",
-    growthDesc:
-      "Send the shorter message instead of over-editing. Momentum matters more than drafting the perfect line.",
-    insight1: {
-      icon: BatteryCharging,
-      title: "Energy-Conscious Pacing",
-      desc: "High-signal replies keep your conversations engaging without draining your social battery.",
-    },
-    insight2: {
-      icon: Heart,
-      title: "1-on-1 Depth",
-      desc: "You shine in focused chats — structured follow-up questions turn small talk into real warmth.",
-    },
-  },
-  {
-    title: "The Charismatic Connector",
-    desc: "You bring buoyant warmth to new introductions and keep threads flowing. Slowing down occasionally adds deeper intrigue alongside your easy charm.",
-    superpowerTitle: "Social Alignment",
-    superpowerDesc:
-      "You match other people's energy smoothly so matches feel relaxed, heard, and eager to reply.",
-    growthTitle: "Intentional Listening",
-    growthDesc:
-      "Let playful teasing breathe with curious follow-ups so attraction turns into lasting trust.",
-    insight1: {
-      icon: Zap,
-      title: "Fast Momentum",
-      desc: "Your strongest results come from quick, vivid callbacks to details in someone's profile.",
-    },
-    insight2: {
-      icon: Wand2,
-      title: "Natural Magnetism",
-      desc: "Keep conversations moving toward low-friction first plans rather than stalling in endless texting.",
-    },
-  },
-  {
-    title: "The Witty Conversationalist",
-    desc: "Your humor breaks the ice quickly and keeps chats memorable. Blending sincerity between punchlines makes your vibe irresistible.",
-    superpowerTitle: "Creative Spark",
-    superpowerDesc:
-      "You spot playful angles immediately, defusing awkwardness and making replies genuinely fun to open.",
-    growthTitle: "Warmth Between the Jokes",
-    growthDesc:
-      "Pair banter with genuine curiosity so matches feel connected to you, not just entertained.",
-    insight1: {
-      icon: Compass,
-      title: "Sharp Framing",
-      desc: "Short playful callbacks consistently outperform long explanations in your message style.",
-    },
-    insight2: {
-      icon: Flame,
-      title: "Icebreaker Edge",
-      desc: "Switch smoothly from comedy to sincere plan-making after two or three strong exchanges.",
-    },
-  },
-  {
-    title: "The Bold Initiator",
-    desc: "You take clear initiative without waiting around. Balancing direct confidence with thoughtful curiosity keeps every conversation collaborative.",
-    superpowerTitle: "Clear Direction",
-    superpowerDesc:
-      "Decisiveness removes texting ambiguity and moves promising chats naturally toward real dates.",
-    growthTitle: "Inviting the Other Voice",
-    growthDesc:
-      "Leave easy hooks and open questions so matches step into the spotlight right beside you.",
-    insight1: {
-      icon: Award,
-      title: "Action Bias",
-      desc: "Direct, calm confidence sets you apart cleanly from hesitant openers.",
-    },
-    insight2: {
-      icon: Shield,
-      title: "Grounded Composure",
-      desc: "Pair your bold openers with relaxed tone shifts to keep chemistry playful rather than intense.",
-    },
-  },
+const PERSONALITY_ICONS: Array<[LucideIcon, LucideIcon]> = [
+  [BatteryCharging, Heart],
+  [Zap, Wand2],
+  [Compass, Flame],
+  [Award, Shield],
 ];
 
-const PLAN_ITEMS = [
-  {
-    icon: MessageCircle,
-    title: "AI Chat Wingman",
-    desc: "Upload a screenshot for tailored Witty, Smooth, or Bold replies.",
-    href: "/upload-screenshot",
-  },
-  {
-    icon: Target,
-    title: "Daily Drills",
-    desc: "Browse 200+ practical grooming, framing, and style upgrades.",
-    href: "/looksmaxing/tips",
-  },
-  {
-    icon: Flame,
-    title: "Openers & Lines",
-    desc: "Dial your spice slider for fresh conversation starters anytime.",
-    href: "/pickup-line",
-  },
-  {
-    icon: BarChart3,
-    title: "Love & Game Hub",
-    desc: "Explore 93 couple games, crush analyzers, and compatibility reads.",
-    href: "/couple-games",
-  },
-];
+const PLAN_ICONS: LucideIcon[] = [MessageCircle, Flame, BarChart3, Target];
 
 function saveQuizState(quizAnswers: Record<number, number>, userName: string, onboarded: boolean) {
   try {
@@ -311,6 +78,12 @@ function saveQuizState(quizAnswers: Record<number, number>, userName: string, on
 }
 
 export function AssessmentQuizWidget() {
+  const { messages, localizeHref } = useLanguage();
+  const qMessages = messages.home.quiz;
+  const quizQuestions = qMessages.questions;
+  const personalities = qMessages.personalities;
+  const planItems = qMessages.planItems;
+
   const [phase, setPhase] = useState<"quiz" | "result">("quiz");
   const [currentStep, setCurrentStep] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
@@ -343,7 +116,7 @@ export function AssessmentQuizWidget() {
   }, []);
 
   useEffect(() => {
-    if (phase === "quiz" && QUIZ_QUESTIONS[currentStep]?.isNameInput) {
+    if (phase === "quiz" && quizQuestions[currentStep]?.isNameInput) {
       const timer = setTimeout(() => {
         const el = nameInputRef.current;
         if (el) {
@@ -374,7 +147,7 @@ export function AssessmentQuizWidget() {
     saveQuizState(updatedAnswers, userName, false);
 
     stepTimerRef.current = setTimeout(() => {
-      setCurrentStep((prev) => Math.min(prev + 1, QUIZ_QUESTIONS.length - 1));
+      setCurrentStep((prev) => Math.min(prev + 1, quizQuestions.length - 1));
       setIsTransitioning(false);
     }, 210);
   };
@@ -399,7 +172,7 @@ export function AssessmentQuizWidget() {
   const handleRevealInsights = () => {
     playClickSound();
     setInsightsRevealed(true);
-    showToast("Bonus communication insights revealed");
+    showToast(qMessages.bonusToast);
   };
 
   const handleRetakeQuiz = () => {
@@ -413,21 +186,22 @@ export function AssessmentQuizWidget() {
     setPhase("quiz");
   };
 
-  const getPersonalityProfile = (): PersonalityProfile => {
+  const getPersonalityIndex = (): number => {
     let index = 0;
     if (quizAnswers[2] === 0) index = 1;
     else if (quizAnswers[2] === 3) index = 2;
     else if (quizAnswers[0] === 4) index = 3;
-    return PERSONALITIES[index] || PERSONALITIES[0];
+    return index < personalities.length ? index : 0;
   };
 
-  const totalSteps = QUIZ_QUESTIONS.length;
-  const activeQuestion = QUIZ_QUESTIONS[currentStep];
+  const totalSteps = quizQuestions.length;
+  const activeQuestion = quizQuestions[currentStep];
   const progressScale = (currentStep + 1) / totalSteps;
-  const profile = getPersonalityProfile();
-  const QuestionIcon = activeQuestion.icon;
-  const Insight1Icon = profile.insight1.icon;
-  const Insight2Icon = profile.insight2.icon;
+  const profileIndex = getPersonalityIndex();
+  const profile = personalities[profileIndex] || personalities[0];
+  const QuestionIcon = QUESTION_ICONS[currentStep % QUESTION_ICONS.length];
+  const [Insight1Icon, Insight2Icon] =
+    PERSONALITY_ICONS[profileIndex % PERSONALITY_ICONS.length];
 
   return (
     <div className={styles.wrapper}>
@@ -446,15 +220,18 @@ export function AssessmentQuizWidget() {
         <div>
           {/* Progress Header */}
           <div className={styles.quizHeader}>
-            <button
-              type="button"
-              className={styles.quizBackBtn}
-              onClick={handlePrevStep}
-              disabled={currentStep === 0}
-              aria-label="Previous question"
-            >
-              <ArrowLeft size={18} aria-hidden="true" />
-            </button>
+            {currentStep > 0 ? (
+              <button
+                type="button"
+                className={styles.quizBackBtn}
+                onClick={handlePrevStep}
+                aria-label={qMessages.previousQuestionAria}
+              >
+                <ArrowLeft size={17} aria-hidden="true" />
+              </button>
+            ) : (
+              <span className={styles.quizBrandBadge}>{qMessages.styleCheckBadge}</span>
+            )}
 
             <div className={styles.progressCluster}>
               <div
@@ -463,7 +240,7 @@ export function AssessmentQuizWidget() {
                 aria-valuenow={currentStep + 1}
                 aria-valuemin={1}
                 aria-valuemax={totalSteps}
-                aria-label="Assessment progress"
+                aria-label={qMessages.assessmentProgressAria}
               >
                 <div
                   className={styles.progressFill}
@@ -480,24 +257,24 @@ export function AssessmentQuizWidget() {
           {/* Question & Interactive Controls */}
           <div className={styles.quizBody} key={currentStep}>
             <div className={styles.questionBlock}>
-              <h3 className={styles.questionTitle}>
-                <QuestionIcon size={22} strokeWidth={1.75} className="shrink-0 text-[#e03f52]" aria-hidden="true" />
-                <span>{activeQuestion.title}</span>
-              </h3>
+              <div className={styles.questionIconBadge} aria-hidden="true">
+                <QuestionIcon size={20} strokeWidth={2} />
+              </div>
+              <h2 className={styles.questionTitle}>{activeQuestion.title}</h2>
               <p className={styles.questionDesc}>{activeQuestion.desc}</p>
             </div>
 
             {activeQuestion.isNameInput ? (
               <div className={styles.nameStepWrap}>
                 <label htmlFor="quiz-user-name" className="sr-only">
-                  Your first name
+                  {qMessages.yourFirstNameSr}
                 </label>
                 <input
                   id="quiz-user-name"
                   ref={nameInputRef}
                   type="text"
                   className={styles.nameInput}
-                  placeholder="Enter your first name..."
+                  placeholder={qMessages.enterFirstNamePlaceholder}
                   maxLength={30}
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
@@ -514,17 +291,17 @@ export function AssessmentQuizWidget() {
                   onClick={handleFinishQuiz}
                   disabled={userName.trim().length === 0}
                 >
-                  <span>View Your Dating Profile</span>
+                  <span>{qMessages.viewDatingProfileBtn}</span>
                   <ArrowRight size={17} aria-hidden="true" />
                 </button>
               </div>
             ) : (
               <div className={styles.optionsGrid} role="radiogroup" aria-label={activeQuestion.title}>
-                {activeQuestion.options?.map((opt, idx) => {
+                {activeQuestion.options?.map((optText, idx) => {
                   const isSelected = quizAnswers[currentStep] === idx;
                   return (
                     <button
-                      key={opt.text}
+                      key={`${currentStep}-${idx}`}
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
@@ -536,7 +313,7 @@ export function AssessmentQuizWidget() {
                       <span className={styles.optionKey} aria-hidden="true">
                         {OPTION_KEYS[idx] ?? idx + 1}
                       </span>
-                      <span className={styles.optionLabel}>{opt.text}</span>
+                      <span className={styles.optionLabel}>{optText}</span>
                       <span className={styles.optionRadio} aria-hidden="true">
                         {isSelected && <Check size={12} strokeWidth={3} />}
                       </span>
@@ -552,46 +329,48 @@ export function AssessmentQuizWidget() {
           <div className={styles.resultHero}>
             <span className={styles.resultPill}>
               <Compass size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-              Personalized Style Archetype
+              {qMessages.personalizedArchetype}
             </span>
-            <h3 className={styles.resultTitle}>
-              {userName ? `${userName}, you're ` : "You're "}
+            <h2 className={styles.resultTitle}>
+              {userName.trim()
+                ? `${formatMessage(qMessages.yourePrefixNamed, { name: userName.trim() })} `
+                : `${qMessages.yourePrefix} `}
               <span className={styles.resultTitleAccent}>{profile.title}</span>
-            </h3>
+            </h2>
             <p className={styles.resultDesc}>{profile.desc}</p>
 
             <div className={styles.resultActions}>
-              <Link href="/upload-screenshot" onClick={() => playClickSound()} className={styles.primaryBtn} style={{ width: "auto" }}>
-                <span>Open AI Wingman</span>
+              <Link href={localizeHref("/upload-screenshot")} onClick={() => playClickSound()} className={styles.primaryBtn} style={{ width: "auto" }}>
+                <span>{qMessages.openAiWingman}</span>
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <button type="button" className={styles.secondaryBtn} onClick={handleRetakeQuiz}>
                 <RotateCcw size={15} aria-hidden="true" />
-                <span>Retake Assessment</span>
+                <span>{qMessages.retakeAssessment}</span>
               </button>
             </div>
           </div>
 
           <section aria-labelledby="quiz-insights-heading" className={styles.sectionBlock}>
-            <h4 id="quiz-insights-heading" className={styles.sectionHeading}>
-              What We Learned About Your Style
-            </h4>
+            <h3 id="quiz-insights-heading" className={styles.sectionHeading}>
+              {qMessages.whatWeLearned}
+            </h3>
 
             <div className={styles.insightsGrid}>
               <div className={styles.insightCard}>
-                <h5 className={styles.insightTitle}>
+                <h4 className={styles.insightTitle}>
                   <Insight1Icon size={16} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
-                  <span>{profile.insight1.title}</span>
-                </h5>
-                <p className={styles.insightDesc}>{profile.insight1.desc}</p>
+                  <span>{profile.insight1Title}</span>
+                </h4>
+                <p className={styles.insightDesc}>{profile.insight1Desc}</p>
               </div>
 
               <div className={styles.insightCard}>
-                <h5 className={styles.insightTitle}>
+                <h4 className={styles.insightTitle}>
                   <Insight2Icon size={16} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
-                  <span>{profile.insight2.title}</span>
-                </h5>
-                <p className={styles.insightDesc}>{profile.insight2.desc}</p>
+                  <span>{profile.insight2Title}</span>
+                </h4>
+                <p className={styles.insightDesc}>{profile.insight2Desc}</p>
               </div>
 
               {!insightsRevealed ? (
@@ -601,28 +380,26 @@ export function AssessmentQuizWidget() {
                   onClick={handleRevealInsights}
                 >
                   <PlusCircle size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                  <span>Reveal 2 Bonus Communication Insights</span>
+                  <span>{qMessages.revealBonusBtn}</span>
                 </button>
               ) : (
                 <>
                   <div className={styles.insightCard}>
-                    <h5 className={styles.insightTitle}>
+                    <h4 className={styles.insightTitle}>
                       <TrendingUp size={16} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
-                      <span>Rapid Growth Momentum</span>
-                    </h5>
+                      <span>{qMessages.rapidGrowthTitle}</span>
+                    </h4>
                     <p className={styles.insightDesc}>
-                      Consistent micro-adjustments in opener tone tend to double reply rates within
-                      your first week of conversations.
+                      {qMessages.rapidGrowthDesc}
                     </p>
                   </div>
                   <div className={styles.insightCard}>
-                    <h5 className={styles.insightTitle}>
+                    <h4 className={styles.insightTitle}>
                       <Target size={16} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
-                      <span>Context Framing Edge</span>
-                    </h5>
+                      <span>{qMessages.contextFramingTitle}</span>
+                    </h4>
                     <p className={styles.insightDesc}>
-                      Referencing one tiny detail from a match&apos;s photo or prompt immediately
-                      separates your text from generic greetings.
+                      {qMessages.contextFramingDesc}
                     </p>
                   </div>
                 </>
@@ -633,45 +410,45 @@ export function AssessmentQuizWidget() {
               <div className={styles.highlightCardCoral}>
                 <div className={styles.highlightTag}>
                   <Heart size={14} aria-hidden="true" />
-                  Your Core Strength
+                  {qMessages.coreStrengthTag}
                 </div>
-                <h5 className={styles.highlightTitle}>{profile.superpowerTitle}</h5>
+                <h4 className={styles.highlightTitle}>{profile.superpowerTitle}</h4>
                 <p className={styles.highlightDesc}>{profile.superpowerDesc}</p>
               </div>
 
               <div className={styles.highlightCardIndigo}>
                 <div className={`${styles.highlightTag} ${styles.highlightTagIndigo}`}>
                   <Flame size={14} aria-hidden="true" />
-                  Your Growth Edge
+                  {qMessages.growthEdgeTag}
                 </div>
-                <h5 className={styles.highlightTitle}>{profile.growthTitle}</h5>
+                <h4 className={styles.highlightTitle}>{profile.growthTitle}</h4>
                 <p className={styles.highlightDesc}>{profile.growthDesc}</p>
               </div>
             </div>
           </section>
 
           <section aria-labelledby="quiz-plan-heading" className={styles.sectionBlock}>
-            <h4 id="quiz-plan-heading" className={styles.sectionHeading}>
-              Recommended Next Tools
-            </h4>
+            <h3 id="quiz-plan-heading" className={styles.sectionHeading}>
+              {qMessages.recommendedNextTools}
+            </h3>
 
             <div className={styles.planGrid}>
-              {PLAN_ITEMS.map((item) => {
-                const ItemIcon = item.icon;
+              {planItems.map((item, idx) => {
+                const ItemIcon = PLAN_ICONS[idx % PLAN_ICONS.length];
                 return (
                   <Link
-                    key={item.title}
-                    href={item.href}
+                    key={item.href}
+                    href={localizeHref(item.href)}
                     onClick={() => playClickSound()}
                     className={styles.planCard}
                   >
-                    <h5 className={styles.planTitle} style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                    <h4 className={styles.planTitle} style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
                       <ItemIcon size={16} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
                       <span>{item.title}</span>
-                    </h5>
+                    </h4>
                     <p className={styles.planDesc}>{item.desc}</p>
                     <span className={styles.planCta}>
-                      Open tool <ArrowRight size={13} aria-hidden="true" />
+                      {messages.common.openTool} <ArrowRight size={13} aria-hidden="true" />
                     </span>
                   </Link>
                 );

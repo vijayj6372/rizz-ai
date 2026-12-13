@@ -1,4 +1,10 @@
 import { NextResponse } from "next/server";
+import {
+  getLanguageOption,
+  resolveLanguageCode,
+  type LanguageCode,
+} from "@/lib/i18n";
+import { getMessages } from "@/locales";
 import type {
   RepliesBySpice,
   ScreenshotAnalysisResult,
@@ -128,16 +134,27 @@ interface AnalyzeRequestBody {
   spiceLevel?: number;
   refresh?: boolean;
   previousReplies?: string[];
+  language?: string;
+}
+
+function buildLanguageDirective(language: LanguageCode): string {
+  const opt = getLanguageOption(language);
+  if (language === "en-IN-x-hinglish") {
+    return "CRITICAL OUTPUT LANGUAGE: Write ALL generated reply texts, style labels, detectedMessagesSummary, conversationVibe, wingmanAdvice, and invalidReason strictly in natural conversational Indian Hinglish using ONLY the Roman/Latin alphabet (ASCII letters, e.g. 'Aaj main aapki kya help kar sakta hoon?' or 'Saturday coffee par milein kya?'). NEVER use Devanagari Hindi script.";
+  }
+  return `CRITICAL OUTPUT LANGUAGE: Write ALL generated reply texts, style labels, detectedMessagesSummary, conversationVibe, wingmanAdvice, and invalidReason strictly in ${opt.aiLanguagePromptName} (language code: ${language}).`;
 }
 
 function buildPrompt(
   mode: "image" | "text",
   activeTier: SpiceTierKey,
+  language: LanguageCode,
   text?: string,
   refresh?: boolean,
   previousReplies?: string[]
 ): string {
   const activeTierLabel = SPICE_TIERS[activeTier].label;
+  const languageDirective = buildLanguageDirective(language);
   const exclusionNote =
     refresh && previousReplies && previousReplies.length > 0
       ? `\nIMPORTANT REFRESH INSTRUCTION: Generate completely fresh angles and different wording. Do NOT repeat or closely paraphrase any of these previous suggestions:\n${previousReplies
@@ -158,6 +175,8 @@ ${text}
 
   return `You are Rizz AI Wingman, an elite, emotionally intelligent modern dating & texting coach.
 
+${languageDirective}
+
 ${inputInstruction}
 
 Your task:
@@ -165,15 +184,15 @@ Your task:
 2. Identify the platform ("Hinge", "Tinder", "Bumble", "Instagram DM", "iMessage", "WhatsApp", "Dating Profile", or "Text Chat") and matchName (only if clearly shown, else "").
 3. Give a sharp 1-sentence read of the "conversationVibe" and 1 specific, practical "wingmanAdvice" tip tailored to THIS exact conversation.
 4. Generate exactly 3 distinct, ready-to-send replies for EACH of the 3 spice slider levels below (currently the user's slider is on "${activeTierLabel}"):
-   - "mild" (Mild & Sweet — Safe): Warm, friendly, thoughtful, genuinely engaging, low-pressure charm. Styles like "Warm & Genuine", "Sweet Wit", "Thoughtful Hook".
-   - "smooth" (Smooth & Playful — Balanced): Confident banter, playful teasing, clever callbacks, effortless charisma. Styles like "Smooth & Charming", "Playful Tease", "Clever Banter".
-   - "bold" (Bold & Flirty — Unapologetic): High-tension flirting, unapologetic confidence, daring playfulness, or smooth date/number escalation — bold and attractive, never rude, explicit, or creepy. Styles like "Bold & Confident", "Flirty Spark", "Direct Move".
+   - "mild" (Mild & Sweet — Safe): Warm, friendly, thoughtful, genuinely engaging, low-pressure charm.
+   - "smooth" (Smooth & Playful — Balanced): Confident banter, playful teasing, clever callbacks, effortless charisma.
+   - "bold" (Bold & Flirty — Unapologetic): High-tension flirting, unapologetic confidence, daring playfulness, or smooth date/number escalation — bold and attractive, never rude, explicit, or creepy.
 
 Rules for replies:
-- Sound 100% like a natural, witty human texting on a dating app or iMessage (1-2 concise sentences max, casual natural punctuation, optional 0-1 well-placed emoji).
-- Reference specific words, hooks, or details from the match's message/prompt/photo whenever possible! Never give generic copy-paste pickup lines unrelated to what they said.
-- Match the language of the conversation (e.g., if the chat is in Spanish, German, French, Hinglish, etc., reply in that same language).
-- If the uploaded image contains NO chat, profile, bio, or text to reply to (e.g. blank image or unrelated scenery), set "isValidConversation": false and explain briefly in "invalidReason".${exclusionNote}`;
+- Sound 100% like a natural, witty human texting naturally in the target language (1-2 concise sentences max, casual natural punctuation; avoid cringe).
+- Reference specific words, hooks, or details from the match's message/prompt/photo whenever possible! Never give generic unrelated lines.
+- Follow the CRITICAL OUTPUT LANGUAGE above for every user-facing field in the JSON response, even if the input chat is in another language.
+- If the uploaded image contains NO chat, profile, bio, or text to reply to (e.g. blank image or unrelated scenery), set "isValidConversation": false and explain briefly in "invalidReason" in the target language.${exclusionNote}`;
 }
 
 function normalizeReplies(
@@ -329,16 +348,20 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as AnalyzeRequestBody;
   } catch {
+    const fallbackMsgs = getMessages("en").wingman.errors;
     return NextResponse.json(
-      { error: "Invalid JSON request body." },
+      { error: fallbackMsgs.invalidJson },
       { status: 400, headers: { "Cache-Control": "no-store" } }
     );
   }
 
+  const language = resolveLanguageCode(body.language);
+  const errorMessages = getMessages(language).wingman.errors;
+
   const mode = body.mode;
   if (mode !== "image" && mode !== "text") {
     return NextResponse.json(
-      { error: "Request mode must be 'image' or 'text'." },
+      { error: errorMessages.invalidMode },
       { status: 400, headers: { "Cache-Control": "no-store" } }
     );
   }
@@ -355,10 +378,7 @@ export async function POST(request: Request) {
     const mimeType = body.mimeType?.trim().toLowerCase() ?? "";
     if (!ALLOWED_IMAGE_MIME_TYPES.has(mimeType)) {
       return NextResponse.json(
-        {
-          error:
-            "Unsupported image format. Please upload a PNG, JPG, WebP, or GIF screenshot.",
-        },
+        { error: errorMessages.unsupportedFormat },
         { status: 400, headers: { "Cache-Control": "no-store" } }
       );
     }
@@ -370,8 +390,8 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: !rawBase64
-            ? "Screenshot image data is missing."
-            : "Screenshot image is too large. Please upload an image under 6MB.",
+            ? errorMessages.imageMissing
+            : errorMessages.imageTooLarge,
         },
         { status: 400, headers: { "Cache-Control": "no-store" } }
       );
@@ -387,6 +407,7 @@ export async function POST(request: Request) {
       text: buildPrompt(
         "image",
         activeTier,
+        language,
         undefined,
         body.refresh,
         body.previousReplies
@@ -396,15 +417,13 @@ export async function POST(request: Request) {
     const trimmedText = body.text?.trim() ?? "";
     if (!trimmedText) {
       return NextResponse.json(
-        { error: "Please paste a message or conversation first." },
+        { error: errorMessages.emptyText },
         { status: 400, headers: { "Cache-Control": "no-store" } }
       );
     }
     if (trimmedText.length > MAX_TEXT_LENGTH) {
       return NextResponse.json(
-        {
-          error: `Text is too long. Please keep it under ${MAX_TEXT_LENGTH} characters.`,
-        },
+        { error: errorMessages.textTooLong },
         { status: 400, headers: { "Cache-Control": "no-store" } }
       );
     }
@@ -413,6 +432,7 @@ export async function POST(request: Request) {
       text: buildPrompt(
         "text",
         activeTier,
+        language,
         trimmedText,
         body.refresh,
         body.previousReplies
@@ -426,6 +446,7 @@ export async function POST(request: Request) {
       buildPickupLineFallback({
         previousReplies: body.previousReplies,
         reason: "API key is not configured.",
+        language,
       }),
       { status: 200, headers: { "Cache-Control": "no-store" } }
     );
@@ -443,12 +464,12 @@ export async function POST(request: Request) {
     const message =
       err instanceof Error
         ? err.message
-        : "Unable to analyze right now.";
-    // Fallback to random pickup lines ONLY when an API error or quota limit occurs
+        : errorMessages.genericError;
     return NextResponse.json(
       buildPickupLineFallback({
         previousReplies: body.previousReplies,
         reason: message,
+        language,
       }),
       { status: 200, headers: { "Cache-Control": "no-store" } }
     );

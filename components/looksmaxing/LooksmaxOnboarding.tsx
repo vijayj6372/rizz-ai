@@ -4,6 +4,8 @@ import React, { useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { useLanguage } from "@/context/LanguageContext";
 import { LOOKSMAX_VIOLET_PILL_STYLE } from "@/lib/looksmaxing/content";
 import type { Gender } from "@/lib/looksmaxing/profile";
 
@@ -20,6 +22,9 @@ const PRIMARY_PILL_CLASS =
 
 export function LooksmaxOnboarding() {
   const router = useRouter();
+  const { messages, localizeHref } = useLanguage();
+  const o = messages.looksmaxing.onboarding;
+  const c = messages.common;
   const referralInputId = useId();
   const [step, setStep] = useState<1 | 2>(1);
   const [gender, setGender] = useState<Gender | null>(null);
@@ -47,7 +52,7 @@ export function LooksmaxOnboarding() {
       /* Ignore private browsing storage restrictions */
     }
 
-    router.push("/looksmaxing/app");
+    router.push(localizeHref("/looksmaxing/app"));
   };
 
   const handleReferralSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -62,14 +67,14 @@ export function LooksmaxOnboarding() {
     >
       {/* Top Progress Header */}
       <header className="mx-auto w-full max-w-[480px] px-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6 sm:pt-10">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
           {step === 1 ? (
             <Link
-              href="/looksmaxing"
+              href={localizeHref("/looksmaxing")}
               className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-zinc-800 bg-[#111114] px-3.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:text-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <ArrowLeft size={15} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-              <span>Back</span>
+              <span>{c.back}</span>
             </Link>
           ) : (
             <button
@@ -78,17 +83,20 @@ export function LooksmaxOnboarding() {
               className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-800 bg-[#111114] px-3.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:text-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <ArrowLeft size={15} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-              <span>Back</span>
+              <span>{c.back}</span>
             </button>
           )}
 
-          <span
-            className="text-xs font-medium tracking-[0.14em] tabular-nums text-zinc-400"
-            style={{ fontFamily: "var(--font-lm-mono), monospace" }}
-            aria-label={`Step ${step} of 2`}
-          >
-            0{step} / 02
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span
+              className="text-xs font-medium tracking-[0.14em] tabular-nums text-zinc-400"
+              style={{ fontFamily: "var(--font-lm-mono), monospace" }}
+              aria-label={`${o.stepAria} ${step} / 2`}
+            >
+              0{step} / 02
+            </span>
+            <LanguageSelector variant="dark" compact />
+          </div>
         </div>
 
         {/* Two-Segment Horizontal Step Bar */}
@@ -98,7 +106,7 @@ export function LooksmaxOnboarding() {
           aria-valuemin={1}
           aria-valuemax={2}
           aria-valuenow={step}
-          aria-label="Onboarding progress"
+          aria-label={o.progressAria}
         >
           <div className="h-1.5 rounded-full bg-zinc-50 transition-colors" />
           <div
@@ -118,14 +126,14 @@ export function LooksmaxOnboarding() {
                 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl md:text-4xl"
                 style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FAFAFA" }}
               >
-                Choose gender
+                {o.chooseGender}
               </h1>
             </div>
 
-            <div className="my-auto flex w-full flex-col gap-4 py-6 sm:gap-5 sm:py-10" role="group" aria-label="Choose gender">
+            <div className="my-auto flex w-full flex-col gap-4 py-6 sm:gap-5 sm:py-10" role="group" aria-label={o.chooseGender}>
               {(["male", "female"] as const).map((option) => {
                 const isSelected = gender === option;
-                const label = option === "male" ? "Male" : "Female";
+                const label = option === "male" ? o.male : o.female;
                 return (
                   <button
                     key={option}
@@ -154,13 +162,13 @@ export function LooksmaxOnboarding() {
                 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl md:text-4xl"
                 style={{ fontFamily: "var(--font-lm-sans), system-ui, sans-serif", color: "#FAFAFA" }}
               >
-                Do you have a referral code?
+                {o.referralQuestion}
               </h1>
             </div>
 
             <div className="my-auto w-full py-6 sm:py-10">
               <label htmlFor={referralInputId} className="sr-only">
-                Referral code (optional)
+                {o.referralLabel}
               </label>
               <input
                 id={referralInputId}
@@ -174,7 +182,7 @@ export function LooksmaxOnboarding() {
                 className="min-h-14 w-full rounded-2xl border border-zinc-800 bg-[#141418] px-5 text-base font-medium tracking-wide text-zinc-100 placeholder:text-zinc-500 transition-colors focus:border-[#9E32FF] focus:outline-none"
               />
               <p className="mt-3 text-center text-sm text-zinc-400">
-                Enter your code here, or skip
+                {o.referralHint}
               </p>
             </div>
 
@@ -184,7 +192,7 @@ export function LooksmaxOnboarding() {
                 disabled={navigating}
                 className={`${PRIMARY_PILL_CLASS} border-white/65 disabled:opacity-60`}
               >
-                <span>Continue</span>
+                <span>{c.continueBtn}</span>
                 <ArrowRight size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
               </button>
 
@@ -194,7 +202,7 @@ export function LooksmaxOnboarding() {
                 onClick={() => completeOnboarding("")}
                 className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full px-6 text-sm font-medium text-zinc-400 transition-colors hover:text-zinc-100 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                Skip
+                {c.skip}
               </button>
             </div>
           </form>

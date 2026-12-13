@@ -1,72 +1,49 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { PageLayout } from "@/components/PageLayout";
 import { FileText, Compass, AlertCircle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { TRANSLATIONS } from "@/data/translations";
 
 export default function TermsPage() {
-  const { language } = useLanguage();
-  const t = TRANSLATIONS[language] || TRANSLATIONS.en;
+  const { messages } = useLanguage();
+  const tm = messages.pages.terms;
+  const c = messages.common;
+  const sectionIcons = [
+    <Compass key="compass" size={16} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" aria-hidden="true" />,
+    <AlertCircle key="alert" size={16} className="text-[#F59E0B]" />,
+  ];
 
   return (
     <PageLayout
       showBack
       backHref="/"
-      backLabel="Home"
+      backLabel={c.home}
       narrow
-      title={t.termsTitle || "Terms of Service"}
-      subtitle="Terms and guidelines for using RizzAI tools and features"
+      title={tm.title}
+      subtitle={tm.subtitle}
     >
       <div className="flex flex-col gap-6 pb-12 text-[14px] text-[var(--foreground-secondary)] leading-relaxed">
         <div className="bg-white border border-[var(--border)] rounded-3xl p-6 sm:p-10 shadow-xs flex flex-col gap-6">
           <div className="flex items-center gap-2.5 pb-4 border-b border-zinc-200">
             <FileText size={20} strokeWidth={1.75} className="shrink-0 text-zinc-700" aria-hidden="true" />
             <div>
-              <h2 className="text-[17px] font-bold text-[var(--foreground)] m-0">Terms & User Agreement</h2>
-              <span className="text-[12px] text-[var(--muted)]">Last updated: 2026</span>
+              <h2 className="text-[17px] font-bold text-[var(--foreground)] m-0">{tm.agreementTitle}</h2>
+              <span className="text-[12px] text-[var(--muted)]">{tm.lastUpdated}</span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <h3 className="text-[16px] font-bold text-[var(--foreground)] flex items-center gap-2 m-0">
-              <Compass size={16} strokeWidth={1.75} className="shrink-0 text-[#FF5B72]" aria-hidden="true" />
-              <span>1. Entertainment & Dating Assistance</span>
-            </h3>
-            <p className="m-0 text-[13.5px]">
-              RizzAI tools, pickup lines, looksmaxing calculations, and compatibility tests are provided for dating assistance, confidence building, and entertainment. They should be used with good judgment and mutual respect.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <h3 className="text-[16px] font-bold text-[var(--foreground)] flex items-center gap-2 m-0">
-              <AlertCircle size={16} className="text-[#F59E0B]" />
-              <span>2. Respectful & Responsible Usage</span>
-            </h3>
-            <p className="m-0 text-[13.5px]">
-              Users agree not to use generated content to harass, demean, impersonate, or spam other individuals on dating apps or social networks. RizzAI encourages authentic, respectful flirting.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <h3 className="text-[16px] font-bold text-[var(--foreground)] m-0">
-              3. Intellectual Property
-            </h3>
-            <p className="m-0 text-[13.5px]">
-              All original visual assets, logos, software algorithms, and UI designs are proprietary property of RizzAI.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <h3 className="text-[16px] font-bold text-[var(--foreground)] m-0">
-              4. Service Availability
-            </h3>
-            <p className="m-0 text-[13.5px]">
-              We continually improve and update RizzAI. We reserve the right to modify or enhance tool features to deliver the best user experience.
-            </p>
-          </div>
+          {tm.sections.map((section, idx) => (
+            <div key={section.title} className="flex flex-col gap-2">
+              <h3 className="text-[16px] font-bold text-[var(--foreground)] flex items-center gap-2 m-0">
+                {sectionIcons[idx] ?? null}
+                <span>{section.title}</span>
+              </h3>
+              <p className="m-0 text-[13.5px]">
+                {section.body}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </PageLayout>

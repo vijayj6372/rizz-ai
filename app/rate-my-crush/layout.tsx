@@ -1,51 +1,54 @@
+import type { Metadata } from "next";
 import {
-  SITE_URL,
+  buildAbsoluteLocalizedUrl,
   buildBreadcrumbJsonLd,
-  buildPageMetadata,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
   serializeJsonLd,
 } from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-const title = "Rate My Crush & Flirting Advice";
-const description =
-  "Upload a photo or share your crush's vibe for playful AI attraction scoring, personalized icebreakers, and flirting tips for dating apps.";
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("rateMyCrush", "/rate-my-crush", {
+    keywords: [
+      "rate my crush",
+      "ai crush rater",
+      "photo attractiveness test",
+      "rizz score",
+    ],
+  });
+}
 
-export const metadata = buildPageMetadata({
-  title,
-  description,
-  path: "/rate-my-crush",
-  keywords: [
-    "rate my crush",
-    "rate my bf",
-    "rate my gf",
-    "ai wingman app",
-    "free dating assistant",
-    "rizz reply app",
-  ],
-  ogTitle: "Rate My Crush & AI Flirting Advice | Rizz AI",
-});
-
-const appSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Rate My Crush AI Analyzer",
-  url: `${SITE_URL}/rate-my-crush`,
-  applicationCategory: "LifestyleApplication",
-  operatingSystem: "Web",
-  isAccessibleForFree: true,
-  description,
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-};
-
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "Rate My Crush", path: "/rate-my-crush" },
-]);
-
-export default function RateMyCrushLayout({
+export default async function RateMyCrushLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const seoEntry = messages.seo.routes.rateMyCrush;
+
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: messages.rateMyCrush.title,
+    url: buildAbsoluteLocalizedUrl("/rate-my-crush", locale),
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Web",
+    isAccessibleForFree: true,
+    inLanguage: locale,
+    description: seoEntry.description,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.nav.rateMyCrush, path: "/rate-my-crush" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

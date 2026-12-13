@@ -1,51 +1,23 @@
+"use client";
+
 import React from "react";
-import { Star, Users, MessageSquare, Heart, TrendingUp, Award } from "lucide-react";
+import { Star, Users, MessageSquare, Globe, TrendingUp, Award } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { useLanguage } from "@/context/LanguageContext";
 
-const stats = [
-  { value: "500K+", label: "Replies Generated", icon: MessageSquare, color: "primary" },
-  { value: "50K+", label: "Active Users Monthly", icon: Users, color: "accent" },
-  { value: "98%", label: "Response Rate Boost", icon: TrendingUp, color: "success" },
-  { value: "50+", label: "Languages Supported", icon: Heart, color: "secondary" },
-];
-
-const testimonials = [
-  {
-    quote: "RizzAI completely changed my dating game. I went from getting ghosted to having actual conversations that lead to dates. The 'Smooth' style is my go-to.",
-    author: "Marcus Chen",
-    role: "Software Engineer, 28",
-    avatar: "MC",
-    result: "3 dates in 2 weeks",
-    rating: 5,
-  },
-  {
-    quote: "The Looksmaxing feature is insane — it gave me specific, actionable advice on my photos. Updated my profile and matches doubled overnight.",
-    author: "Sarah Mitchell",
-    role: "Marketing Manager, 25",
-    avatar: "SM",
-    result: "2x more matches",
-    rating: 5,
-  },
-  {
-    quote: "My girlfriend and I use the Couple Games every Friday night. It's brought us closer and sparked conversations we never would've had otherwise.",
-    author: "David & Lisa",
-    role: "Together 2 years",
-    avatar: "D&L",
-    result: "Weekly date night ritual",
-    rating: 5,
-  },
-  {
-    quote: "As someone with social anxiety, having AI help me start conversations removed so much pressure. I'm actually talking to people now.",
-    author: "Alex Rivera",
-    role: "Grad Student, 24",
-    avatar: "AR",
-    result: "First relationship in 3 years",
-    rating: 5,
-  },
-];
+const STAT_META = [
+  { icon: MessageSquare, color: "primary" },
+  { icon: Users, color: "accent" },
+  { icon: TrendingUp, color: "success" },
+  { icon: Globe, color: "secondary" },
+] as const;
 
 export function SocialProofSection() {
+  const { messages } = useLanguage();
+  const h = messages.home;
+  const stats = h.stats;
+  const testimonials = h.testimonials;
   return (
     <section className="py-20 lg:py-28 bg-background-alt border-y border-border">
       <div className="container-default">
@@ -53,38 +25,42 @@ export function SocialProofSection() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <Badge variant="secondary" className="mb-4">
             <Award className="w-3 h-3 mr-1.5" />
-            Trusted by 50,000+ singles & couples worldwide
+            {h.socialBadge}
           </Badge>
           <h2 className="text-heading-lg lg:text-heading-xl font-extrabold text-foreground mb-4">
-            Real people. Real results.
+            {h.socialHeading}
           </h2>
           <p className="text-body-lg text-foreground-muted leading-relaxed">
-            Join thousands who've transformed their dating life with AI that actually understands connection.
+            {h.socialSubheading}
           </p>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-16" role="list" aria-label="Platform statistics">
-          {stats.map((stat, index) => (
-            <Card
-              key={stat.label}
-              variant="outline"
-              padding="lg"
-              className="text-center border-zinc-200 dark:border-zinc-800"
-              role="listitem"
-            >
-              <div className="inline-flex items-center justify-center gap-2 mb-1">
-                <stat.icon size={20} strokeWidth={1.75} className={`shrink-0 text-${stat.color}`} aria-hidden="true" />
-                <span className="text-display-md font-extrabold text-foreground tabular-nums">{stat.value}</span>
-              </div>
-              <div className="text-body-sm text-foreground-muted font-medium">{stat.label}</div>
-            </Card>
-          ))}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-16" role="list">
+          {stats.map((stat, index) => {
+            const meta = STAT_META[index % STAT_META.length];
+            const StatIcon = meta.icon;
+            return (
+              <Card
+                key={stat.label}
+                variant="outline"
+                padding="lg"
+                className="text-center border-zinc-200 dark:border-zinc-800"
+                role="listitem"
+              >
+                <div className="inline-flex items-center justify-center gap-2 mb-1">
+                  <StatIcon size={20} strokeWidth={1.75} className={`shrink-0 text-${meta.color}`} aria-hidden="true" />
+                  <span className="text-display-md font-extrabold text-foreground tabular-nums">{stat.value}</span>
+                </div>
+                <div className="text-body-sm text-foreground-muted font-medium">{stat.label}</div>
+              </Card>
+            );
+          })}
         </div>
 
         {/* Testimonials Carousel */}
         <div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6" role="list" aria-label="User testimonials">
+          <div className="grid md:grid-cols-3 gap-6" role="list">
             {testimonials.map((testimonial) => (
               <Card
                 key={testimonial.author}
@@ -94,11 +70,11 @@ export function SocialProofSection() {
                 role="listitem"
               >
                 {/* Rating */}
-                <div className="flex items-center gap-1 mb-4" aria-label={`${testimonial.rating} out of 5 stars`}>
+                <div className="flex items-center gap-1 mb-4">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
-                      className={`w-5 h-5 ${i < testimonial.rating ? "text-amber-400 fill-current" : "text-border fill-transparent stroke-current"}`}
+                      className="w-5 h-5 text-amber-400 fill-current"
                       aria-hidden="true"
                     />
                   ))}

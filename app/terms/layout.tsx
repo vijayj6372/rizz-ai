@@ -1,23 +1,32 @@
-import { buildBreadcrumbJsonLd, buildPageMetadata, serializeJsonLd } from "@/lib/seo";
+import type { Metadata } from "next";
+import {
+  buildBreadcrumbJsonLd,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
+  serializeJsonLd,
+} from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-export const metadata = buildPageMetadata({
-  title: "Terms of Service",
-  description:
-    "Read the Terms of Service for Rizz AI — fair usage guidelines, intellectual property rights, and user terms for our free AI dating assistant.",
-  path: "/terms",
-  keywords: ["terms of service", "rizz ai terms", "user agreement", "fair usage policy"],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("terms", "/terms");
+}
 
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "Terms of Service", path: "/terms" },
-]);
-
-export default function TermsLayout({
+export default async function TermsLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.pages.terms.title, path: "/terms" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

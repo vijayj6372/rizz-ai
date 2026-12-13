@@ -1,52 +1,50 @@
+import type { Metadata } from "next";
 import {
-  SITE_URL,
+  buildAbsoluteLocalizedUrl,
   buildBreadcrumbJsonLd,
-  buildPageMetadata,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
   serializeJsonLd,
 } from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-const title = "All Free AI Dating Tools & Games";
-const description =
-  "Explore every free Rizz AI tool in one place — AI Wingman, pickup lines, looksmaxing analyzer, love calculators, and 93 couple games.";
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("funFeatures", "/fun-features", {
+    keywords: ["rizz ai tools", "free dating ai", "couple games", "looksmaxing"],
+  });
+}
 
-export const metadata = buildPageMetadata({
-  title,
-  description,
-  path: "/fun-features",
-  keywords: [
-    "rizz ai tools",
-    "free dating tools",
-    "couple games hub",
-    "ai wingman tools",
-    "looksmaxing tools",
-  ],
-  ogTitle: "All Free AI Dating Tools & Couple Games | Rizz AI",
-});
-
-const collectionSchema = {
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  name: "Rizz AI Dating & Entertainment Hub",
-  url: `${SITE_URL}/fun-features`,
-  description,
-  isPartOf: { "@id": `${SITE_URL}/#website` },
-};
-
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "All Features", path: "/fun-features" },
-]);
-
-export default function FunFeaturesLayout({
+export default async function FunFeaturesLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const seoEntry = messages.seo.routes.funFeatures;
+
+  const pageSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: messages.funFeatures.title,
+    url: buildAbsoluteLocalizedUrl("/fun-features", locale),
+    inLanguage: locale,
+    description: seoEntry.description,
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.footer.allFeaturesHub, path: "/fun-features" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(collectionSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageSchema) }}
       />
       <script
         type="application/ld+json"

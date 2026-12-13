@@ -1,50 +1,55 @@
+import type { Metadata } from "next";
 import {
-  SITE_URL,
+  buildAbsoluteLocalizedUrl,
   buildBreadcrumbJsonLd,
-  buildPageMetadata,
+  buildLocalizedRouteMetadata,
+  getRequestLocale,
   serializeJsonLd,
 } from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-const title = "FireFun Dating Questions & Games";
-const description =
-  "Play FireFun for free dating questions, marriage odds, soulmate probability, and interactive relationship challenges with zero sign-up.";
+export async function generateMetadata(): Promise<Metadata> {
+  return buildLocalizedRouteMetadata("firefun", "/firefun", {
+    keywords: [
+      "firefun ai",
+      "rate my boyfriend",
+      "rate my girlfriend",
+      "who loves more test",
+      "roast my ex",
+    ],
+  });
+}
 
-export const metadata = buildPageMetadata({
-  title,
-  description,
-  path: "/firefun",
-  keywords: [
-    "firefun",
-    "dating questions game",
-    "marriage odds calculator",
-    "who falls first quiz",
-    "couple chemistry test",
-  ],
-  ogTitle: "FireFun — Dating Questions & Chemistry Games | Rizz AI",
-});
-
-const appSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "FireFun AI Relationship Analyzer",
-  url: `${SITE_URL}/firefun`,
-  applicationCategory: "EntertainmentApplication",
-  operatingSystem: "Web",
-  isAccessibleForFree: true,
-  description,
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-};
-
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "FireFun", path: "/firefun" },
-]);
-
-export default function FireFunLayout({
+export default async function FireFunLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const seoEntry = messages.seo.routes.firefun;
+
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: messages.fireFun.heading,
+    url: buildAbsoluteLocalizedUrl("/firefun", locale),
+    applicationCategory: "EntertainmentApplication",
+    operatingSystem: "Web",
+    isAccessibleForFree: true,
+    inLanguage: locale,
+    description: seoEntry.description,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
+
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.fireFun.headerTitle, path: "/firefun" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

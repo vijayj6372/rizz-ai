@@ -1,4 +1,15 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGES,
+  LOCALE_HEADER_NAME,
+  getLanguageOption,
+  localizePath,
+  resolveLanguageCode,
+  type LanguageCode,
+} from "@/lib/i18n";
+import { getMessages, type LocaleMessages } from "@/locales";
 
 export const SITE_URL = "https://www.rizzai.space";
 export const SITE_NAME = "Rizz AI";
@@ -11,10 +22,55 @@ export const DEFAULT_OG_IMAGE = {
   alt: "Rizz AI — Free AI Dating Assistant, Pickup Lines & Couple Games",
 };
 
+export interface RequestLocaleInfo {
+  locale: LanguageCode;
+  hasUrlLocale: boolean;
+}
+
+/** Safely read active request locale injected by proxy.ts (safe during static build). */
+export async function getRequestLocaleInfo(): Promise<RequestLocaleInfo> {
+  try {
+    const headerStore = await headers();
+    const rawLocale = headerStore.get(LOCALE_HEADER_NAME);
+    const hasUrlLocale = headerStore.get("x-rizz-url-locale") === "1";
+    return {
+      locale: resolveLanguageCode(rawLocale),
+      hasUrlLocale,
+    };
+  } catch {
+    return {
+      locale: DEFAULT_LANGUAGE,
+      hasUrlLocale: false,
+    };
+  }
+}
+
+export async function getRequestLocale(): Promise<LanguageCode> {
+  const { locale } = await getRequestLocaleInfo();
+  return locale;
+}
+
+export function buildAbsoluteLocalizedUrl(path: string, locale: LanguageCode): string {
+  const normalizedPath = path === "/" ? "/" : path.startsWith("/") ? path : `/${path}`;
+  const localized = localizePath(normalizedPath, locale);
+  return `${SITE_URL}${localized}`;
+}
+
+export function buildHreflangAlternates(path: string): Record<string, string> {
+  const normalizedPath = path === "/" ? "/" : path.startsWith("/") ? path : `/${path}`;
+  const languages: Record<string, string> = {};
+  for (const option of LANGUAGES) {
+    languages[option.hreflang] = buildAbsoluteLocalizedUrl(normalizedPath, option.code);
+  }
+  languages["x-default"] = buildAbsoluteLocalizedUrl(normalizedPath, DEFAULT_LANGUAGE);
+  return languages;
+}
+
 export interface PageMetadataInput {
   title: string;
   description: string;
   path: string;
+  locale?: LanguageCode;
   keywords?: string[];
   ogTitle?: string;
   ogDescription?: string;
@@ -30,11 +86,12 @@ export interface PageMetadataInput {
   omitDefaultOgImages?: boolean;
 }
 
-/** Build consistent Next.js route metadata with canonical URL, Open Graph, and Twitter Card tags. */
+/** Build consistent Next.js route metadata with localized canonical URL, hreflang alternates, Open Graph, and Twitter tags. */
 export function buildPageMetadata({
   title,
   description,
   path,
+  locale = DEFAULT_LANGUAGE,
   keywords,
   ogTitle,
   ogDescription,
@@ -44,8 +101,9 @@ export function buildPageMetadata({
   preserveTitleTemplate = false,
   omitDefaultOgImages = false,
 }: PageMetadataInput): Metadata {
+  const resolvedLocale = resolveLanguageCode(locale);
   const normalizedPath = path === "/" ? "/" : path.startsWith("/") ? path : `/${path}`;
-  const canonicalUrl = `${SITE_URL}${normalizedPath}`;
+  const canonicalUrl = buildAbsoluteLocalizedUrl(normalizedPath, resolvedLocale);
   const resolvedOgTitle = ogTitle ?? `${title} | ${SITE_NAME}`;
   const resolvedOgDescription = ogDescription ?? description;
   const resolvedOgImage = ogImage ?? (omitDefaultOgImages ? undefined : DEFAULT_OG_IMAGE);
@@ -54,6 +112,11 @@ export function buildPageMetadata({
     : omitDefaultOgImages
       ? undefined
       : ["/twitter-image"];
+
+  const langOption = getLanguageOption(resolvedLocale);
+  const alternateOgLocales = LANGUAGES.filter((l) => l.code !== resolvedLocale).map(
+    (l) => l.ogLocale
+  );
 
   const titleValue: Metadata["title"] = absoluteTitle
     ? { absolute: title }
@@ -67,6 +130,7 @@ export function buildPageMetadata({
     ...(keywords && keywords.length > 0 ? { keywords } : {}),
     alternates: {
       canonical: canonicalUrl,
+      languages: buildHreflangAlternates(normalizedPath),
     },
     ...(noIndex
       ? {
@@ -81,7 +145,8 @@ export function buildPageMetadata({
       description: resolvedOgDescription,
       url: canonicalUrl,
       siteName: SITE_NAME,
-      locale: "en_US",
+      locale: langOption.ogLocale,
+      alternateLocale: alternateOgLocales,
       type: "website",
       ...(resolvedOgImage ? { images: [resolvedOgImage] } : {}),
     },
@@ -95,13 +160,40 @@ export function buildPageMetadata({
   };
 }
 
+export async function buildLocalizedRouteMetadata(
+  routeKey: keyof LocaleMessages["seo"]["routes"],
+  path: string,
+  options?: Omit<Partial<PageMetadataInput>, "path" | "locale">
+): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const entry = messages.seo.routes[routeKey];
+
+  return buildPageMetadata({
+    title: options?.title ?? entry.title,
+    description: options?.description ?? entry.description,
+    ogTitle: options?.ogTitle ?? entry.ogTitle ?? entry.title,
+    keywords: options?.keywords ?? entry.keywords,
+    path,
+    locale,
+    ogImage: options?.ogImage,
+    noIndex: options?.noIndex,
+    absoluteTitle: options?.absoluteTitle,
+    preserveTitleTemplate: options?.preserveTitleTemplate,
+    omitDefaultOgImages: options?.omitDefaultOgImages,
+  });
+}
+
 export interface BreadcrumbItem {
   name: string;
   path: string;
 }
 
 /** Build Schema.org BreadcrumbList JSON-LD for a route hierarchy. */
-export function buildBreadcrumbJsonLd(items: BreadcrumbItem[]) {
+export function buildBreadcrumbJsonLd(
+  items: BreadcrumbItem[],
+  locale: LanguageCode = DEFAULT_LANGUAGE
+) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -109,7 +201,7 @@ export function buildBreadcrumbJsonLd(items: BreadcrumbItem[]) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: item.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${item.path}`,
+      item: buildAbsoluteLocalizedUrl(item.path, locale),
     })),
   };
 }
