@@ -154,7 +154,7 @@ export function Navbar({ onOpenSettings }: NavbarProps) {
 
             {/* Right Actions: Language Selector + Settings + Mobile Menu */}
             <div className={styles.rightActions}>
-              <LanguageSelector variant="light" align="right" compact={false} />
+              <LanguageSelector variant="light" align="right" compact={false} hideLabel />
 
               {onOpenSettings && (
                 <button

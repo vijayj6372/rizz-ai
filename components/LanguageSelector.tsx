@@ -9,6 +9,7 @@ interface LanguageSelectorProps {
   variant?: "light" | "dark";
   align?: "left" | "right";
   compact?: boolean;
+  hideLabel?: boolean;
   className?: string;
 }
 
@@ -16,6 +17,7 @@ export function LanguageSelector({
   variant = "light",
   align = "right",
   compact = false,
+  hideLabel = false,
   className = "",
 }: LanguageSelectorProps) {
   const { language, setLanguage, currentLanguageOption, messages } = useLanguage();
@@ -70,9 +72,11 @@ export function LanguageSelector({
           className={isDark ? "text-purple-300 shrink-0" : "text-[#D95B5B] shrink-0"}
           aria-hidden="true"
         />
-        <span className={compact ? "hidden sm:inline max-w-[78px] truncate" : "max-w-[84px] truncate sm:max-w-none"}>
-          {currentLanguageOption.nativeName}
-        </span>
+        {!hideLabel && (
+          <span className={compact ? "hidden sm:inline max-w-[78px] truncate" : "max-w-[84px] truncate sm:max-w-none"}>
+            {currentLanguageOption.nativeName}
+          </span>
+        )}
         <ChevronDown
           size={13}
           aria-hidden="true"

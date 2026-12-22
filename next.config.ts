@@ -36,6 +36,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/(opengraph-image|twitter-image)",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
@@ -52,9 +58,9 @@ const nextConfig: NextConfig = {
     return [
       /* ── Canonical domain: always https://www ── */
       {
-        source: "/(.*)",
+        source: "/:path*",
         has: [{ type: "host", value: "rizzai.space" }],
-        destination: "https://www.rizzai.space/$1",
+        destination: "https://www.rizzai.space/:path*",
         permanent: true,
       },
       /* ── Removed / aliased routes ── */
@@ -65,7 +71,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/games/:path*",
-        destination: "/couple-games",
+        destination: "/couple-games/:path*",
         permanent: true,
       },
       {

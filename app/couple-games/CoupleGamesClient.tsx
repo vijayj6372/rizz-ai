@@ -281,41 +281,74 @@ export function CoupleGamesClient() {
                 {cg.showAllGames}
               </button>
             </div>
-          ) : (
-            <div className={styles.gameGrid}>
-              {filteredGames.map((game) => {
-                const colors = CATEGORY_COLORS[game.category];
-                const Icon = CATEGORY_ICONS[game.category];
+          ) : activeCategory === "all" && !search.trim() ? (
+            <div className={styles.categoryGroups}>
+              {categoryKeys.map((cat) => {
+                const groupGames = filteredGames.filter((g) => g.category === cat);
+                if (groupGames.length === 0) return null;
+                const colors = CATEGORY_COLORS[cat];
                 return (
-                  <Link
-                    key={game.slug}
-                    href={localizeHref(`/couple-games/${game.slug}`)}
-                    className={styles.gameCard}
-                    style={{ borderTopColor: colors.accent }}
-                  >
-                    <div className={styles.gameCardTop}>
-                      <span className={styles.gameCategory} style={{ color: colors.text, display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                        <Icon size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                        <span>{game.categoryName}</span>
-                      </span>
-                      <span
-                        className={styles.questionCount}
-                        style={{ backgroundColor: colors.pill, color: colors.text }}
-                      >
-                        {game.questionCount} {cg.questionsUnit}
+                  <div key={cat} className={styles.categoryGroup}>
+                    <div className={styles.categoryGroupHeader}>
+                      <div className={styles.categoryGroupLeft}>
+                        <span
+                          className={styles.categoryDot}
+                          style={{ backgroundColor: colors.accent }}
+                          aria-hidden="true"
+                        />
+                        <h3 className={styles.categoryGroupTitle}>
+                          {cg.categories[cat]}
+                        </h3>
+                      </div>
+                      <span className={styles.categoryGroupCount}>
+                        {groupGames.length} {cg.gamesCountLabel}
                       </span>
                     </div>
-                    <h3 className={styles.gameTitle}>{game.title}</h3>
-                    <p className={styles.gameDescription}>{game.description}</p>
-                    <div className={styles.gameCardFooter}>
-                      <span>{game.estimatedTime}</span>
-                      <span className={styles.playLink}>
-                        {cg.playNow} <ArrowRight size={15} aria-hidden="true" />
-                      </span>
+
+                    <div className={styles.gameGrid}>
+                      {groupGames.map((game) => (
+                        <Link
+                          key={game.slug}
+                          href={localizeHref(`/couple-games/${game.slug}`)}
+                          className={styles.gameCard}
+                        >
+                          <span className={styles.gameEmoji} aria-hidden="true">
+                            {game.emoji}
+                          </span>
+                          <div className={styles.gameCardBody}>
+                            <h4 className={styles.gameTitle}>{game.title}</h4>
+                            <p className={styles.gameMeta}>
+                              {game.questionCount} {cg.questionsUnit} · {messages.common.freeForever}
+                            </p>
+                          </div>
+                          <ArrowRight className={styles.gameArrow} size={16} aria-hidden="true" />
+                        </Link>
+                      ))}
                     </div>
-                  </Link>
+                  </div>
                 );
               })}
+            </div>
+          ) : (
+            <div className={styles.gameGrid}>
+              {filteredGames.map((game) => (
+                <Link
+                  key={game.slug}
+                  href={localizeHref(`/couple-games/${game.slug}`)}
+                  className={styles.gameCard}
+                >
+                  <span className={styles.gameEmoji} aria-hidden="true">
+                    {game.emoji}
+                  </span>
+                  <div className={styles.gameCardBody}>
+                    <h3 className={styles.gameTitle}>{game.title}</h3>
+                    <p className={styles.gameMeta}>
+                      {game.questionCount} {cg.questionsUnit} · {messages.common.freeForever}
+                    </p>
+                  </div>
+                  <ArrowRight className={styles.gameArrow} size={16} aria-hidden="true" />
+                </Link>
+              ))}
             </div>
           )}
         </section>
