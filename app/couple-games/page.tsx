@@ -1,22 +1,39 @@
 import { CoupleGamesClient } from "./CoupleGamesClient";
 import { coupleGames } from "@/data/coupleGamesData";
-import { SITE_URL, buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
+import {
+  SITE_URL,
+  buildAbsoluteLocalizedUrl,
+  buildBreadcrumbJsonLd,
+  getRequestLocale,
+  serializeJsonLd,
+} from "@/lib/seo";
+import { getMessages } from "@/locales";
 
-const collectionSchema = {
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  name: "Free Couple Games to Play Online",
-  url: `${SITE_URL}/couple-games`,
-  description: `Play ${coupleGames.length} free online couple games with interactive questions, icebreakers, and quizzes.`,
-  isPartOf: { "@id": `${SITE_URL}/#website` },
-};
+export default async function CoupleGamesPage() {
+  const locale = await getRequestLocale();
+  const messages = getMessages(locale);
+  const seoEntry = messages.seo.routes.coupleGames;
 
-const breadcrumbSchema = buildBreadcrumbJsonLd([
-  { name: "Home", path: "/" },
-  { name: "Couple Games", path: "/couple-games" },
-]);
+  const collectionSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: seoEntry.title.replace(/\s*\|\s*Rizz\s*AI\s*$/i, "").trim(),
+    url: buildAbsoluteLocalizedUrl("/couple-games", locale),
+    inLanguage: locale,
+    description:
+      seoEntry.description ||
+      `Play ${coupleGames.length} free online couple games with interactive questions, icebreakers, and quizzes.`,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+  };
 
-export default function CoupleGamesPage() {
+  const breadcrumbSchema = buildBreadcrumbJsonLd(
+    [
+      { name: messages.common.home, path: "/" },
+      { name: messages.nav.coupleGames, path: "/couple-games" },
+    ],
+    locale
+  );
+
   return (
     <>
       <script

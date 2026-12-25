@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import CoupleGamePlayer from "./CoupleGamePlayer";
 import { CoupleGameDetails } from "./CoupleGameDetails";
 import {
@@ -88,6 +88,11 @@ export default async function CoupleGamePage({
   if (!game) notFound();
 
   const locale = await getRequestLocale();
+  if (slug !== game.slug) {
+    permanentRedirect(
+      buildAbsoluteLocalizedUrl(`/couple-games/${game.slug}`, locale)
+    );
+  }
   const messages = getMessages(locale);
   const localizedGame = localizeGameModule(game, locale, messages);
 

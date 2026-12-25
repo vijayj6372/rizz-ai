@@ -86,6 +86,12 @@ export interface PageMetadataInput {
   omitDefaultOgImages?: boolean;
 }
 
+const BRAND_SUFFIX_RE = /\s*[|—–-]\s*Rizz\s*AI\s*$/i;
+
+function stripTrailingBrandSuffix(value: string): string {
+  return value.replace(BRAND_SUFFIX_RE, "").trim();
+}
+
 /** Build consistent Next.js route metadata with localized canonical URL, hreflang alternates, Open Graph, and Twitter tags. */
 export function buildPageMetadata({
   title,
@@ -104,7 +110,16 @@ export function buildPageMetadata({
   const resolvedLocale = resolveLanguageCode(locale);
   const normalizedPath = path === "/" ? "/" : path.startsWith("/") ? path : `/${path}`;
   const canonicalUrl = buildAbsoluteLocalizedUrl(normalizedPath, resolvedLocale);
-  const resolvedOgTitle = ogTitle ?? `${title} | ${SITE_NAME}`;
+
+  // Prevent double brand suffixes (e.g. "Page | Rizz AI | Rizz AI") when the root layout template appends "| Rizz AI"
+  const cleanTitle = absoluteTitle || preserveTitleTemplate ? title : stripTrailingBrandSuffix(title);
+  const rawOgTitle = ogTitle ?? cleanTitle;
+  const resolvedOgTitle = BRAND_SUFFIX_RE.test(rawOgTitle)
+    ? rawOgTitle
+    : absoluteTitle || preserveTitleTemplate
+      ? rawOgTitle
+      : `${stripTrailingBrandSuffix(rawOgTitle)} | ${SITE_NAME}`;
+
   const resolvedOgDescription = ogDescription ?? description;
   const resolvedOgImage = ogImage ?? (omitDefaultOgImages ? undefined : DEFAULT_OG_IMAGE);
   const resolvedTwitterImages = ogImage
@@ -122,7 +137,7 @@ export function buildPageMetadata({
     ? { absolute: title }
     : preserveTitleTemplate
       ? { default: title, template: `%s | ${SITE_NAME}` }
-      : title;
+      : cleanTitle;
 
   return {
     title: titleValue,

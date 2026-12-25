@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { SocialProofSection } from "@/components/landing/SocialProofSection";
@@ -10,34 +10,11 @@ import { FaqAccordionSection } from "@/components/FaqAccordionSection";
 import { FinalCTASection } from "@/components/FinalCTASection";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { SettingsSheet } from "@/components/SettingsSheet";
-import SplashScreen from "@/components/SplashScreen";
 import OnboardingFlow from "@/components/OnboardingFlow";
 
-let globalSplashDone = false;
-
 export function HomePageClient() {
-  const [splashDone, setSplashDone] = useState(true);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-
-  useEffect(() => {
-    try {
-      const hasSeen = sessionStorage.getItem("rizz_splash_seen");
-      if (!hasSeen && !globalSplashDone) {
-        setSplashDone(false);
-      }
-    } catch {
-      setSplashDone(true);
-    }
-  }, []);
-
-  const handleSplashFinish = useCallback(() => {
-    globalSplashDone = true;
-    setSplashDone(true);
-    try {
-      sessionStorage.setItem("rizz_splash_seen", "true");
-    } catch {}
-  }, []);
 
   useEffect(() => {
     try {
@@ -54,8 +31,6 @@ export function HomePageClient() {
 
   return (
     <>
-      {!splashDone && <SplashScreen onFinish={handleSplashFinish} />}
-
       <div className="min-h-screen plug-gradient-bg text-foreground flex flex-col">
         <Navbar onOpenSettings={() => setSheetOpen(true)} />
 

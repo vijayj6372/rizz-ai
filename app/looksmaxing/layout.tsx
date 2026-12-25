@@ -39,7 +39,6 @@ export async function generateMetadata(): Promise<Metadata> {
       height: 1024,
       alt: "Rizz AI Looksmaxing Face Analyzer",
     },
-    preserveTitleTemplate: true,
   });
 }
 

@@ -94,7 +94,6 @@ export async function generateMetadata(): Promise<Metadata> {
       google: "Dc3uCozuXOMGTsKUWOyzpX2VokIgnkfoSKsfRmg9I1U",
     },
     other: {
-      "google-site-verification": "Dc3uCozuXOMGTsKUWOyzpX2VokIgnkfoSKsfRmg9I1U",
       "business-profile-verification": "kg1W5Nq1DbEyzUfbvUHqw238ux_5z_h8AQpJMkWQJuo",
       "apple-mobile-web-app-capable": "yes",
       "apple-mobile-web-app-status-bar-style": "default",

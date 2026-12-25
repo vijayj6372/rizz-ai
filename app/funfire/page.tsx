@@ -1,3 +1,7 @@
-import FireFunPage from "@/app/firefun/page";
+import { permanentRedirect } from "next/navigation";
+import { buildAbsoluteLocalizedUrl, getRequestLocale } from "@/lib/seo";
 
-export default FireFunPage;
+export default async function FunFireRedirectPage() {
+  const locale = await getRequestLocale();
+  permanentRedirect(buildAbsoluteLocalizedUrl("/firefun", locale));
+}

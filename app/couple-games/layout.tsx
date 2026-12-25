@@ -11,7 +11,6 @@ export async function generateMetadata(): Promise<Metadata> {
       "truth or dare for couples",
       "relationship card games",
     ],
-    preserveTitleTemplate: true,
   });
 }
 

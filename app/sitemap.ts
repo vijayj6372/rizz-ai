@@ -3,7 +3,7 @@ import { coupleGames } from "@/data/coupleGamesData";
 import { LANGUAGES } from "@/lib/i18n";
 import { buildAbsoluteLocalizedUrl, buildHreflangAlternates } from "@/lib/seo";
 
-const LAST_MODIFIED = new Date("2026-12-13T00:00:00.000Z");
+const LAST_MODIFIED = new Date("2026-12-25T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const primaryToolRoutes = [

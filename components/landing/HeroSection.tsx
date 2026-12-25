@@ -135,6 +135,7 @@ export function HeroSection() {
                   alt={h.heroImageAlt}
                   width={730}
                   height={512}
+                  sizes="(max-width: 1024px) 100vw, 660px"
                   priority
                   className="w-full h-auto object-contain drop-shadow-[0_24px_48px_rgba(32,48,112,0.24)]"
                 />
